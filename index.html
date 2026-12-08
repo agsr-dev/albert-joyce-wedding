@@ -235,6 +235,15 @@
   .show img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity 1s var(--ease); }
   .show img.on { opacity:1; }
   .show-bar { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:26px; }
+  /* gallery under the slideshow: every photo as a small square; tap one to show it above */
+  .gallery { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin:-8px 0 30px; }
+  @media (min-width:700px) { .gallery { grid-template-columns:repeat(6, 1fr); gap:8px; } }
+  .gallery button { position:relative; aspect-ratio:1; padding:0; border:0; background:var(--mat); cursor:pointer; overflow:hidden; box-shadow:0 0 0 1px var(--line); }
+  .gallery img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .4s var(--ease), opacity .3s; }
+  .gallery button:hover img { transform:scale(1.06); }
+  .gallery button[aria-current="true"] { box-shadow:0 0 0 2px var(--gold); }
+  .gallery button[aria-current="true"] img { opacity:.75; }
+  .gallery button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
   .ctl { min-width:44px; min-height:44px; display:grid; place-items:center; border-radius:50%; background:transparent; border:1px solid var(--line); color:var(--ink); cursor:pointer; transition:background .2s, transform .15s var(--ease); }
   .ctl:hover { background:rgba(184,149,90,.1); } .ctl:active { transform:scale(.96); }
   .ctl svg { width:17px; height:17px; }
@@ -821,6 +830,7 @@
       <button class="ctl" id="next" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <button class="ctl" id="pause" type="button" aria-label="Pause the slideshow" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path id="pauseIcon" d="M9 5v14M15 5v14"/></svg></button>
     </div>
+    <div class="gallery" id="gallery" role="group" aria-label="All photos: tap one to show it above"></div>
     <div class="btnrow" id="albumRow" hidden><a class="btn line" id="albumBtn" target="_blank" rel="noopener" href="#">See all our photos</a></div>
     <div class="orn"><i></i></div>
     <h3 class="h3 center">Our Video</h3>
@@ -1438,9 +1448,9 @@ $("calBtn").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&
 (function () {
   const mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const f = tz => new Intl.DateTimeFormat([], { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: tz }).format(target);
-  $("tz").innerHTML = mine === VENUE_TZ
-    ? "All times are Philippine time."
-    : "All times are Philippine time. The ceremony begins <b>" + f(VENUE_TZ) + "</b> there, which is <b>" + f(mine) + "</b> where you are.";
+  /* guests in the Philippines see nothing; guests abroad see the ceremony time in their own time zone */
+  if (mine === VENUE_TZ) { $("tz").hidden = true; return; }
+  $("tz").innerHTML = "The ceremony begins <b>" + f(VENUE_TZ) + "</b> in the Philippines, which is <b>" + f(mine) + "</b> where you are.";
 })();
 
 /* ================= MAPS ================= */
@@ -1463,8 +1473,16 @@ $("mapEmbed1").src = mapEmbed(CHURCH_Q); $("mapEmbed2").src = mapEmbed(VENUE_Q);
     box.appendChild(img); slides.push(img);
   });
   const wake = k => { const s = slides[(k + slides.length) % slides.length]; if (s && s.dataset.src) { s.src = s.dataset.src; delete s.dataset.src; } };
-  const update = () => { wake(i); wake(i + 1); wake(i - 1); slides.forEach((s, k) => s.classList.toggle("on", k === i)); $("count").textContent = (i + 1) + " / " + slides.length; };
+  const update = () => { wake(i); wake(i + 1); wake(i - 1); slides.forEach((s, k) => s.classList.toggle("on", k === i)); [...gal.children].forEach((b, k) => b.setAttribute("aria-current", String(k === i))); $("count").textContent = (i + 1) + " / " + slides.length; };
   const go = d => { i = (i + d + slides.length) % slides.length; update(); };
+  /* the gallery: small copies (images/book/t/ for the album, images/thumbs/ for the proposal photos) */
+  const gal = $("gallery"), thumbOf = s => { const src = s.dataset.src || s.getAttribute("src") || "";
+    return /images\/book\//.test(src) ? src.replace("images/book/", "images/book/t/") : /images\/photo-(\d)\.jpg/.test(src) ? src.replace(/images\/photo-(\d)\.jpg/, "images/thumbs/photo-$1.webp") : src; };
+  const addThumb = (s, k) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Show " + (s.alt || "photo " + (k + 1)));
+    const t = document.createElement("img"); t.src = thumbOf(s); t.alt = ""; t.loading = "lazy"; t.decoding = "async"; b.appendChild(t);
+    b.onclick = () => { i = k; update(); run(); box.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" }); };
+    gal.appendChild(b); };
+  slides.forEach(addThumb);
   const run = () => { clearInterval(timer); if (!paused && visible && slides.length > 1) timer = setInterval(() => go(1), 5000); };
   $("prev").onclick = () => { go(-1); run(); };
   $("next").onclick = () => { go(1); run(); };
@@ -1480,7 +1498,7 @@ $("mapEmbed1").src = mapEmbed(CHURCH_Q); $("mapEmbed2").src = mapEmbed(VENUE_Q);
   /* extra photos: images/slides/slide-1.jpg, slide-2.jpg, … (stops at the first missing number) */
   (function probe(n) {
     const img = new Image(); img.decoding = "async"; img.alt = "Albert and Joyce, photo " + (slides.length + 1);
-    img.onload = () => { box.appendChild(img); slides.push(img); update(); run(); if (n < 60) probe(n + 1); };
+    img.onload = () => { box.appendChild(img); slides.push(img); addThumb(img, slides.length - 1); update(); run(); if (n < 60) probe(n + 1); };
     img.src = "images/slides/slide-" + n + ".jpg";
   })(1);
   if (ALBUM_URL) { $("albumBtn").href = ALBUM_URL; $("albumRow").hidden = false; }
