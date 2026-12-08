@@ -423,7 +423,33 @@
   /* ATTIRE */
   .swatches { display:flex; flex-wrap:wrap; gap:18px 8px; justify-content:center; margin:26px 0 26px; padding:0; list-style:none; }
   .swatches li { width:62px; text-align:center; font:italic 400 1.0625rem/1.25 var(--text); color:var(--ink-2); }
-  .sw { display:block; width:48px; height:48px; border-radius:50%; margin:0 auto 8px; box-shadow:0 0 0 3px var(--ivory), 0 0 0 4px var(--line); }
+  .sw { display:block; width:48px; height:48px; border-radius:50%; margin:0 auto 8px; box-shadow:0 0 0 3px var(--ivory), 0 0 0 4px var(--line); transition:transform .3s var(--ease), box-shadow .3s; }
+  .swb { display:block; width:100%; padding:4px 0; border:0; background:none; font:inherit; color:inherit; cursor:pointer; }
+  .swb:hover .sw, .swb:focus-visible .sw { transform:scale(1.12); box-shadow:0 0 0 3px var(--ivory), 0 0 0 4px var(--gold), 0 6px 14px -6px rgba(0,0,0,.35); }
+  .swb:focus-visible { outline:1px solid var(--gold); outline-offset:4px; }
+  .sw-hint { margin:-10px 0 26px; font:italic 400 1rem var(--text); color:var(--gold-ink); }
+  /* the outfit-ideas popup */
+  .look { width:min(420px, calc(100vw - 32px)); padding:34px 26px 28px; border:1px solid var(--gold); background:var(--paper); color:var(--ink); text-align:center;
+          box-shadow:inset 0 0 0 5px var(--paper), inset 0 0 0 6px rgba(184,149,90,.45), 0 30px 60px -20px rgba(0,0,0,.6); }
+  .look::backdrop { background:rgba(8,25,15,.62); }
+  .look[open] { animation:lookin .35s var(--ease); }
+  @keyframes lookin { from { opacity:0; transform:translateY(14px) scale(.97); } }
+  .look h3 { margin:14px 0 6px; font:400 clamp(2rem,8vw,2.4rem)/1.1 var(--script); color:var(--ink); }
+  .look p { margin:0 0 22px; font:italic 400 1.0625rem/1.4 var(--text); color:var(--ink-2); }
+  .look-sw { display:block; width:56px; height:56px; margin:0 auto; border-radius:50%; box-shadow:0 0 0 4px var(--ivory), 0 0 0 5px var(--gold), 0 10px 20px -8px rgba(0,0,0,.4); }
+  .look-btns { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .look-btns .btn { height:100%; display:grid; place-items:center; padding-inline:8px; font-size:.8rem; }
+  .look-pics { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 20px; }
+  .look-pics figure { margin:0; position:relative; aspect-ratio:3/4; overflow:hidden; border:1px solid color-mix(in srgb, var(--gold) 55%, transparent); background:var(--ivory); }
+  .look-pics img { width:100%; height:100%; object-fit:cover; display:block; }
+  .look-pics .ph { position:absolute; inset:0; display:grid; place-content:center; gap:6px; padding:10px;
+    background:linear-gradient(160deg, color-mix(in srgb, var(--c) 55%, var(--ivory)), color-mix(in srgb, var(--c) 22%, var(--ivory))); }
+  .look-pics .ph b { font:400 1.6rem/1 var(--script); color:var(--ink); }
+  .look-pics .ph small { font:italic 400 .85rem var(--text); color:var(--ink-2); }
+  .look p.look-more { margin:0 0 10px; font-size:.9rem; }
+  .look { max-height:calc(100dvh - 24px); overflow:auto; }
+  .look-btns .btn { width:100%; }
+  .look-x { position:absolute; top:8px; right:10px; width:44px; height:44px; border:0; background:none; font:300 2rem/1 var(--text); color:var(--ink-2); cursor:pointer; }
   .avoid { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:0 0 14px; padding:0; list-style:none; }
   .avoid li { font:600 .9375rem var(--caps); letter-spacing:.18em; color:var(--ink-2); padding:6px 14px; border:1px solid var(--line); }
 
@@ -953,18 +979,29 @@
       <p class="lede">We kindly request that guests arrive in formal attire that reflects our wedding colours. Ladies are encouraged to wear elegant long gowns or cocktail dresses, while gentlemen should wear long sleeves or suits.</p>
       <img class="figures" src="images/art/attire.webp" alt="Six example outfits in the wedding colours: a navy suit, a pale blue gown, a butter-yellow gown, a blue shirt with tie, a pink dress and a terracotta shirt" width="681" height="368" loading="lazy">
       <ul class="swatches">
-        <li><i class="sw" style="background:#f2e097"></i>Butter yellow</li>
-        <li><i class="sw" style="background:#e8b293"></i>Peach</li>
-        <li><i class="sw" style="background:#c56b4c"></i>Terra cotta</li>
-        <li><i class="sw" style="background:#dac9fc"></i>Soft lavender</li>
-        <li><i class="sw" style="background:#8da7bc"></i>Dusty blue</li>
+        <li><button type="button" class="swb" data-c="Butter yellow" data-hex="#f2e097"><i class="sw" style="background:#f2e097"></i>Butter yellow</button></li>
+        <li><button type="button" class="swb" data-c="Peach" data-hex="#e8b293"><i class="sw" style="background:#e8b293"></i>Peach</button></li>
+        <li><button type="button" class="swb" data-c="Terra cotta" data-hex="#c56b4c"><i class="sw" style="background:#c56b4c"></i>Terra cotta</button></li>
+        <li><button type="button" class="swb" data-c="Soft lavender" data-hex="#dac9fc"><i class="sw" style="background:#dac9fc"></i>Soft lavender</button></li>
+        <li><button type="button" class="swb" data-c="Dusty blue" data-hex="#8da7bc"><i class="sw" style="background:#8da7bc"></i>Dusty blue</button></li>
       </ul>
+      <p class="sw-hint">Tap a colour for outfit ideas</p>
     </div>
     <div class="block">
       <h3 class="h3">Please avoid</h3>
       <ul class="avoid"><li>White</li><li>Ivory</li><li>Black</li><li>Jeans</li><li>Slippers</li></ul>
       <p class="lede">Thank you for your cooperation.</p>
     </div>
+    <!-- outfit ideas: the couple's own sample photos per colour (OUTFITS in the script; empty slots show a placeholder), plus Google Images in a new tab, already searched -->
+    <dialog class="look" id="look" aria-labelledby="lookT">
+      <form method="dialog"><button class="look-x" aria-label="Close">&times;</button></form>
+      <i class="look-sw" id="lookSw"></i>
+      <h3 id="lookT">Colour</h3>
+      <p>Formal outfit ideas in this colour</p>
+      <div class="look-pics" id="lookPics"></div>
+      <p class="look-more">More ideas on Google Images (opens a new tab)</p>
+      <div class="look-btns"><a class="btn" id="lookW" target="_blank" rel="noopener" href="#">Search Google: gowns</a><a class="btn line" id="lookM" target="_blank" rel="noopener" href="#">Search Google: suits</a></div>
+    </dialog>
   </section>
 
   <!-- Q & A -->
@@ -1353,6 +1390,32 @@ function dayOf() {
   $("todayK").textContent = K; $("todayNow").textContent = N; $("todayNext").textContent = X; $("todayNext").hidden = !X;
 }
 dayOf(); setInterval(dayOf, 30000);
+/* ================= OUTFIT IDEAS: a colour opens a popup with sample photos (placeholders for now) and Google Images searches ================= */
+(function () {
+  const dlg = $("look"), img = q => "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(q);
+  /* the couple's sample photos, per colour: add files under images/looks/ and list them here, e.g.
+     "Butter yellow": [{ src: "images/looks/yellow-1.webp", alt: "Long butter-yellow gown" }, ...]
+     Up to 4 each; a colour with fewer shows placeholders in the empty slots. */
+  const OUTFITS = { "Butter yellow": [], "Peach": [], "Terra cotta": [], "Soft lavender": [], "Dusty blue": [] };
+  const SLOTS = ["Her look", "His look", "Her look", "His look"];
+  const esc = t => String(t).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  document.querySelectorAll(".swb").forEach(b => b.addEventListener("click", () => {
+    const c = b.dataset.c.toLowerCase();
+    $("lookT").textContent = b.dataset.c; $("lookSw").style.background = b.dataset.hex;
+    $("lookW").href = img(c + " formal long gown wedding guest");
+    $("lookM").href = img("men " + c + " formal long sleeves suit wedding guest");
+    const pics = OUTFITS[b.dataset.c] || [];
+    $("lookPics").style.setProperty("--c", b.dataset.hex);
+    $("lookPics").innerHTML = SLOTS.map((who, i) => pics[i]
+      ? `<figure><img src="${esc(pics[i].src)}" alt="${esc(pics[i].alt || b.dataset.c + " outfit")}" loading="lazy" decoding="async"></figure>`
+      : `<figure><div class="ph"><b>${who}</b><small>Photo coming soon</small></div></figure>`).join("");
+    dlg.showModal();
+  }));
+  dlg.addEventListener("click", e => {   // a tap outside the card closes it
+    const r = dlg.getBoundingClientRect();
+    if (e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dlg.close();
+  });
+})();
 /* placeholder buttons: a tap says when each one will open */
 document.querySelectorAll(".ex").forEach(b => b.addEventListener("click", () => { $("exNote").textContent = b.dataset.soon; }));
 const fmt = t => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, "");
