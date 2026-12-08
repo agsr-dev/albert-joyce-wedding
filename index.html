@@ -530,6 +530,9 @@
   /* five page layouts, edge to edge, thin dark seams between; tall screens first, wide screens below */
   .book .mosaic { position:absolute; inset:0; display:grid; gap:3px; background:#10261d; }
   .book .mosaic img { width:100%; height:100%; object-fit:cover; display:block; min-height:0; }
+  /* light mode (in-app browsers, low-memory phones): a plain colour wash instead of live filters, and no paper grain or moving shine */
+  .lite .book .mosaic::after { content:""; position:absolute; inset:0; background:var(--tint, transparent); pointer-events:none; }
+  .lite .book .face.front::before, .lite .book .leaf .face::after { display:none; }
   .book .m1 { grid-template:repeat(4, 1fr) / repeat(2, 1fr); } .book .m1 img:first-child { grid-area:1 / 1 / 3 / 3; }
   .book .m2 { grid-template:repeat(3, 1fr) / repeat(2, 1fr); }
   .book .m3 { grid-template:repeat(4, 1fr) / repeat(2, 1fr); } .book .m3 img:first-child { grid-area:3 / 1 / 5 / 3; }
@@ -562,72 +565,79 @@
   html.gated, html.gated body { overflow:hidden; }
   .gate { position:fixed; inset:0; z-index:100; perspective:1500px; overflow:hidden; background:var(--green); }
   .gate.open { background:transparent; pointer-events:none; } /* once the doors start to open, the menu behind them can be tapped */
-  /* each leaf: a thick lacquered door with raised, gold-beaded panels and a brass ring pull */
-  /* each leaf: a heavy chapel door, about a hand's width thick, green-lacquered wood with grain, raised panels and iron strap hinges */
+  /* each leaf: a heavy chapel door of green-stained wood: vertical boards with grain and dark joints, raised panels cut from a lighter board (grain pre-drawn in images/door/, since live SVG grain stuttered the swing) with bevelled edges and gold beading, iron strap hinges, a brass ring pull */
   .gate { --th:120px; }
   @media (max-width:599px) { .gate { --th:76px; } }
-  .door { position:absolute; top:0; bottom:0; width:50.2%; transform-style:preserve-3d;
-          background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.22 .005' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 0 0 0 -.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
-            repeating-linear-gradient(90deg, rgba(0,0,0,.22) 0 1px, rgba(255,255,255,.035) 1px 2px, transparent 2px 64px),
-            linear-gradient(90deg, var(--green-2) 0, var(--green) 26%, var(--green-3) 62%, var(--green) 100%);
+  .door { position:absolute; top:0; bottom:0; width:50.2%; transform-style:preserve-3d; will-change:transform;
+          background:repeating-linear-gradient(90deg, rgba(2,10,6,.8) 0 2px, rgba(214,240,225,.06) 2px 3px, transparent 3px 25%),
+                     linear-gradient(180deg, rgba(220,255,235,.06), rgba(0,0,0,0) 30%, rgba(0,0,0,.25)),
+                     url("images/door/wood.webp") center / cover, var(--green);
           transition:transform 3.4s cubic-bezier(.5,0,.4,1); }
-  .door.l { left:0; transform-origin:left center; box-shadow:inset -3px 0 0 rgba(214,189,133,.6), inset -30px 0 34px -22px rgba(0,0,0,.75), inset 0 40px 50px -36px rgba(0,0,0,.65), inset 0 -40px 50px -36px rgba(0,0,0,.55); }
-  .door.r { right:0; transform-origin:right center;
-            background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.22 .005' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 0 0 0 -.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
-              repeating-linear-gradient(90deg, rgba(0,0,0,.22) 0 1px, rgba(255,255,255,.035) 1px 2px, transparent 2px 64px),
-              linear-gradient(270deg, var(--green-2) 0, var(--green) 26%, var(--green-3) 62%, var(--green) 100%);
-            box-shadow:inset 3px 0 0 rgba(214,189,133,.6), inset 30px 0 34px -22px rgba(0,0,0,.75), inset 0 40px 50px -36px rgba(0,0,0,.65), inset 0 -40px 50px -36px rgba(0,0,0,.55); }
-  /* raised panels: lit from the top left, a dark groove round each, gold beading inside */
-  .door::before, .door::after { content:""; position:absolute; left:9%; right:9%;
-          background:linear-gradient(150deg, rgba(255,255,255,.07), rgba(255,255,255,0) 45%, rgba(0,0,0,.18));
-          border:1px solid rgba(214,189,133,.55);
-          box-shadow:0 0 0 9px rgba(0,0,0,.22), 0 0 0 10px rgba(214,189,133,.25), -4px -4px 8px rgba(255,255,255,.06), 9px 12px 18px rgba(0,0,0,.55),
-                     inset 3px 3px 0 rgba(255,255,255,.12), inset -5px -5px 0 rgba(0,0,0,.35), inset 8px 8px 14px rgba(255,255,255,.04), inset -12px -14px 20px rgba(0,0,0,.3), inset 0 0 0 14px rgba(0,0,0,.07), inset 0 0 0 15px rgba(214,189,133,.32); }
-  .door::before { top:7%; height:52%; border-radius:999px 999px 0 0; }
-  .door::after { top:63%; bottom:7%; }
-  /* the door's thickness: a side face that shows as the leaf swings */
+  .door.l { left:0; transform-origin:left center; box-shadow:inset -3px 0 0 rgba(214,189,133,.6), inset -30px 0 34px -22px rgba(0,0,0,.75), inset 0 50px 60px -40px rgba(0,0,0,.6), inset 0 -50px 60px -40px rgba(0,0,0,.6), inset 40px 0 60px -40px rgba(0,0,0,.4); }
+  .door.r { right:0; transform-origin:right center; background-position:0 0, 0 0, right center, 0 0;
+            box-shadow:inset 3px 0 0 rgba(214,189,133,.6), inset 30px 0 34px -22px rgba(0,0,0,.75), inset 0 50px 60px -40px rgba(0,0,0,.6), inset 0 -50px 60px -40px rgba(0,0,0,.6), inset -40px 0 60px -40px rgba(0,0,0,.4); }
+  /* raised panels: a lighter board set into a moulded frame, bevelled so the light catches the top-left edges, with a gold bead inside */
+  .door::before, .door::after { content:""; position:absolute; left:10%; right:10%;
+          background:linear-gradient(150deg, rgba(220,255,235,.12), rgba(220,255,235,0) 40%, rgba(0,0,0,.24)), url("images/door/panel.webp") center / cover, var(--green-3);
+          border:1px solid rgba(214,189,133,.5);
+          box-shadow:0 0 0 3px #04120b, 0 0 0 10px #1a4636, 0 0 0 11px rgba(214,189,133,.28), -3px -3px 0 10px rgba(220,255,235,.08), 4px 6px 0 10px rgba(0,0,0,.45), 10px 14px 24px 8px rgba(0,0,0,.45),
+                     inset 2px 2px 0 rgba(220,255,235,.2), inset -3px -3px 0 rgba(0,0,0,.5), inset 18px 18px 0 -2px rgba(220,255,235,.04), inset -18px -18px 0 -2px rgba(0,0,0,.18), inset 0 0 0 19px rgba(0,0,0,.28), inset 0 0 0 20px rgba(214,189,133,.34); }
+  .door::before { top:8%; height:50%; border-radius:999px 999px 0 0; }
+  .door::after { top:64%; bottom:8%; }
+  /* the door's thickness: end grain with the board joints and gold-edged faces, seen as the leaf swings */
   .door .thick { position:absolute; top:0; bottom:0; width:var(--th);
-          background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.22 .005' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 0 0 0 -.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
-            linear-gradient(90deg, rgba(214,189,133,.75) 0 2px, transparent 2px calc(100% - 2px), rgba(214,189,133,.5) calc(100% - 2px)),
-            repeating-linear-gradient(90deg, transparent 0 calc(33.3% - 1px), rgba(0,0,0,.45) calc(33.3% - 1px) 33.3%),
-            linear-gradient(90deg, #071a12, #1c4a39 18%, #154030 50%, #0f3326 82%, #061510);
+          background:linear-gradient(90deg, rgba(214,189,133,.7) 0 2px, transparent 2px calc(100% - 2px), rgba(214,189,133,.5) calc(100% - 2px)),
+                     repeating-linear-gradient(90deg, transparent 0 calc(33.3% - 1px), rgba(0,0,0,.55) calc(33.3% - 1px) 33.3%),
+                     linear-gradient(90deg, rgba(0,0,0,.45), rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,.45)),
+                     url("images/door/end.webp") 0 0 / 300px 300px, #0f3326;
           box-shadow:inset 0 30px 40px -20px rgba(0,0,0,.7), inset 0 -30px 40px -20px rgba(0,0,0,.6); }
   .door.l .thick { right:0; transform-origin:right center; transform:rotateY(-90deg); }
   .door.r .thick { left:0; transform-origin:left center; transform:rotateY(90deg); }
-  /* the inside face of each door, one thickness behind the front: plain planks with cross battens */
+  /* the inside face of each door, one thickness behind the front: plain boards with two cross battens */
   .door .rear { position:absolute; inset:0; transform:translateZ(calc(-1 * var(--th))) rotateY(180deg); backface-visibility:hidden; -webkit-backface-visibility:hidden;
-          background:linear-gradient(transparent 17%, rgba(0,0,0,.35) 17% 17.4%, #163f30 17.4% 23%, rgba(0,0,0,.35) 23% 23.4%, transparent 23.4% 76.6%, rgba(0,0,0,.35) 76.6% 77%, #163f30 77% 82.6%, rgba(0,0,0,.35) 82.6% 83%, transparent 83%),
-                     repeating-linear-gradient(90deg, rgba(0,0,0,.4) 0 2px, transparent 2px 70px),
-                     linear-gradient(90deg, #0b261b, #12372a 50%, #0b261b); }
+          background:linear-gradient(transparent 17%, rgba(0,0,0,.5) 17% 17.4%, rgba(220,255,235,.06) 17.4% 23%, rgba(0,0,0,.5) 23% 23.4%, transparent 23.4% 76.6%, rgba(0,0,0,.5) 76.6% 77%, rgba(220,255,235,.06) 77% 82.6%, rgba(0,0,0,.5) 82.6% 83%, transparent 83%),
+                     repeating-linear-gradient(90deg, rgba(0,0,0,.6) 0 2px, transparent 2px 25%),
+                     url("images/door/wood.webp") right center / cover, #0b261b; }
   .door .rear::after { content:""; position:absolute; inset:0; background:rgba(0,0,0,.35); }
   /* the brass pull stands proud of the wood */
-  .door .pull { transform:translateZ(16px); }
-  .door .hinge { transform:translateZ(3px); } .door.r .hinge { transform:translateZ(3px) scaleX(-1); }
+  .door .pull { transform:translateZ(16px); transform-style:preserve-3d; }
   /* astragal: the moulding strip that covers the meeting edge */
-  .door .astr { position:absolute; top:0; bottom:0; width:14px; transform:translateZ(5px);
-          background:linear-gradient(90deg, #0a2219, #2a5a47 35%, #1a4837 60%, #071a12); box-shadow:0 0 0 1px rgba(214,189,133,.45), 3px 0 8px rgba(0,0,0,.5); }
+  .door .astr { position:absolute; top:0; bottom:0; width:16px; transform:translateZ(5px);
+          background:linear-gradient(90deg, #06170f, #2a5a47 35%, #1a4837 60%, #05140d); box-shadow:0 0 0 1px rgba(214,189,133,.45), 3px 0 8px rgba(0,0,0,.55), -2px 0 6px rgba(0,0,0,.4); }
   .door.r .astr { left:-2px; } .door.l .astr { display:none; }
-  /* forged iron strap hinges with rivets */
-  .door .hinge { position:absolute; width:46%; height:20px; border-radius:2px 10px 10px 2px;
-          background:radial-gradient(circle at 50% 50%, #8a877c 0 2.2px, #2a2926 2.6px 3.4px, transparent 3.8px) 14px 0 / 42px 20px repeat-x,
-                     linear-gradient(#55534c, #2b2a26 45%, #1a1917 60%, #3e3c36);
-          box-shadow:0 4px 6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.18); }
+  /* forged iron strap hinges: a rounded barrel at the door's edge, a hammered strap that tapers to a spear tip, domed nail heads; the whole piece casts a shadow on the wood */
+  .door .hinge { position:absolute; width:46%; height:30px; transform:translateZ(3px); filter:drop-shadow(0 5px 4px rgba(0,0,0,.6)) drop-shadow(0 1px 1px rgba(0,0,0,.55)); }
+  .door .hinge::before { content:""; position:absolute; left:16px; right:0; top:0; bottom:0;
+          clip-path:polygon(0 5px, calc(100% - 46px) 5px, calc(100% - 30px) 0, 100% 50%, calc(100% - 30px) 100%, calc(100% - 46px) calc(100% - 5px), 0 calc(100% - 5px));
+          background:radial-gradient(circle at 40% 36%, #c9c5b9 0 .9px, #6b6860 2.2px, #24221f 3.9px, #0a0908 4.6px, transparent 5.2px) 14px 50% / 36px 12px repeat-x,
+                     radial-gradient(ellipse at 35% 40%, rgba(255,255,255,.07), transparent 65%) 0 0 / 17px 13px,
+                     linear-gradient(180deg, #77746c 0, #45423d 18%, #232120 48%, #121110 72%, #2c2a26 92%, #4a4741 100%); }
+  .door .hinge::after { content:""; position:absolute; left:0; top:0; width:20px; height:30px; border-radius:5px;
+          background:repeating-linear-gradient(180deg, transparent 0 9px, rgba(0,0,0,.75) 9px 10px, rgba(255,255,255,.12) 10px 11px),
+                     linear-gradient(90deg, #0b0a09, #5e5b54 28%, #8a877e 38%, #33312d 62%, #0b0a09); }
   .door .hinge.a { top:14%; } .door .hinge.b { top:84%; }
   .door.l .hinge { left:0; }
-  .door.r .hinge { right:0; transform:scaleX(-1); }
+  .door.r .hinge { right:0; transform:translateZ(3px) scaleX(-1); }
   /* the shadow that falls on each leaf as it turns away from the light */
   .door .shade { position:absolute; inset:0; background:#000; opacity:0; transition:opacity 5.2s cubic-bezier(.42,0,.18,1); pointer-events:none; }
   .gate.open .door .shade { opacity:.55; transition-delay:.35s; }
-  /* brass backplate with a ring pull */
-  .pull { position:absolute; top:calc(50% - 56px); width:22px; height:112px; border-radius:11px;
-          background:linear-gradient(90deg, #8a6a34, #e9d39c 35%, #c4a061 60%, #7a5b22);
-          box-shadow:0 6px 10px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 3px rgba(0,0,0,.35); }
-  .pull::before { content:""; position:absolute; left:50%; top:36px; width:8px; height:8px; margin-left:-4px; border-radius:50%;
-          background:radial-gradient(circle at 35% 30%, #fff6d8, #b8955a 60%, #6d5020); box-shadow:0 1px 2px rgba(0,0,0,.6); }
-  .pull::after { content:""; position:absolute; left:50%; top:40px; width:34px; height:42px; margin-left:-17px; border-radius:50%;
-          border:4px solid #c9a663; border-top-color:#f1dfac; border-bottom-color:#8a6a34;
-          box-shadow:0 7px 9px -2px rgba(0,0,0,.55), inset 0 1px 1px rgba(255,255,255,.4); }
-  .door.l .pull { right:22px; } .door.r .pull { left:22px; }
+  /* a brass backplate with a bevelled edge and two domed screws; a domed boss holds a heavy ring that hangs forward and casts its shadow on the plate */
+  .pull { position:absolute; top:calc(50% - 66px); width:30px; height:132px; border-radius:15px / 13px;
+          background:radial-gradient(circle at 40% 36%, #fff6d4 0 .9px, #d8b86f 2.2px, #7a5a22 3.8px, #3e2c0c 4.5px, transparent 5px) 50% 9px / 11px 11px no-repeat,
+                     radial-gradient(circle at 40% 36%, #fff6d4 0 .9px, #d8b86f 2.2px, #7a5a22 3.8px, #3e2c0c 4.5px, transparent 5px) 50% calc(100% - 9px) / 11px 11px no-repeat,
+                     linear-gradient(90deg, #4f3a14 0, #9c7c3a 10%, #f2dea4 30%, #e3c682 42%, #b8954f 62%, #7f6127 84%, #4a3512 100%);
+          box-shadow:0 12px 14px -3px rgba(0,0,0,.6), 0 2px 3px rgba(0,0,0,.55), inset 0 2px 1px rgba(255,248,220,.75), inset 0 -3px 3px rgba(60,40,10,.6),
+                     inset 0 0 0 3px rgba(120,90,35,.25), inset 0 0 0 4px rgba(255,240,200,.18); }
+  .pull::before { content:""; position:absolute; left:50%; top:38px; width:18px; height:18px; margin-left:-9px; border-radius:50%; transform:translateZ(9px);
+          background:radial-gradient(circle at 36% 30%, #fffbe8 0 1.6px, #f0d896 3.5px, #b8954f 6.5px, #6a4d1a 8.5px, #3a290b 9px);
+          box-shadow:0 4px 5px rgba(0,0,0,.55); }
+  .pull .ring { position:absolute; left:50%; top:44px; width:54px; height:54px; margin-left:-27px; transform-origin:50% 0; transform:translateZ(5px) rotateX(16deg);
+          filter:drop-shadow(0 9px 5px rgba(0,0,0,.55)) drop-shadow(0 2px 1px rgba(0,0,0,.4)); }
+  .pull .ring::before { content:""; position:absolute; inset:0; border-radius:50%;
+          background:conic-gradient(from 200deg, rgba(255,250,225,0) 0deg, rgba(255,250,225,.75) 70deg, rgba(255,250,225,0) 140deg, rgba(0,0,0,0) 200deg, rgba(40,25,5,.5) 280deg, rgba(0,0,0,0) 360deg),
+                     radial-gradient(circle, transparent 0 17.5px, #3e2c0c 18px, #8f6f30 19.5px, #e9d091 21.5px, #fbeec2 22.5px, #d2b06a 24px, #8a6a2c 25.5px, #3a290b 26.8px, transparent 27px);
+          -webkit-mask:radial-gradient(circle, transparent 0 17.5px, #000 18px 26.8px, transparent 27px); mask:radial-gradient(circle, transparent 0 17.5px, #000 18px 26.8px, transparent 27px); }
+  .door.l .pull { right:24px; } .door.r .pull { left:24px; }
   @media (max-width:599px) { .pull { top:24%; } }
   .gate-c { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; text-align:center; padding:24px; gap:18px; transition:opacity .5s ease; }
   .gate-for p { margin:0; font:400 clamp(1.8rem,7vw,2.75rem)/1.15 var(--script); color:var(--on-green); }
@@ -685,8 +695,8 @@
 <!-- OPENING: two doors; tap the seal and they swing open onto the home menu -->
 <div class="sun" id="sun" aria-hidden="true"></div>
 <div class="gate" id="gate">
-  <div class="door l" aria-hidden="true"><i class="rear"></i><i class="thick"></i><i class="hinge a"></i><i class="hinge b"></i><i class="pull"></i><i class="shade"></i></div>
-  <div class="door r" aria-hidden="true"><i class="rear"></i><i class="thick"></i><i class="astr"></i><i class="hinge a"></i><i class="hinge b"></i><i class="pull"></i><i class="shade"></i></div>
+  <div class="door l" aria-hidden="true"><i class="rear"></i><i class="thick"></i><i class="hinge a"></i><i class="hinge b"></i><i class="pull"><b class="ring"></b></i><i class="shade"></i></div>
+  <div class="door r" aria-hidden="true"><i class="rear"></i><i class="thick"></i><i class="astr"></i><i class="hinge a"></i><i class="hinge b"></i><i class="pull"><b class="ring"></b></i><i class="shade"></i></div>
   <div class="gate-c">
     <div class="gate-for"><p id="gateFor">You are invited</p><small>to the wedding of Albert &amp; Joyce</small></div>
     <button class="seal" id="seal" type="button" aria-label="Open the invitation"><img src="images/art/monogram-green.webp" alt="" width="526" height="614"><small>28 · 01 · 2027</small></button>
@@ -1126,7 +1136,12 @@ function snapPage(pid, y, bg) {
   return face;
 }
 /* forward (into a page) is slow and grand; back to the menu is quick: each sheet's length, the gap between sheets, the first start, the whole book */
-const LEAVES = 5, PACE = { out: { turn: 2.6, step: .38, start: .2, vol: 4.8 }, in: { turn: 1.1, step: .14, start: .1, vol: 2.0 } };
+/* light mode for in-app browsers (Facebook, Messenger, Instagram, LINE) and low-memory phones: 4 sheets instead of 6, colour tints instead of live
+   photo filters, no paper grain or shine. Test with ?lite=1 (localhost only) */
+const LITE = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\//i.test(navigator.userAgent) || (navigator.deviceMemory || 8) <= 4
+          || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && params.has("lite"));
+document.documentElement.classList.toggle("lite", LITE);
+const LEAVES = LITE ? 3 : 5, PACE = { out: { turn: 2.6, step: .38, start: .2 }, in: { turn: 1.1, step: .14, start: .1 } };
 /* the album pages: prenup photos (p30 and p40 left out: mostly white layouts). Turning pages use tiny soft copies
    (images/book/t/, about 8 KB each, 389 KB for all 51), loaded quietly after the page opens; the slideshow uses the larger ones. */
 const BOOK_PHOTOS = Array.from({ length: 53 }, (_, k) => k + 1).filter(n => n !== 30 && n !== 40).map(n => "images/book/p" + String(n).padStart(2, "0") + ".webp");
@@ -1140,6 +1155,8 @@ function preloadBook(n) {
 addEventListener("load", () => { setTimeout(() => preloadBook(20), 300); setTimeout(() => preloadBook(40), 4000); });
 /* one page of the album: a random layout, random photos (no repeats on a page) and a random film look, so each page reads as its own */
 const LAYOUTS = [["m1", 5], ["m2", 6], ["m3", 5], ["m4", 3], ["m5", 4]];
+/* light mode: a flat colour wash per page is far cheaper than a live filter (warm, sepia, cool, green, faded, none) */
+const TINTS = ["rgba(150,90,30,.22)", "rgba(112,66,20,.32)", "rgba(30,70,120,.22)", "rgba(18,56,41,.28)", "rgba(255,250,240,.26)", "rgba(0,0,0,0)"];
 const LOOKS = ["grayscale(1) contrast(1.12)", "sepia(.6) contrast(1.05) brightness(1.02)", "saturate(1.45) contrast(1.06)",
                "sepia(.25) saturate(1.3) hue-rotate(-10deg) brightness(1.05)", "saturate(.55) contrast(.9) brightness(1.1)",
                "sepia(.3) hue-rotate(170deg) saturate(.7) brightness(1.04)", "none"];
@@ -1149,7 +1166,7 @@ function photoFace(cls) {
   if (bookReady.length) {
     const [lay, n] = pickOne(LAYOUTS);
     const grid = document.createElement("div"); grid.className = "mosaic " + lay;
-    grid.style.filter = pickOne(LOOKS);
+    if (LITE) grid.style.setProperty("--tint", pickOne(TINTS)); else grid.style.filter = pickOne(LOOKS);
     const pool = bookReady.slice().sort(() => Math.random() - .5);
     for (let k = 0; k < n; k++) {
       const im = document.createElement("img"); im.alt = ""; im.decoding = "async";
@@ -1175,7 +1192,9 @@ function buildBook(dir, underFace, topFace) {
   const spine = document.createElement("div"); spine.className = "spine";
   underFace.classList.add("front");
   vol.append(edge, underFace);
-  const cls = dir > 0 ? "out" : "in", { step: STEP, start: START, vol: VOL } = PACE[cls];
+  const cls = dir > 0 ? "out" : "in", { step: STEP, start: START, turn: TURN } = PACE[cls];
+  /* the book holds until the last sheet lands (97.9% / 95% of the volume keyframes), then snaps back */
+  const VOL = (START + LEAVES * STEP + TURN) / (cls === "out" ? .979 : .95);
   vol.style.animationDuration = VOL + "s"; if (cls === "in") vol.style.animationName = "volume-in";
   const leaves = [];
   for (let k = 0; k < LEAVES; k++) leaves.push(blankLeaf(cls, 0));
