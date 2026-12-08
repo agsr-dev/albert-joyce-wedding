@@ -516,6 +516,7 @@
   #reply .ph { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0; }
   #reply .gild { margin-top:8px; padding:30px 22px 14px; }
   #reply .gild form { margin-top:10px; }
+  #reply .by p:first-child { padding-inline:30px; font-size:1.0625rem; line-height:1.4; }  /* the reply-by note clears the gold corners */
   #reply fieldset { margin-bottom:14px; }
   #reply .opt { min-height:54px; padding:6px 4px; }
   #reply .wax { position:sticky; bottom:0; z-index:3; margin-top:4px; padding:18px 0 10px; gap:8px;
@@ -1031,7 +1032,7 @@
     <div class="ph"><h2 id="h-reply" tabindex="-1">Kindly Reply (RSVP)</h2></div>
     <div class="gild">
     <svg class="cn a" aria-hidden="true"><use href="#cn"/></svg><svg class="cn b" aria-hidden="true"><use href="#cn"/></svg><svg class="cn c" aria-hidden="true"><use href="#cn"/></svg><svg class="cn d" aria-hidden="true"><use href="#cn"/></svg>
-    <div class="by"><p>by Thursday, the seventh of January</p><p class="seats" id="seatsLine"></p></div>
+    <div class="by"><p>To help us prepare your seat and meal, we would be grateful for your reply by Thursday, the seventh of January. If we have not heard from you, we will call to gently remind.</p><p class="seats" id="seatsLine"></p></div>
     <form id="form" novalidate>
       <div id="formBody">
         <div class="line-field" id="nameField" hidden>
@@ -1058,7 +1059,7 @@
             <label class="opt"><input type="radio" name="other" value="NOTE"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6"/></svg></span><span class="txt"><b>Something else</b><small>Tell us in a note</small></span></label>
           </div>
           <p class="err" id="errOther"></p>
-          <p class="unsure" id="unsureNote" hidden>No problem. We will call you on or before <b>Sunday, 10 January 2027</b>. If you are still unsure by then, we may offer your seat to another guest, so that we can welcome everyone we hope to.</p>
+          <p class="unsure" id="unsureNote" hidden>That is perfectly all right. We will give you a call on or before <b>Sunday, 10 January 2027</b>. Should you still be unsure by then, we hope you will understand if we kindly offer your seat to another guest, so that we may welcome everyone we hope to celebrate with.</p>
         </fieldset>
 
         <div id="yesWrap" hidden>
@@ -1532,7 +1533,11 @@ function syncChoice() {
   show($("yesWrap"), choice === "YES"); show($("othersWrap"), choice === "OTHERS");
   show($("proxyWrap"), choice === "OTHERS" && other === "PROXY"); show($("unsureNote"), choice === "OTHERS" && other === "UNSURE");
   show($("noteWrap"), !!choice);
-  $("noteLabel").textContent = choice === "OTHERS" && other !== "PROXY" ? "Tell us more" : "A note for the couple";
+  $("noteLabel").textContent = choice === "OTHERS" && other !== "PROXY" ? "Tell us more" : choice === "NO" ? "A message for the couple" : "A note for the couple";
+  /* guests who decline won't eat or arrive, so they get a message prompt, not dietary needs */
+  $("note").placeholder = choice === "NO" ? "Your wishes or a message for us (optional)"
+    : choice === "OTHERS" && other !== "PROXY" ? "Anything you would like us to know"
+    : "Dietary needs, arriving late, or a message for us";
   syncGuests();
 }
 form.querySelectorAll('input[name="resp"]').forEach(r => r.addEventListener("change", () => { choice = r.value; $("errResp").textContent = ""; syncChoice(); }));
