@@ -520,7 +520,7 @@
   #reply .opt { min-height:54px; padding:6px 4px; }
   #reply .wax { position:sticky; bottom:0; z-index:3; margin-top:4px; padding:18px 0 10px; gap:8px;
     background:linear-gradient(to bottom, transparent, var(--paper) 22px); }
-  #reply .wax-in { width:96px; height:96px; }
+  #reply .wax-in { width:96px; height:96px; order:1; }  /* the words sit above the seal */
   #reply .wax-in img { height:50px; }
   .wax { display:grid; justify-items:center; gap:12px; width:100%; margin:14px 0 0; padding:8px 0; border:0; background:none; cursor:pointer; font:600 1rem var(--caps); letter-spacing:.14em; color:var(--ink); }
   .wax-in { position:relative; width:118px; height:118px; display:grid; place-items:center; border-radius:49% 51% 47% 53% / 52% 48% 52% 48%;
@@ -791,7 +791,7 @@
         <a href="#entourage"><svg class="mi" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="13" r="5"/><circle cx="11" cy="18" r="4"/><circle cx="37" cy="18" r="4"/><path d="M14 40c0-9 4-15 10-15s10 6 10 15"/><path d="M3 38c0-7 3-12 8-12 2 0 3.5.6 4.8 1.8M45 38c0-7-3-12-8-12-2 0-3.5.6-4.8 1.8"/></svg><span><b>The Entourage</b><small>Parents and sponsors</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
         <a href="#attire"><svg class="mi" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12a3 3 0 1 1 3-3"/><path d="M24 12v3L5 30c-1.4 1.1-.6 3 1 3h36c1.6 0 2.4-1.9 1-3L24 15"/><path d="M14 33l-3 9h26l-3-9" opacity=".7"/></svg><span><b>Dress Code</b><small>Formal, in our wedding colours</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
         <a href="#qa"><svg class="mi" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10h36v22H22l-9 8v-8H6z"/><path d="M20 17a4 4 0 1 1 5.5 3.7c-1 .5-1.5 1.2-1.5 2.3v1"/><circle cx="24" cy="28" r=".8"/></svg><span><b>Q &amp; A</b><small>Seats, parking and pets</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
-        <a class="rsvp" href="#reply"><svg class="mi" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="11" width="38" height="27" rx="1.5"/><path d="M5 12l19 14 19-14"/><circle cx="24" cy="27" r="4.5"/></svg><span><b>Kindly Reply</b><small>by Thursday, 7 January 2027</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+        <a class="rsvp" href="#reply"><svg class="mi" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="11" width="38" height="27" rx="1.5"/><path d="M5 12l19 14 19-14"/><circle cx="24" cy="27" r="4.5"/></svg><span><b>Kindly Reply (RSVP)</b><small>by Thursday, 7 January 2027</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
       </nav>
       <!-- placeholders until the couple sends the seating list, an album link and their gift wording -->
       <div class="extras rise" role="group" aria-label="Coming closer to the day">
@@ -1028,7 +1028,7 @@
 
   <!-- KINDLY REPLY -->
   <section class="page" id="reply" aria-labelledby="h-reply" hidden>
-    <div class="ph"><h2 id="h-reply" tabindex="-1">Kindly Reply</h2></div>
+    <div class="ph"><h2 id="h-reply" tabindex="-1">Kindly Reply (RSVP)</h2></div>
     <div class="gild">
     <svg class="cn a" aria-hidden="true"><use href="#cn"/></svg><svg class="cn b" aria-hidden="true"><use href="#cn"/></svg><svg class="cn c" aria-hidden="true"><use href="#cn"/></svg><svg class="cn d" aria-hidden="true"><use href="#cn"/></svg>
     <div class="by"><p>by Thursday, the seventh of January</p><p class="seats" id="seatsLine"></p></div>
@@ -1157,7 +1157,7 @@ else $("nameField").hidden = false;
 $("seatsLine").textContent = (seats === 1 ? "One seat" : cap(inWords(seats)) + " seats") + " reserved in your name";
 
 /* ================= PAGES (home menu; each section is its own page) ================= */
-const PAGES = [["home", "Menu"], ["story", "Our Story"], ["day", "The Day"], ["entourage", "The Entourage"], ["attire", "Dress Code"], ["qa", "Q & A"], ["reply", "Kindly Reply"]];
+const PAGES = [["home", "Menu"], ["story", "Our Story"], ["day", "The Day"], ["entourage", "The Entourage"], ["attire", "Dress Code"], ["qa", "Q & A"], ["reply", "Kindly Reply (RSVP)"]];
 const ids = PAGES.map(p => p[0]);
 const DARK = ["entourage", "reply"];
 let current = null, barH = 65, bookTimer = 0;
