@@ -80,7 +80,8 @@
   /* the ornament: hairline, diamond, hairline */
   .orn { display:flex; align-items:center; justify-content:center; gap:12px; margin:22px auto; width:min(220px,60%); color:var(--gold); }
   .orn::before, .orn::after { content:""; flex:1; height:1px; background:currentColor; opacity:.8; }
-  .orn i { width:7px; height:7px; border:1px solid currentColor; transform:rotate(45deg); flex-shrink:0; }
+  .orn i { width:17px; height:20px; flex-shrink:0; background:currentColor;
+    -webkit-mask:url("images/art/monogram-green.webp") center / contain no-repeat; mask:url("images/art/monogram-green.webp") center / contain no-repeat; }  /* L4: AJ monogram divider */
 
   /* music: fixed, top right, appears only when music.mp3 loads */
   .music { position:fixed; bottom:16px; right:16px; z-index:45; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; background:transparent;
@@ -91,14 +92,28 @@
   .music[aria-pressed="true"] { background:var(--gold); color:var(--green-2); border-color:var(--gold); }
 
   /* ================= HOME ================= */
-  .home { position:relative; min-height:100vh; color:var(--on-green); background:radial-gradient(ellipse 120% 70% at 50% 0%, var(--green-3) 0, var(--green) 55%, var(--green-2) 100%); }
+  /* a soft, layered green: a warm gold glow behind the photo, a sage haze lower down, deep green at the edges */
+  .home { position:relative; min-height:100vh; color:var(--on-green);
+    /* two faint gold etchings of the couple's calla lilies (images/art/lily-etch*.webp), behind everything */
+    background:url("images/art/lily-etch-r.webp") left -70px top 360px / 330px auto no-repeat,
+               url("images/art/lily-etch.webp") right -80px bottom 140px / 360px auto no-repeat,
+               radial-gradient(ellipse 85% 45% at 50% 6%, rgba(233,214,166,.10), transparent 72%),
+               radial-gradient(ellipse 70% 40% at 12% 58%, rgba(142,190,160,.05), transparent 70%),
+               radial-gradient(ellipse 75% 45% at 90% 88%, rgba(214,189,133,.06), transparent 70%),
+               linear-gradient(180deg, #153f30 0%, #103426 30%, #0c2a1e 62%, #081f16 100%); }  /* deep, luxurious green */
   .home::before { content:""; position:fixed; inset:10px; border:1px solid var(--line-g); pointer-events:none; }
   .home::after { content:""; position:fixed; inset:15px; border:1px solid rgba(214,189,133,.2); pointer-events:none; }
   .home-in { position:relative; max-width:520px; margin:0 auto; padding:58px 34px 64px; text-align:center; }
+  @media (min-width:900px) { .home { background-position:left max(-40px, calc(50% - 760px)) top 140px, right max(-40px, calc(50% - 760px)) bottom 120px, 0 0, 0 0, 0 0, 0 0;
+    background-size:520px auto, 560px auto, auto, auto, auto, auto; } }
   @media (min-width:700px) { .home-in { padding-top:44px; } }
   /* the couple's photo, framed, with the monogram as a wax stamp floating over its lower edge */
   .hero { position:relative; margin:0 auto 34px; }
-  .hero > img { width:100%; height:auto; box-shadow:0 0 0 1px var(--gold-lt), 0 0 0 7px var(--green), 0 0 0 8px var(--line-g), 0 30px 50px -20px rgba(0,0,0,.7); }
+  .hero { overflow:hidden; box-shadow:0 0 0 1px var(--gold-lt), 0 0 0 7px var(--green), 0 0 0 8px var(--line-g), 0 30px 50px -20px rgba(0,0,0,.7); }
+  .hero > img { display:block; width:100%; height:auto; transform-origin:55% 60%; animation:drift 26s ease-in-out infinite alternate; will-change:transform; }
+  /* L5: a slow film-like drift on the header photo (still for reduced motion and in-app browsers) */
+  @keyframes drift { from { transform:scale(1); } to { transform:scale(1.07) translate(-1.2%, -.8%); } }
+  .lite .hero > img { animation:none; }
   /* a play button over the photo opens the couple's video in a popup (videos/sunshine.mp4, 720p, 20 MB, loads only when played) */
   .hero-play { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); display:flex; align-items:center; gap:10px; padding:7px 18px 7px 7px;
     border:1px solid rgba(214,189,133,.75); border-radius:999px; background:rgba(14,38,27,.55); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
@@ -195,9 +210,9 @@
     .menu small { font-size:.9375rem; margin-top:0; }
     .menu svg { width:16px; height:16px; }
     .menu svg.mi { width:28px; height:28px; margin-right:4px; }
-    .psalm { margin-top:26px; font-size:1.125rem; }
+    .psalm { margin-top:14px; font-size:1.0625rem; line-height:1.45; }
   }
-  .psalm { font:italic 400 1.25rem/1.5 var(--text); color:var(--on-green-2); margin:40px auto 4px; max-width:28em; text-wrap:balance; }
+  .psalm { font:italic 400 1.25rem/1.5 var(--text); color:var(--on-green-2); margin:18px auto 4px; max-width:28em; text-wrap:balance; }
   .psalm-ref { font:600 .875rem var(--caps); letter-spacing:.24em; color:var(--gold-lt); margin:0; }
 
   /* home entrance after the doors */
@@ -413,6 +428,23 @@
   .ecard { position:relative; background:var(--paper); color:var(--ink); padding:34px 20px 30px; margin:0 0 18px;
            box-shadow:0 24px 40px -26px rgba(0,0,0,.6), inset 0 0 0 1px var(--gold), inset 0 0 0 6px var(--paper), inset 0 0 0 7px var(--line); }
   @media (min-width:700px) { .ecard { padding:44px 44px 38px; } }
+  /* L1: recoloured calla lilies (images/bloom/, the couple's lily art in the five wedding colours) in a lower corner of each paper card */
+  .ecard > *, .vcard > * { position:relative; z-index:1; }
+  .ecard::after, .vcard::after { content:""; position:absolute; z-index:0; right:-2px; bottom:-10px; width:70px; aspect-ratio:1; pointer-events:none;
+    background:var(--bloom, url("images/bloom/bouquet-peach.webp")) right bottom / contain no-repeat; opacity:.85; }
+  .ecard { padding-bottom:52px; } .vcard { padding-bottom:46px; }
+  @media (min-width:700px) { .ecard::after, .vcard::after { width:104px; } .ecard { padding-bottom:64px; } }
+  .ecard:nth-child(5n+1), .vcard:nth-child(5n+1) { --bloom:url("images/bloom/bouquet-yellow.webp"); }
+  .ecard:nth-child(5n+2), .vcard:nth-child(5n+2) { --bloom:url("images/bloom/bouquet-lavender.webp"); }
+  .ecard:nth-child(5n+3), .vcard:nth-child(5n+3) { --bloom:url("images/bloom/bouquet-blue.webp"); }
+  .ecard:nth-child(5n+4), .vcard:nth-child(5n+4) { --bloom:url("images/bloom/bouquet-terra.webp"); }
+  .ecard:nth-child(even)::after, .vcard:nth-child(even)::after { right:auto; left:-2px; transform:scaleX(-1); }
+  /* L6: deckled (hand-torn) paper edges on the cards; the gold frame moves in clear of the torn edge. Browsers without mask-border keep straight edges. */
+  @supports ((-webkit-mask-box-image:none) or (mask-border:none)) {
+    .ecard, .vcard {
+      -webkit-mask-box-image:url("images/art/deckle.png") 60 fill / 30px round; mask-border:url("images/art/deckle.png") 60 fill / 30px round;
+      box-shadow:inset 0 0 0 7px var(--paper), inset 0 0 0 8px var(--gold), inset 0 0 0 12px var(--paper), inset 0 0 0 13px var(--line); }
+  }
   .ecard .mg { height:44px; width:auto; margin:0 auto 12px; }
   .ent h3.h3 { margin-bottom:16px; }
   /* each role has its emblem: a gold line drawing in a small ivory medallion */
@@ -440,15 +472,30 @@
   /* principal sponsors in pairs: each row is a couple, side by side on every screen */
   .sponsors li { display:grid; grid-template-columns:1fr 1fr; column-gap:18px; align-items:baseline; padding:3px 0; }
   @media (max-width:479px) { .sponsors li { font-size:1rem; line-height:1.35; column-gap:12px; padding:5px 0; } }
+  /* principal sponsors in the same script as the best man and maid of honor */
+  #entourage .sponsors li span { font:400 1.3rem/1.2 var(--script); color:var(--ink); text-wrap:balance; }
+  @media (max-width:479px) { #entourage .sponsors li span { font-size:1.05rem; line-height:1.15; } #entourage .sponsors li { padding:5px 0; } }
+  /* the card titles (Our Parents, Principal Sponsors) in the script, like "Secondary Sponsors"; the parents' names in script too */
+  #entourage .ecard > .h3 { font:400 clamp(2rem,8vw,2.6rem)/1.1 var(--script); letter-spacing:0; padding-left:0; color:var(--gold-ink); margin:0 0 14px; }
+  #entourage .pair2 li { font:400 1.3rem/1.25 var(--script); color:var(--ink); }
+  @media (max-width:479px) { #entourage .pair2 li, #entourage .honour .who { font-size:1.15rem; } }
   @media (min-width:640px) { .pair2 { grid-template-columns:1fr 1fr; column-gap:40px; } .sponsors li { column-gap:40px; } }
   .honour { display:grid; gap:18px; margin:0 0 18px; }
   @media (min-width:640px) { .honour { grid-template-columns:1fr 1fr; } }
   .honour .ecard { margin:0; padding-top:30px; }
-  .honour .who { font:400 clamp(1.5rem,5.4vw,2.05rem)/1.15 var(--script); color:var(--ink); margin:4px 0 0; text-wrap:balance; }
+  .honour .who { font:400 1.3rem/1.25 var(--script); color:var(--ink); margin:4px 0 0; text-wrap:balance; }
   .roles { display:grid; gap:18px; }
   @media (min-width:640px) { .roles { grid-template-columns:1fr 1fr; } }
-  .roles .ecard { margin:0; padding:26px 18px 22px; }
+  .roles .ecard { margin:0; padding:26px 18px 50px; }
   .ent-h { font:400 clamp(2.1rem,8.4vw,3rem)/1.1 var(--script); color:var(--gold-lt); margin:40px 0 18px; }
+  /* L2: a slow foil glint across the script titles; --foil is the title's gold, --glint the light passing over it */
+  .ent-h, #entourage .ecard > .h3, .dear { --foil:var(--gold-lt); --glint:#fff4d6;
+    background:linear-gradient(105deg, var(--foil) 0 40%, var(--glint) 50%, var(--foil) 60% 100%) 0 0 / 260% 100%;
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:foil 7s ease-in-out infinite; }
+  #entourage .ecard > .h3 { --foil:var(--gold-ink); --glint:#e8cf8e; }
+  .dear { text-shadow:none; -webkit-text-stroke:0; }
+  @keyframes foil { 0%, 55% { background-position:110% 0; } 100% { background-position:-10% 0; } }
+  .lite .ent-h, .lite #entourage .ecard > .h3, .lite .dear { animation:none; background-position:110% 0; }
 
   /* DRESS CODE figures */
   .figures { width:min(100%,560px); margin:22px auto 4px; }
@@ -556,6 +603,12 @@
     background:linear-gradient(to bottom, transparent, var(--paper) 22px); }
   #reply .wax-in { width:96px; height:96px; order:1; }  /* the words sit above the seal */
   #reply .wax-in img { height:50px; }
+  /* L3: the seal presses into the wax when the reply goes, then petals in the wedding colours fall */
+  .wax-in.press { animation:press .7s var(--ease); }
+  @keyframes press { 0% { transform:none; } 35% { transform:perspective(500px) scale(.86) translateY(3px); filter:brightness(.92); } 70% { transform:scale(1.06); } 100% { transform:none; } }
+  .petal { position:fixed; top:-30px; z-index:120; width:12px; height:16px; border-radius:80% 10% 80% 10%; pointer-events:none; opacity:.92;
+    animation:petal var(--t, 4s) cubic-bezier(.35,.1,.6,1) forwards; }
+  @keyframes petal { 0% { transform:translate(0,0) rotate(0); } 50% { transform:translate(var(--sx), 55vh) rotate(260deg); } 100% { transform:translate(calc(var(--sx) * -.6), 112vh) rotate(560deg); opacity:.7; } }
   .wax { display:grid; justify-items:center; gap:12px; width:100%; margin:14px 0 0; padding:8px 0; border:0; background:none; cursor:pointer; font:600 1rem var(--caps); letter-spacing:.14em; color:var(--ink); }
   .wax-in { position:relative; width:118px; height:118px; display:grid; place-items:center; border-radius:49% 51% 47% 53% / 52% 48% 52% 48%;
             background:radial-gradient(circle at 34% 26%, #ffffff 0, #fbf8f0 30%, #ece6d6 62%, #d3cbb6 88%, #bfb59b 100%);
@@ -819,6 +872,10 @@
       <p class="cdl rise" role="timer" aria-label="Time until the ceremony">
         <span><b id="cd-d">0</b><small>Days</small></span><span><b id="cd-h">00</b><small>Hours</small></span><span><b id="cd-m">00</b><small>Minutes</small></span>
       </p>
+      <div class="rise verse">
+        <p class="psalm">“May the favor of the Lord our God rest on us; establish the work of our hands for us, yes, establish the work of our hands.”</p>
+        <p class="psalm-ref">Psalm 90:17</p>
+      </div>
       <a class="today rise" id="today" href="#day" hidden aria-live="polite"><small id="todayK"></small><b id="todayNow"></b><span id="todayNext"></span></a>
       <nav class="menu rise" aria-label="The invitation">
         <a href="#story"><svg class="mi" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12h36v26H6z"/><path d="M6 32l10-9 8 7 6-5 12 9"/><path d="M33 15.5c-1.2-1.7-4-.8-3.3 1.1.4 1.3 3.3 3.1 3.3 3.1s2.9-1.8 3.3-3.1c.7-1.9-2.1-2.8-3.3-1.1z"/></svg><span><b>Our Story</b><small>Photos and our video</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
@@ -835,10 +892,6 @@
         <button type="button" class="ex" data-soon="Details about gifts will be shared here soon."><svg class="mi" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="18" width="34" height="8"/><path d="M10 26v14h28V26M24 18v22"/><path d="M24 18c-3-6-11-8-11-3 0 3 6 3 11 3zM24 18c3-6 11-8 11-3 0 3-6 3-11 3z"/></svg><b>Gifts</b><small>Coming soon</small></button>
       </div>
       <p class="ex-note" id="exNote" aria-live="polite"></p>
-      <div class="rise">
-        <p class="psalm">“May the favor of the Lord our God rest on us; establish the work of our hands for us, yes, establish the work of our hands.”</p>
-        <p class="psalm-ref">Psalm 90:17</p>
-      </div>
     </div>
   </section>
 
@@ -1605,6 +1658,18 @@ form.querySelectorAll('input[name="resp"]').forEach(r => r.addEventListener("cha
 form.querySelectorAll('input[name="other"]').forEach(r => r.addEventListener("change", () => { other = r.value; $("errOther").textContent = ""; syncChoice(); }));
 syncGuests();
 
+/* L3: petals in the five wedding colours fall once a reply is sent (none for reduced motion) */
+function petals() {
+  if (reduced) return;
+  const cols = ["#f2e097", "#e8b293", "#c56b4c", "#dac9fc", "#8da7bc"];
+  for (let k = 0; k < (LITE ? 18 : 34); k++) {
+    const p = document.createElement("i"); p.className = "petal";
+    p.style.left = Math.random() * 100 + "vw"; p.style.background = cols[k % 5];
+    p.style.setProperty("--sx", (Math.random() * 120 - 60) + "px"); p.style.setProperty("--t", (3 + Math.random() * 2.2) + "s");
+    p.style.animationDelay = Math.random() * .9 + "s";
+    document.body.appendChild(p); setTimeout(() => p.remove(), 6500);
+  }
+}
 function confirmText(c) {
   return { YES: ["Thank you", "We can't wait to celebrate with you on the twenty-eighth."],
     NO: ["You'll be missed", "Thank you for letting us know."],
@@ -1646,6 +1711,7 @@ form.addEventListener("submit", async e => {
   if (1 + extras.length > seats) { $("errGuests").textContent = "Your invitation holds " + seats + " seat(s). Please remove a guest."; bad = bad || $("addGuest"); }
   if (response === "PROXY" && !$("proxyName").value.trim()) { $("errProxy").textContent = "Please write the name of the person attending in your place."; bad = bad || $("proxyName"); }
   if (bad) { bad.focus(); return; }
+  const wax = $("submit").querySelector(".wax-in"); wax.classList.remove("press"); void wax.offsetWidth; wax.classList.add("press");
 
   const data = new URLSearchParams({
     id: inviteId, name, seats_reserved: String(seats), response,
@@ -1660,7 +1726,7 @@ form.addEventListener("submit", async e => {
     if (SCRIPT_URL) {
       await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: data });
       try { localStorage.setItem(KEY, JSON.stringify({ response, other: choice === "OTHERS" ? other : "", at: Date.now() })); } catch (err) {}
-      $("status").textContent = ""; showDone(unsure ? "UNSURE" : response, false);
+      $("status").textContent = ""; showDone(unsure ? "UNSURE" : response, false); if (response !== "NO") petals();
     } else {
       console.log("Preview mode, SCRIPT_URL is empty:", Object.fromEntries(data));
       $("status").textContent = ""; showDone(unsure ? "UNSURE" : response, true);
