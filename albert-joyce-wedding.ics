@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Albert and Joyce//Wedding//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:albert-joyce-wedding-20270128
+DTSTAMP:20261208T000000Z
+DTSTART:20270128T020000Z
+DTEND:20270128T103000Z
+SUMMARY:Albert & Joyce's wedding
+LOCATION:Don Bosco Chapel on the Hill\, Batulao Road\, Nasugbu\, Batangas
+DESCRIPTION:Ceremony 10:00 AM at Don Bosco Chapel on the Hill\, Batulao Roa
+ d\, Nasugbu\, Batangas.\nReception 1:00 PM to 6:30 PM at Serenescapes Bed 
+ and Breakfast\, Alfonso\, Cavite.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Albert & Joyce's wedding
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
