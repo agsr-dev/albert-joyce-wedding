@@ -512,6 +512,16 @@
   .gild .cn.c { left:16px; bottom:16px; transform:scaleY(-1); } .gild .cn.d { right:16px; bottom:16px; transform:scale(-1); }
   .gild .mg { height:58px; width:auto; margin:0 auto 6px; }
   .gild form { margin-top:16px; }
+  /* compact reply card: the title stays for screen readers only, and the seal button stays on screen while the form scrolls */
+  #reply .ph { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0; }
+  #reply .gild { margin-top:8px; padding:30px 22px 14px; }
+  #reply .gild form { margin-top:10px; }
+  #reply fieldset { margin-bottom:14px; }
+  #reply .opt { min-height:54px; padding:6px 4px; }
+  #reply .wax { position:sticky; bottom:0; z-index:3; margin-top:4px; padding:18px 0 10px; gap:8px;
+    background:linear-gradient(to bottom, transparent, var(--paper) 22px); }
+  #reply .wax-in { width:96px; height:96px; }
+  #reply .wax-in img { height:50px; }
   .wax { display:grid; justify-items:center; gap:12px; width:100%; margin:14px 0 0; padding:8px 0; border:0; background:none; cursor:pointer; font:600 1rem var(--caps); letter-spacing:.14em; color:var(--ink); }
   .wax-in { position:relative; width:118px; height:118px; display:grid; place-items:center; border-radius:49% 51% 47% 53% / 52% 48% 52% 48%;
             background:radial-gradient(circle at 34% 26%, #ffffff 0, #fbf8f0 30%, #ece6d6 62%, #d3cbb6 88%, #bfb59b 100%);
@@ -1021,7 +1031,6 @@
     <div class="ph"><h2 id="h-reply" tabindex="-1">Kindly Reply</h2></div>
     <div class="gild">
     <svg class="cn a" aria-hidden="true"><use href="#cn"/></svg><svg class="cn b" aria-hidden="true"><use href="#cn"/></svg><svg class="cn c" aria-hidden="true"><use href="#cn"/></svg><svg class="cn d" aria-hidden="true"><use href="#cn"/></svg>
-    <img class="mg" src="images/art/monogram-green.webp" alt="" width="526" height="614" loading="lazy">
     <div class="by"><p>by Thursday, the seventh of January</p><p class="seats" id="seatsLine"></p></div>
     <form id="form" novalidate>
       <div id="formBody">
