@@ -952,12 +952,12 @@
     html.gated .snav-fab { display:none; }
     html.snav-open .snav-fab { background:var(--green); color:var(--ivory); }
   }
-  .snav-fab { display:none; position:fixed; left:max(12px, env(safe-area-inset-left)); bottom:72px; z-index:47; align-items:center; gap:8px; height:46px; padding:0 16px 0 10px; border:0; border-radius:23px; cursor:pointer;
-              background:rgba(248,244,234,.95); color:var(--ink); box-shadow:0 8px 18px -8px rgba(0,0,0,.55), inset 0 0 0 1px var(--gold); font:600 .6875rem var(--caps); letter-spacing:.1em; transition:background .3s, color .3s; }
+  .snav-fab { display:none; position:fixed; left:max(12px, env(safe-area-inset-left)); bottom:72px; z-index:47; align-items:center; gap:10px; height:58px; padding:0 20px 0 14px; border:0; border-radius:29px; cursor:pointer;
+              background:rgba(248,244,234,.95); color:var(--ink); box-shadow:0 8px 18px -8px rgba(0,0,0,.55), inset 0 0 0 1px var(--gold); font:600 .875rem var(--caps); letter-spacing:.1em; transition:background .3s, color .3s; }
   .snav-fab .fab-t { display:grid; text-align:left; line-height:1.15; }
-  .snav-fab small { font:italic 400 .75rem/1.1 var(--text); letter-spacing:0; color:var(--ink-2); }
+  .snav-fab small { font:italic 400 .9375rem/1.1 var(--text); letter-spacing:0; color:var(--ink-2); }
   html.snav-open .snav-fab small { color:var(--on-green-2); }
-  .snav-fab i { display:block; width:13px; height:24px; } .snav-fab i svg { width:100%; height:100%; overflow:visible; }
+  .snav-fab i { display:block; width:17px; height:31px; } .snav-fab i svg { width:100%; height:100%; overflow:visible; }
 
   /* HOME BACKGROUND (2026-12-12): the chapel watercolour, extended to a portrait with its walkway, fixed behind the invitation;
      the invitation sits on a see-through green panel so the words stay readable */
@@ -2244,6 +2244,8 @@ form.addEventListener("submit", async e => {
       k0 = k; if (SCROLL) { current = ids[k]; document.documentElement.dataset.page = ids[k]; } $("snavFabT").textContent = links[k].querySelector("span").textContent;
       links.forEach((l, i) => { l.classList.toggle("on", i === k); l.parentElement.classList.toggle("open", i === k); if (i === k) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current"); });
       if (SCROLL && ids[k] === "day") window.dayMusic();
+      // phones: arriving at Our Story opens the menu by itself, so guests see the way round (once per arrival; closing it is respected until you leave and come back)
+      if (ids[k] === "story" && innerWidth < 700 && !root.classList.contains("gated")) setOpen(true);
     }
     draw();
     const r = secs[k].getBoundingClientRect(), st = subs[k], next = k < links.length - 1 ? mid(links[k + 1]) : null;
@@ -2265,7 +2267,8 @@ form.addEventListener("submit", async e => {
   const later = () => { if (!raf) raf = requestAnimationFrame(update); };
   addEventListener("scroll", later, { passive: true });
   addEventListener("resize", () => { drawnH = 0; later(); });
-  if (!SCROLL) addEventListener("hashchange", () => requestAnimationFrame(update));   // page view: a new page opens its own stops
+  if (!SCROLL) addEventListener("hashchange", () => requestAnimationFrame(update));
+  document.addEventListener("gateopen", () => { k0 = -1; later(); });   // opened straight onto Our Story: open the menu once the curtain is gone   // page view: a new page opens its own stops
   nav.addEventListener("transitionend", e => { if (e.target.classList.contains("snav-sub")) { drawnH = 0; later(); } });   // a list opening or closing changes the road's length
   if (document.fonts) document.fonts.ready.then(() => { drawnH = 0; update(); });
   update();
