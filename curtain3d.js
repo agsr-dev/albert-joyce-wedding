@@ -16,7 +16,9 @@ export function start(gate) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { return false; }
   gate.insertBefore(canvas, gate.querySelector(".gate-c"));
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+  const PHONE = Math.min(innerWidth, innerHeight) < 700;   // phones: smoother folds (more points per fold) but less work per frame overall
+  const ITER = PHONE ? 7 : 10, MAXSTEPS = PHONE ? 2 : 3;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 1.75));
   renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;   // soft via shadow.radius
@@ -29,7 +31,7 @@ export function start(gate) {
 
   // light: a soft warm key from the side, a faint green-olive fill, a sky/olive bounce into the folds
   const key = new THREE.DirectionalLight(0xfff1dc, 1.7);
-  key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = 1.5; key.shadow.radius = 4;
+  key.castShadow = true; key.shadow.mapSize.set(PHONE ? 1024 : 2048, PHONE ? 1024 : 2048); key.shadow.bias = -.0004; key.shadow.normalBias = 1.5; key.shadow.radius = 4;
   scene.add(key, key.target);
   const fill = new THREE.DirectionalLight(0xf3f3ea, .35); scene.add(fill);
   scene.add(new THREE.HemisphereLight(0xfffdf4, 0xa29f86, 1.15));
@@ -70,7 +72,7 @@ export function start(gate) {
     const sc = key.shadow.camera, ext = M * .95;                 // the light comes in at a slant: cover the whole curtain
     sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 1; sc.far = camera.position.z * 4; sc.updateProjectionMatrix();
     fill.position.set(W * .6, -H * .1, camera.position.z * .5);
-    S = { rodR: big ? 8 : 5.5, rodY: H / 2 - (big ? 40 : 24), ringR: big ? 16 : 10.5, tube: big ? 2.6 : 1.7, gap: big ? 110 : 46, k: 4, fullness: 1.5 };
+    S = { rodR: big ? 8 : 5.5, rodY: H / 2 - (big ? 40 : 24), ringR: big ? 16 : 10.5, tube: big ? 2.6 : 1.7, gap: big ? 110 : 46, k: PHONE ? 7 : 4, fullness: 1.5 };   // k: cloth points per ring; 7 on phones so each fold is a smooth curve, not a few flat facets
     S.clipY = S.rodY - (S.ringR * 2 - S.rodR) - (big ? 16 : 11);   // where each clip grips the cloth
     buildRod();
     const g = panels.map(p => p.gather);
@@ -107,7 +109,7 @@ export function start(gate) {
       this.nRings = nRings + 1;
       const NX = nRings * S.k + 1, clothW = span * S.fullness, sx = clothW / (NX - 1);
       const clothH = S.clipY + H / 2 + 30;                      // the hem falls just past the bottom of the screen
-      const NY = Math.max(16, Math.min(36, Math.round(clothH / (sx * 1.25)))), sy = clothH / (NY - 1);
+      const NY = Math.max(16, Math.min(PHONE ? 30 : 36, Math.round(clothH / (sx * (PHONE ? 1.6 : 1.25))))), sy = clothH / (NY - 1);
       Object.assign(this, { span, NX, NY, sx, sy });
       const N = NX * NY;
       this.pos = new Float32Array(N * 3); this.prev = new Float32Array(N * 3); this.inv = new Float32Array(N).fill(1);
@@ -178,7 +180,7 @@ export function start(gate) {
         prev[k] = pos[k]; prev[k + 1] = pos[k + 1]; prev[k + 2] = pos[k + 2];
         pos[k] += vx; pos[k + 1] += vy + g; pos[k + 2] += vz + air * (j / NY);
       }
-      for (let it = 0; it < 10; it++) for (let c = 0; c < C.length; c += 4) {
+      for (let it = 0; it < ITER; it++) for (let c = 0; c < C.length; c += 4) {
         const a = C[c] * 3, b = C[c + 1] * 3, wa = inv[C[c]], wb = inv[C[c + 1]], w = wa + wb;
         if (!w) continue;
         const dx = pos[b] - pos[a], dy = pos[b + 1] - pos[a + 1], dz = pos[b + 2] - pos[a + 2];
@@ -259,7 +261,7 @@ export function start(gate) {
     const want = [gcs.getPropertyValue("--pl"), gcs.getPropertyValue("--pr")].map(v => Math.min(1, (parseFloat(v) || 0) / GATHER));
     acc += dt;
     let steps = 0;
-    while (acc >= STEP && steps < 3) {
+    while (acc >= STEP && steps < MAXSTEPS) {
       panels.forEach((p, i) => { p.gather += (want[i] - p.gather) * .5; if (!reduced) p.step(STEP); });
       acc -= STEP; steps++;
     }

@@ -334,8 +334,8 @@
   .car { position:absolute; left:0; top:0; z-index:2; width:24px; height:43px; pointer-events:none; will-change:transform; }
   @media (min-width:900px) { .car { width:36px; height:65px; } }
   .car svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 6px 6px rgba(0,0,0,.28)); }
-  /* phones and tablets: the road runs down the right edge, everything sits to its left */
-  .journey { padding-right:44px; }
+  /* the road runs down the LEFT edge on every screen; every card sits to its right, clear of it */
+  .journey { padding-left:50px; }
   .stop { position:relative; z-index:1; display:grid; grid-template-columns:46px 1fr; column-gap:14px; align-items:center; margin:0 0 14px; padding:14px 18px; scroll-margin:40vh;
           background:var(--paper); box-shadow:0 18px 34px -26px rgba(18,56,41,.55), inset 0 0 0 1px var(--gold), inset 0 0 0 5px var(--paper), inset 0 0 0 6px var(--line); transition:box-shadow .3s; }
   .stop .ic { grid-row:span 2; width:46px; height:46px; stroke:var(--ink); fill:none; stroke-width:1.25; stroke-linecap:round; stroke-linejoin:round; }
@@ -355,19 +355,17 @@
   .dir-h { font:600 .875rem var(--caps); letter-spacing:.16em; color:var(--gold-ink); margin:4px 0 -4px; }
   .map { position:relative; aspect-ratio:16/10; background:var(--mat); box-shadow:0 0 0 1px var(--line); overflow:hidden; }
   .map iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
-  /* wide screens: the road runs down the middle; details on one side, map and video on the other */
+  /* wide screens: the road down the left; details and map side by side to its right */
   @media (min-width:900px) {
     #day { max-width:calc(1100px + 2 * var(--pad)); }
-    .journey { padding-right:0; }
+    .journey { padding-left:96px; }
     .stop { width:calc(50% - 60px); max-width:380px; margin:0; }
     .stop.l { margin-left:max(0px, calc(50% - 60px - 380px)); }
     .stop.r { margin-left:calc(50% + 60px); }
     .stop + .stop { margin-top:-28px; }
-    .venue { grid-template-columns:1fr 120px 1fr; gap:0; margin:22px 0 26px; align-items:stretch; }
+    .venue { grid-template-columns:1fr 1fr; gap:20px; margin:22px 0 26px; align-items:stretch; }
     .venue > .event { grid-column:1; grid-row:1; }
-    .venue > .vmedia { grid-column:3; grid-row:1; align-content:center; }
-    .venue.r > .event { grid-column:3; }
-    .venue.r > .vmedia { grid-column:1; }
+    .venue > .vmedia { grid-column:2; grid-row:1; align-content:center; }
     .vcard { padding:30px 24px 26px; }
   }
   .vvid { aspect-ratio:16/10; margin:0; }
@@ -866,6 +864,8 @@
   .rail-car { left:6px; width:19px; height:34px; }
   @media (max-width:1539px) { #day { padding-left:calc(var(--pad) + 122px) !important; } }
   @media (max-width:599px) { #day { padding-right:12px; } }
+  /* phones: the side legend gives way (the floating menu lists the same stops), so the road and the cards get the whole width */
+  @media (max-width:699px) { html .rail { display:none !important; } #day { padding-left:12px !important; } .venue { min-width:0; } .vcard { min-width:0; } }
   @media (min-width:1540px) { .rail { width:230px; } .rail b { font-size:1.1875rem; } .rail .lbl > span { font-size:1.25rem; } .rail button { min-height:64px; } }
 
   .venue > .event { display:grid; align-content:center; }  /* the venue videos are gone: the details sit in the middle of the card */
@@ -904,6 +904,7 @@
     max-width:var(--snav-w); background:rgba(248,244,234,.92); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); box-shadow:0 10px 26px -12px rgba(0,0,0,.5), inset 0 0 0 1px var(--line);
     transition:opacity .45s, transform .45s var(--ease); }
   html.scroll { --snav-w:186px; }
+  html:not(.scroll) .snav { display:none; }   /* page view, wider than a phone: the top bar and pager do this job */
   /* the road: a wave drawn in the script from the panel's height; dots and car ride it */
   .snav-road { position:absolute; left:0; top:0; width:60px; height:100%; overflow:visible; pointer-events:none; }
   .snav-road path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
@@ -942,11 +943,14 @@
     .snav span { font-size:.75rem; letter-spacing:.04em; white-space:normal; line-height:1.15; -webkit-text-stroke:.25px currentColor; }
     .snav .snav-sub { padding-left:50px; } .snav-sub b { font-size:.6875rem; } .snav-sub small { font-size:.75rem; }   /* The Day's descriptions stay, at every size */
     /* phones: the road folds away into a small floating button (lower left, above the music) and opens over the page when tapped */
-    html.scroll { --snav-w:min(250px, 76vw); }
-    html.scroll:not(.snav-open) .snav { opacity:0; visibility:hidden; transform:translate(-24px,-50%); pointer-events:none; transition:opacity .35s, transform .35s var(--ease), visibility 0s .35s; }
-    html.scroll .snav { z-index:46; max-height:calc(100dvh - 150px); overflow-y:auto; overscroll-behavior:contain; }
-    html.scroll.snav-on .snav-fab { display:inline-flex; }
-    html.scroll.snav-open .snav-fab { background:var(--green); color:var(--ivory); }
+    html { --snav-w:min(250px, 76vw); }
+    html:not(.scroll) .snav { display:block; }   /* page view too: the floating menu on every page */
+    html:not(.snav-open) .snav { opacity:0; visibility:hidden; transform:translate(-24px,-50%); pointer-events:none; transition:opacity .35s, transform .35s var(--ease), visibility 0s .35s; }
+    html.snav-open .snav[id] { opacity:1; visibility:visible; transform:translateY(-50%); pointer-events:auto; transition:opacity .35s, transform .35s var(--ease); }   /* opened by the button: shows even at the top of the page */
+    .snav { z-index:46; max-height:calc(100dvh - 150px); overflow-y:auto; overscroll-behavior:contain; }
+    html .snav-fab { display:inline-flex; }   /* always there, at the top of the page too, in both views */
+    html.gated .snav-fab { display:none; }
+    html.snav-open .snav-fab { background:var(--green); color:var(--ivory); }
   }
   .snav-fab { display:none; position:fixed; left:max(12px, env(safe-area-inset-left)); bottom:72px; z-index:47; align-items:center; gap:8px; height:46px; padding:0 16px 0 10px; border:0; border-radius:23px; cursor:pointer;
               background:rgba(248,244,234,.95); color:var(--ink); box-shadow:0 8px 18px -8px rgba(0,0,0,.55), inset 0 0 0 1px var(--gold); font:600 .6875rem var(--caps); letter-spacing:.1em; transition:background .3s, color .3s; }
@@ -1182,7 +1186,7 @@
         <p class="psalm">“May the favor of the Lord our God rest on us; establish the work of our hands for us, yes, establish the work of our hands.”</p>
         <p class="psalm-ref">Psalm 90:17</p>
       </div>
-      <!-- our video plays by itself, without sound, while it is on screen (videos/sunshine-480.mp4, 6.7 MB, loads only when reached) -->
+      <!-- our video plays by itself, with its sound, while it is on screen (videos/sunshine-480.mp4, 6.7 MB, loads only when reached) -->
       <figure class="hvid rise">
         <video id="homeVid" muted loop playsinline preload="none" poster="videos/sunshine-poster.jpg" aria-label="Albert and Joyce's video"></video>
         <button type="button" class="hv-snd" id="hvSnd" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9c1.3 1.6 1.3 4.4 0 6M19.5 6.5c2.7 3 2.7 8 0 11"/></svg><span>Tap for sound</span></button>
@@ -1702,7 +1706,7 @@ route();
     W = j.clientWidth; H = j.offsetHeight;
     if (!W || !H) return;
     const wide = innerWidth >= 900;
-    cx = wide ? W / 2 : W - 22; A = wide ? 24 : 6; P = wide ? 300 : 190;
+    cx = wide ? 46 : 22; A = wide ? 12 : 5; P = wide ? 300 : 190;   // the road hugs the left edge; the cards start right of it
     const roadW = wide ? 40 : 26;
     let d = "M" + xAt(0).toFixed(1) + " 0";
     for (let y = 6; y <= H; y += 6) d += "L" + xAt(y).toFixed(1) + " " + y;
@@ -1779,7 +1783,7 @@ const staticMode = params.has("static");
   if (!reduced && !LITE) {
     const gcs = getComputedStyle(gate);
     const ring = t => {
-      if (!gate.isConnected) return;
+      if (!gate.isConnected || gate.classList.contains("g3d")) return;   // the 3D curtain draws its own rings: stop this loop, it only cost frames
       const pl = parseFloat(gcs.getPropertyValue("--pl")) || 0, pr = parseFloat(gcs.getPropertyValue("--pr")) || 0;
       for (const R of ringState) {
         const x = R.X * (1 - (R.k ? pr : pl)) * (R.k ? -1 : 1);
@@ -1891,26 +1895,31 @@ function dayOf() {
   $("todayK").textContent = K; $("todayNow").textContent = N; $("todayNext").textContent = X; $("todayNext").hidden = !X;
 }
 dayOf(); setInterval(dayOf, 30000);
-/* ================= HOME VIDEO: plays by itself, without sound, while it is on screen; "Tap for sound" turns the sound on (and the music off) ================= */
+/* ================= HOME VIDEO: plays by itself, WITH its sound, while it is on screen (the music pauses meanwhile).
+   Browsers allow sound only after the guest has tapped the page (opening the curtain counts); if one refuses, the video plays muted
+   and "Tap for sound" turns it on. Muting it (the button, or starting the music) keeps it muted from then on. ================= */
 (function () {
   const v = $("homeVid"), snd = $("hvSnd");
-  let seen = false;
+  let seen = false, userMuted = false;
+  const label = () => { snd.setAttribute("aria-pressed", String(!v.muted)); snd.querySelector("span").textContent = v.muted ? "Tap for sound" : "Sound on"; };
   const check = () => {
     if (seen && !document.documentElement.classList.contains("gated")) {
       if (!v.getAttribute("src")) v.src = "videos/sunshine-480.mp4";
-      if (!reduced || !v.muted) v.play().catch(() => {});
+      if (reduced && v.muted) return;   // reduced motion: no autoplay, the guest presses play
+      if (!userMuted) v.muted = false;
+      v.play().then(() => { if (!v.muted) window.pauseMusic(); label(); })
+              .catch(() => { v.muted = true; label(); v.play().catch(() => {}); });   // sound refused: play without it
     } else v.pause();
   };
-  if (reduced) v.controls = true;   // reduced motion: no autoplay, the guest presses play
+  if (reduced) v.controls = true;
   new IntersectionObserver(es => { seen = es[0].isIntersecting; check(); }, { threshold: .35 }).observe(v);
   document.addEventListener("gateopen", check);
   snd.addEventListener("click", () => {
-    v.muted = !v.muted;
+    v.muted = !v.muted; userMuted = v.muted;
     if (!v.muted) { window.pauseMusic(); if (!v.getAttribute("src")) v.src = "videos/sunshine-480.mp4"; v.play().catch(() => {}); }
-    snd.setAttribute("aria-pressed", String(!v.muted));
-    snd.querySelector("span").textContent = v.muted ? "Tap for sound" : "Sound on";
+    label();
   });
-  window.muteHomeVideo = () => { if (!v.muted) snd.click(); };
+  window.muteHomeVideo = () => { userMuted = true; if (!v.muted) { v.muted = true; label(); } };
 })();
 
 /* ================= OUTFIT IDEAS: a colour opens a popup with sample photos (placeholders for now) and Google Images searches ================= */
@@ -2155,17 +2164,17 @@ form.addEventListener("submit", async e => {
   } finally { $("submit").disabled = false; }
 });
 
-/* ================= SCROLL LAYOUT: the road on the right; its car follows you down the page, and a tap on a dot jumps to that section ================= */
-if (SCROLL) (function () {
+/* ================= THE SIDE ROAD (snav): in the scroll layout, the road on the left; its car follows you down the page, and a tap on a dot jumps to that section.
+   In page view it runs too, as the phone's floating menu: a tap on a name turns to that page, a tap on a stop turns there and scrolls to it ================= */
+(function () {
   const nav = $("snav"), car = $("snavCar"), links = [...nav.querySelectorAll(":scope > ol > li > a")], secs = ids.map(id => $(id));
   nav.hidden = false;
   car.innerHTML = $("car").innerHTML;   // The Day's own car (with the rings on its roof) drives this road too
-  // phones: the floating button opens and closes the road; choosing a place, tapping outside or Escape closes it
+  // phones: the floating button opens and closes the road; it stays open while you choose places, and closes on the button, a tap outside or Escape
   const fab = $("snavFab"), root = document.documentElement;
   fab.querySelector("i").innerHTML = car.innerHTML;
   const setOpen = on => { root.classList.toggle("snav-open", on); fab.setAttribute("aria-expanded", on); $("snavFabH").textContent = on ? "Tap to close" : "Tap to show menu"; };
   fab.addEventListener("click", e => { e.stopPropagation(); setOpen(!root.classList.contains("snav-open")); });
-  nav.addEventListener("click", e => { if (e.target.closest("a, button") && innerWidth < 700) setOpen(false); });
   document.addEventListener("click", e => { if (root.classList.contains("snav-open") && !nav.contains(e.target)) setOpen(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && root.classList.contains("snav-open")) { setOpen(false); fab.focus(); } });
   // each section's own stops: [where it is, title, a line under it]. They open under the section's name while you are in it.
@@ -2176,7 +2185,7 @@ if (SCROLL) (function () {
     entourage: [["h3", "Our Parents", "", "Our Parents"], ["h3", "Principal Sponsors", "", "Principal Sponsors"], [".ent-h", "Secondary Sponsors", "", "Secondary Sponsors"], ["h4", "Ceremony roles", "", "To Light our Path"]],
     attire: [["h3", "Our colours", "", "Our wedding colours"], ["h3", "Please avoid", "", "Please avoid"]],
     qa: [["h3", "Arrival", "", "What time should I arrive"], ["h3", "Start & end", "", "What time will the event"], ["h3", "Pictures", "", "Can we take pictures"], ["h3", "Can't attend", "", "What should I do if"], ["h3", "Seats", "", "How many seats"], ["h3", "Parking", "", "Is there parking"], ["h3", "Pets", "", "Can I bring my pet"]],
-    reply: [["#nameField", "Your name"], ["fieldset legend", "Will you attend?"], ["#submit", "Seal & send"]],
+    reply: [["#submit", "Seal & send"]],
   };
   // The Day's come from its own timeline (time + what happens)
   STOPS.day = [...document.querySelectorAll(".rail button")].map(b => ["#" + b.dataset.to, b.querySelector("b").textContent, b.querySelector(".lbl > span").textContent]);
@@ -2186,7 +2195,8 @@ if (SCROLL) (function () {
       const el = find(id, sel, text); if (!el) return null;
       const btn = document.createElement("button"); btn.type = "button";
       btn.innerHTML = "<b>" + title + "</b>" + (line ? "<small>" + line + "</small>" : "");
-      btn.addEventListener("click", () => el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" }));
+      const go = () => el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+      btn.addEventListener("click", () => { if (!SCROLL && current !== id) { location.hash = id; setTimeout(go, 120); } else go(); });   // page view: turn to the page first
       const li = document.createElement("li"); li.appendChild(btn); ol.appendChild(li);
       return { btn, el };
     }).filter(Boolean);
@@ -2225,12 +2235,15 @@ if (SCROLL) (function () {
     raf = 0;
     document.documentElement.classList.toggle("snav-on", scrollY > innerHeight * .45);
     const line = innerHeight * .4;
-    let k = 0; secs.forEach((sec, i) => { if (sec.getBoundingClientRect().top <= line) k = i; });
-    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) k = secs.length - 1;   // the last section is short
+    let k = 0;
+    if (SCROLL) {
+      secs.forEach((sec, i) => { if (sec.getBoundingClientRect().top <= line) k = i; });
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) k = secs.length - 1;   // the last section is short
+    } else k = Math.max(0, ids.indexOf(current));   // page view: the page that is showing
     if (k !== k0) {
-      k0 = k; current = ids[k]; document.documentElement.dataset.page = ids[k]; $("snavFabT").textContent = links[k].querySelector("span").textContent;
+      k0 = k; if (SCROLL) { current = ids[k]; document.documentElement.dataset.page = ids[k]; } $("snavFabT").textContent = links[k].querySelector("span").textContent;
       links.forEach((l, i) => { l.classList.toggle("on", i === k); l.parentElement.classList.toggle("open", i === k); if (i === k) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current"); });
-      if (ids[k] === "day") window.dayMusic();
+      if (SCROLL && ids[k] === "day") window.dayMusic();
     }
     draw();
     const r = secs[k].getBoundingClientRect(), st = subs[k], next = k < links.length - 1 ? mid(links[k + 1]) : null;
@@ -2252,6 +2265,7 @@ if (SCROLL) (function () {
   const later = () => { if (!raf) raf = requestAnimationFrame(update); };
   addEventListener("scroll", later, { passive: true });
   addEventListener("resize", () => { drawnH = 0; later(); });
+  if (!SCROLL) addEventListener("hashchange", () => requestAnimationFrame(update));   // page view: a new page opens its own stops
   nav.addEventListener("transitionend", e => { if (e.target.classList.contains("snav-sub")) { drawnH = 0; later(); } });   // a list opening or closing changes the road's length
   if (document.fonts) document.fonts.ready.then(() => { drawnH = 0; update(); });
   update();
