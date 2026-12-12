@@ -9,7 +9,8 @@ import { RoomEnvironment } from "./vendor/three/addons/RoomEnvironment.js";
 
 const GATHER = .76;   // the gate's fully drawn value of --pl / --pr
 
-export function start(gate) {
+export function start(gate, opts = {}) {
+  const LITE = !!opts.lite;   // in-app browsers (Messenger, Facebook, Instagram) and low-memory phones: no shadows, plainer silk, fewer pixels; the folds stay
   const olive = gate.classList.contains("olive");
   const canvas = document.createElement("canvas");
   canvas.className = "c3d"; canvas.setAttribute("aria-hidden", "true");
@@ -17,10 +18,10 @@ export function start(gate) {
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { return false; }
   gate.insertBefore(canvas, gate.querySelector(".gate-c"));
   const PHONE = Math.min(innerWidth, innerHeight) < 700;   // phones: smoother folds (more points per fold) but less work per frame overall
-  const ITER = PHONE ? 7 : 10, MAXSTEPS = PHONE ? 2 : 3;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 1.75));
+  const ITER = LITE ? 6 : PHONE ? 7 : 10, MAXSTEPS = PHONE || LITE ? 2 : 3;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LITE ? 1.25 : PHONE ? 1.5 : 1.75));
   renderer.setClearColor(0x000000, 0);
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !LITE;
   renderer.shadowMap.type = THREE.PCFShadowMap;   // soft via shadow.radius
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = olive ? 1.2 : 1.38;
@@ -47,9 +48,9 @@ export function start(gate) {
     x.putImageData(img, 0, 0);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
   }
-  const silk = new THREE.MeshPhysicalMaterial({   // whiter silk, a faint olive in the sheen
-    color: olive ? 0x76814a : 0xf6f5ec, roughness: .6, metalness: 0, sheen: .45, sheenRoughness: .45,
-    sheenColor: new THREE.Color(olive ? 0xb4bd84 : 0xecebdc), side: THREE.DoubleSide, bumpMap: weave(), bumpScale: .35,
+  const silk = new (LITE ? THREE.MeshStandardMaterial : THREE.MeshPhysicalMaterial)({   // whiter silk, a faint olive in the sheen
+    color: olive ? 0x76814a : 0xf6f5ec, roughness: .6, metalness: 0,
+    ...(LITE ? {} : { sheen: .45, sheenRoughness: .45, sheenColor: new THREE.Color(olive ? 0xb4bd84 : 0xecebdc) }), side: THREE.DoubleSide, bumpMap: weave(), bumpScale: .35,
     transparent: true, opacity: .86,   // a little sheer: the invitation shows faintly through
   });
   silk.bumpMap.repeat.set(40, 60);

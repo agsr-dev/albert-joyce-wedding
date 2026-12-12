@@ -749,8 +749,8 @@
   /* ================= THE CURTAIN: ivory silk (olive with ?curtain=olive) that gathers to the sides and ties back when the seal is tapped ================= */
   html.gated, html.gated body { overflow:hidden; }
   .gate { position:fixed; inset:0; z-index:100; overflow:hidden; background:#ded4bb;
-    --silk:#f6f0e0; --silk-lt:#fffdf6; --silk-dk:#d8ccaf; --fold:rgba(122,98,52,.2); --shine:rgba(255,255,255,.6); --gt:var(--green); --gt2:var(--ink-2); }
-  .gate.olive { background:#2e3619; --silk:#76814a; --silk-lt:#9ea86f; --silk-dk:#4f5a2c; --fold:rgba(18,24,6,.38); --shine:rgba(236,240,200,.28); --gt:var(--ivory); --gt2:#e4e6cf; }
+    --silk:#f6f0e0; --silk-lt:#fffdf6; --silk-dk:#d8ccaf; --fold:rgba(122,98,52,.2); --deep:rgba(90,70,30,.36); --shine:rgba(255,255,255,.6); --gt:var(--green); --gt2:var(--ink-2); }
+  .gate.olive { background:#2e3619; --silk:#76814a; --silk-lt:#9ea86f; --silk-dk:#4f5a2c; --fold:rgba(18,24,6,.38); --deep:rgba(12,16,4,.55); --shine:rgba(236,240,200,.28); --gt:var(--ivory); --gt2:#e4e6cf; }
   .gate.open { background:transparent; pointer-events:none; }  /* once the curtain starts to part, the invitation behind it can be tapped */
   /* each panel: soft vertical folds of two sizes, lighter at the top, a little shade at the hem */
   .cur { position:absolute; top:0; bottom:0; width:50.5%; z-index:1; will-change:transform;
@@ -984,10 +984,10 @@
      The silk lives on .sway (skewed from the rod by --sk degrees, its folds slid by --bx px); .cur keeps the opening transform */
   .gate, .gate.olive { background:transparent; touch-action:none; }
   .cur { background:none; }
-  .sway { position:absolute; top:0; bottom:0; left:0; right:0; opacity:.72; will-change:transform; transform-origin:50% 0; transform:skewX(calc(var(--sk, 0) * 1deg));
+  .sway { position:absolute; top:0; bottom:0; left:0; right:0; opacity:.9; will-change:transform; transform-origin:50% 0; transform:skewX(calc(var(--sk, 0) * 1deg));
     background:linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 22%, rgba(0,0,0,0) 72%, rgba(60,45,15,.18)),
-               repeating-linear-gradient(90deg, transparent 0, var(--fold) 14px, transparent 26px, var(--shine) 36px, transparent 48px),
-               repeating-linear-gradient(90deg, transparent 0, var(--fold) 33px, transparent 55px, var(--shine) 66px, transparent 81px),
+               repeating-linear-gradient(90deg, var(--deep) 0, var(--fold) 12px, transparent 26px, var(--shine) 37px, transparent 48px, var(--fold) 60px, var(--deep) 72px),   /* deep rounded folds, one per ring */
+               repeating-linear-gradient(90deg, rgba(0,0,0,.09) 0, transparent 70px, rgba(255,255,255,.16) 120px, transparent 170px, rgba(0,0,0,.09) 215px),   /* and a slower swell, so they are not all alike */
                linear-gradient(90deg, var(--silk-dk), var(--silk) 25%, var(--silk-lt) 55%, var(--silk) 85%, var(--silk-dk));
     background-position:0 0, calc(var(--bx, 0) * 1px) 0, calc(var(--bx, 0) * -.6px) 0, 0 0; }
   .cur.l .sway { left:-8%; } .cur.r .sway { right:-8%; }   /* room to swing without showing the outer edge */
@@ -2277,16 +2277,15 @@ form.addEventListener("submit", async e => {
    Each panel is a mesh of 30 x 22 points hung from the rod. The points ripple as a soft, damped wave: a slow breeze,
    and the pointer pushes the silk where it passes, more at the hem than at the rod. Drawn with WebGL; folds and silk sheen are shaded per pixel.
    The method (a pinned grid of springs, pushed by the mouse within a radius) follows open cloth demos such as soju22's verlet curtain (codepen.io/soju22/pen/BaNKwpZ).
-   No WebGL, lite mode, or reduced motion: the CSS curtain below stays, with its own gentle sway. */
+   No WebGL or reduced motion: the CSS curtain below stays, with its own gentle sway. */
 (function () {
   const g = $("gate");
   if (!g || reduced) return;
   const sw = [...g.querySelectorAll(".sway")];
   // the real 3D curtain (curtain3d.js, Three.js): while it loads the flat silk below sways; if it cannot run, the WebGL flat cloth takes over
-  if (!LITE) {
-    import("./curtain3d.js").then(m => { if (g.isConnected && !m.start(g)) clothCurtain(g, sw); })
-      .catch(() => { if (g.isConnected) clothCurtain(g, sw); });
-  }
+  // lite browsers (Messenger and the like, where most guests open the link) get it too, in a cheaper form: without it they saw flat stripes
+  import("./curtain3d.js").then(m => { if (g.isConnected && !m.start(g, { lite: LITE })) clothCurtain(g, sw); })
+    .catch(() => { if (g.isConnected) clothCurtain(g, sw); });
   // fallback: the plain CSS silk swings from the rod
   const st = sw.map(() => ({ x: 0, v: 0, b: 0, bv: 0 }));
   let lastX = null;
