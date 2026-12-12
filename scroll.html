@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Albert &amp; Joyce · 28 January 2027</title>
+<!-- The scrolling version of the invitation: the same page as index.html, opened with ?layout=scroll.
+     The guest's own link details (name, seats, id, type) are kept. -->
+<script>
+  var q = new URLSearchParams(location.search);
+  q.set("layout", "scroll");
+  location.replace("index.html?" + q.toString() + location.hash);
+</script>
+</head>
+<body>
+<p><a href="index.html?layout=scroll">Open the invitation</a></p>
+</body>
+</html>
