@@ -304,6 +304,19 @@
   .span { font:600 .9375rem var(--caps); letter-spacing:.12em; color:var(--gold-ink); margin:8px 0 0; }
   .place { font:400 clamp(1.7rem,6vw,2.4rem)/1.15 var(--script); color:var(--ink); margin:16px 0 4px; text-wrap:balance; }
   .addr { color:var(--ink-2); margin:0 0 20px; }
+  /* small venue pictures under the address; tapped, they open large in #zoom */
+  .vpics { display:flex; justify-content:center; gap:12px; margin:4px 0 6px; }
+  .vpic { position:relative; width:112px; height:84px; padding:0; border:0; background:none; cursor:zoom-in; transform:rotate(-2deg); box-shadow:0 8px 14px -8px rgba(40,30,10,.55), 0 0 0 4px #fff, 0 0 0 5px var(--line); transition:transform .35s var(--ease); }
+  .vpic + .vpic { transform:rotate(2.5deg); }
+  .vpic:hover, .vpic:focus-visible { transform:rotate(0) scale(1.06); }
+  .vpic img { display:block; width:100%; height:100%; object-fit:cover; }
+  .vpic.tall img { object-position:50% 38%; }
+  .vpics-h { margin:10px 0 0; font:italic 400 .9375rem var(--text); color:var(--ink-2); }
+  .zoom { max-width:min(94vw, 1100px); max-height:94dvh; padding:10px 10px 6px; border:1px solid var(--gold); background:var(--paper); }
+  .zoom::backdrop { background:rgba(8,25,15,.78); }
+  .zoom img { display:block; max-width:100%; max-height:calc(94dvh - 70px); margin:0 auto; }
+  .zoom p { margin:6px 0 0; text-align:center; font:400 1.375rem var(--script); color:var(--ink); }
+  .zoom-x { position:absolute; top:4px; right:6px; z-index:1; width:44px; height:44px; border:0; border-radius:50%; background:rgba(253,250,243,.9); font-size:1.75rem; line-height:1; cursor:pointer; color:var(--ink); }
   .addr:has(+ .near) { margin-bottom:6px; }
   .near { font-style:italic; color:var(--gold-ink); margin:0 0 20px; }
   .tz { margin:22px auto 0; max-width:34em; color:var(--ink-2); font-size:1.1875rem; }
@@ -438,9 +451,9 @@
   /* L1: recoloured calla lilies (images/bloom/, the couple's lily art in the five wedding colours) in a lower corner of each paper card */
   .ecard > *, .vcard > * { position:relative; z-index:1; }
   .ecard::after, .vcard::after { content:""; position:absolute; z-index:0; right:18px; bottom:16px; width:80px; aspect-ratio:313/320; pointer-events:none; mix-blend-mode:multiply;
-    background:var(--bloom, url("images/bloom/etched-peach.webp")) right bottom / contain no-repeat; opacity:.9; }   /* etched in each wedding colour (images/bloom/etched-*.webp, made by .impeccable/etch.py), printed into the paper */
-  .ecard { padding-bottom:104px; } .vcard { padding-bottom:104px; }   /* room at the foot of each card for its lilies, so they never sit on the text */
-  @media (min-width:700px) { .ecard::after, .vcard::after { width:112px; bottom:18px; } .ecard, .vcard { padding-bottom:134px; } }
+    background:var(--bloom, url("images/bloom/etched-peach.webp")) right bottom / contain no-repeat; opacity:.42; }   /* etched in each wedding colour (images/bloom/etched-*.webp, made by .impeccable/etch.py), printed into the paper */
+  .ecard { padding-bottom:52px; } .vcard { padding-bottom:46px; }   /* the lilies sit behind the text as a faint watermark, so they take no room */
+  @media (min-width:700px) { .ecard::after, .vcard::after { width:112px; bottom:18px; } .ecard { padding-bottom:64px; } }
   .ecard:nth-child(5n+1), .vcard:nth-child(5n+1) { --bloom:url("images/bloom/etched-yellow.webp"); }
   .ecard:nth-child(5n+2), .vcard:nth-child(5n+2) { --bloom:url("images/bloom/etched-lavender.webp"); }
   .ecard:nth-child(5n+3), .vcard:nth-child(5n+3) { --bloom:url("images/bloom/etched-blue.webp"); }
@@ -508,8 +521,7 @@
   .honour .who { font:400 1.125rem/1.45 var(--text); color:var(--ink); margin:4px 0 0; text-wrap:balance; }
   .roles { display:grid; gap:18px; }
   @media (min-width:640px) { .roles { grid-template-columns:1fr 1fr; } }
-  .roles .ecard { margin:0; padding:26px 18px 104px; }   /* room for the lilies */
-  @media (min-width:700px) { .roles .ecard { padding-bottom:134px; } }
+  .roles .ecard { margin:0; padding:26px 18px 50px; }
   .ent-h { font:400 clamp(2.9rem,11.5vw,4rem)/1.15 var(--script); padding:0 .2em; color:var(--gold-lt); margin:44px 0 22px; filter:drop-shadow(0 2px 8px rgba(0,0,0,.35)); }
   /* a gold flourish under each entourage title: fine rules fading out from a small diamond */
   #entourage .ecard > .h3::after, .ent-h::after, #entourage .ph h2::after { content:""; display:block; width:min(220px,70%); height:12px; margin:6px auto 0; background:var(--foil);
@@ -835,10 +847,10 @@
   .hv-snd[aria-pressed="true"] svg { stroke:var(--green-2); }
   .home .menu { margin-top:30px; }
   /* a small switch in the menu panel's lower right corner: page view (turning pages) or scroll view (one long page) */
-  .home .mode { display:flex; width:max-content; margin:6px -8px -20px auto; align-items:center; gap:6px; min-height:36px; padding:0 4px; font:600 .75rem var(--caps); letter-spacing:.1em; color:var(--gold-lt); text-decoration:none; opacity:.85; transition:opacity .3s; }
+  .home .mode { display:flex; width:max-content; margin:6px -8px -20px auto; align-items:center; gap:9px; min-height:48px; padding:0 6px; font:600 1rem var(--caps); letter-spacing:.1em; color:var(--gold-lt); text-decoration:none; opacity:.9; transition:opacity .3s; }
   .home .mode:hover, .home .mode:focus-visible { opacity:1; text-decoration:underline; text-underline-offset:4px; }
   @media (max-width:699px) { .home .mode { margin-bottom:56px; } }   /* phones: clear of the floating seal at the foot of the page */
-  .home .mode svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .home .mode svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
   @media (max-width:479px) { .home .hero { margin:20px -12px 0; } .hvid { margin:16px -12px 0; } .inv-k { font-size:1.25rem; } }
 
   /* THE DAY: larger time ranges, travel times on the direction buttons, a larger timeline on the left */
@@ -1144,6 +1156,7 @@
   </ol>
   <span class="snav-car" id="snavCar" aria-hidden="true"><svg viewBox="0 0 40 72"><rect x="5" y="4" width="30" height="64" rx="12" fill="#fbf9f3" stroke="#b8955a" stroke-width="2"/><path d="M9 22c6-3 16-3 22 0l-1.5 6h-19zM10.5 49h19l1.5 7c-6 3-16 3-22 0z" fill="#2c3f37"/><circle cx="16.2" cy="38.5" r="5.4" fill="none" stroke="#b8955a" stroke-width="2.6"/><circle cx="23.8" cy="38.5" r="5.4" fill="none" stroke="#d6bd85" stroke-width="2.6"/></svg></span>
 </nav>
+<dialog class="zoom" id="zoom" aria-label="Enlarged picture"><form method="dialog"><button class="zoom-x" aria-label="Close">&times;</button></form><img id="zoomImg" alt=""><p id="zoomCap"></p></dialog>
 <button type="button" class="snav-fab" id="snavFab" aria-controls="snav" aria-expanded="false"><i aria-hidden="true"></i><span class="fab-t"><span id="snavFabT">Invitation</span><small id="snavFabH">Tap to show menu</small></span></button>
 
 <main>
@@ -1237,6 +1250,11 @@
           <p class="span">10:00 – 11:30 in the morning</p>
           <p class="place">Don Bosco Chapel on the Hill</p>
           <p class="addr">Batulao Road, Nasugbu, Batangas</p>
+          <div class="vpics">
+            <button type="button" class="vpic" data-full="images/church-1600.webp" data-cap="Don Bosco Chapel on the Hill"><img src="images/church-800.webp" alt="Don Bosco Chapel on the Hill, painted in watercolour" width="800" height="447" loading="lazy"></button>
+            <button type="button" class="vpic tall" data-full="images/chapel-portrait-1200.webp" data-cap="The walk up to the chapel"><img src="images/chapel-portrait-720.webp" alt="The walkway up to Don Bosco Chapel, painted in watercolour" width="720" height="1266" loading="lazy"></button>
+          </div>
+          <p class="vpics-h">Tap a picture to enlarge</p>
         </div>
         <div class="vcard vmedia">
           <p class="dir-h">Directions to the chapel</p>
@@ -1244,8 +1262,8 @@
             <a class="btn line" id="mapCavite" target="_blank" rel="noopener" href="#">From Cavite exit (CALAX)<small>From North Bound / Manila</small><small class="eta">Usual travel time: <span data-travel="calax"></span> on weekdays</small></a>
             <a class="btn line" id="mapEton" target="_blank" rel="noopener" href="#">From Eton exit (SLEX)<small>From South Bound / Batangas</small><small class="eta">Usual travel time: <span data-travel="eton"></span> on weekdays</small></a>
           </div>
-          <div class="map"><iframe id="mapEmbed1" title="Map of Don Bosco Chapel on the Hill" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
           <div class="btnrow"><a class="btn line" id="map1" target="_blank" rel="noopener" href="#">Open in Google Maps</a><a class="btn line" id="waze1" target="_blank" rel="noopener" href="#">Open in Waze</a></div>
+          <div class="map"><iframe id="mapEmbed1" title="Map of Don Bosco Chapel on the Hill" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
         </div>
       </li>
       <li class="mark gap" id="s-2" aria-hidden="true"></li>
@@ -1264,8 +1282,8 @@
           <div class="btnrow dirs">
             <a class="btn line" id="map3" target="_blank" rel="noopener" href="#">From the chapel<small>Don Bosco Chapel on the Hill</small><small class="eta">Usual travel time: 10 to 20 minutes</small></a>
           </div>
-          <div class="map"><iframe id="mapEmbed2" title="Map of Serenescapes Bed and Breakfast" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
           <div class="btnrow"><a class="btn line" id="map2" target="_blank" rel="noopener" href="#">Open in Google Maps</a><a class="btn line" id="waze2" target="_blank" rel="noopener" href="#">Open in Waze</a></div>
+          <div class="map"><iframe id="mapEmbed2" title="Map of Serenescapes Bed and Breakfast" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
         </div>
       </li>
       <li class="mark gap" id="s-4" aria-hidden="true"></li>
@@ -1901,6 +1919,13 @@ dayOf(); setInterval(dayOf, 30000);
   /* the couple's sample photos, per colour: add files under images/looks/ and list them here, e.g.
      "Butter yellow": [{ src: "images/looks/yellow-1.webp", alt: "Long butter-yellow gown" }, ...]
      Up to 4 each; a colour with fewer shows placeholders in the empty slots. */
+  // venue pictures: tap to see them large; tap outside or the × to close
+  const zoom = document.getElementById("zoom");
+  document.querySelectorAll(".vpic").forEach(b => b.addEventListener("click", () => {
+    const im = document.getElementById("zoomImg"); im.src = b.dataset.full; im.alt = b.querySelector("img").alt;
+    document.getElementById("zoomCap").textContent = b.dataset.cap; zoom.showModal();
+  }));
+  zoom.addEventListener("click", e => { if (e.target === zoom) zoom.close(); });
   const OUTFITS = { "Butter yellow": [], "Peach": [], "Terra cotta": [], "Soft lavender": [], "Dusty blue": [] };
   const SLOTS = ["Her look", "His look", "Her look", "His look"];
   const esc = t => String(t).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
