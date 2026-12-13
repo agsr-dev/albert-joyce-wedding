@@ -2514,8 +2514,8 @@ function showDone(c, preview) {
   $("doneTitle").textContent = t;
   $("doneText").textContent = preview ? "Preview only: replies are not being saved yet, because the Google Sheet is not connected." : d;
   show($("formBody"), false); show($("done"), true);
-  $("toWishes").textContent = window.wishSent?.() ? "See the wishes board" : "Write a wish message to the couple";   // a guest who already wrote one goes to see it
-  $("toWishes").onclick = () => { if (!window.wishSent?.()) setTimeout(() => $("wishJump").click(), reduced ? 50 : 1100); };   // after the page turns, down to the "Leave a message" card
+  $("toWishes").textContent = "Write a wish message to the couple";
+  $("toWishes").onclick = () => { setTimeout(() => $("wishJump").click(), reduced ? 50 : 1100); };   // after the page turns, down to the "Leave a message" card
   if (current === "reply") $("done").focus({ preventScroll: true });
 }
 $("changeReply").addEventListener("click", () => { show($("done"), false); show($("formBody"), true); $("status").textContent = ""; });
@@ -2579,7 +2579,6 @@ form.addEventListener("submit", async e => {
   if (!board) return;
   if (guestName) $("wishName").value = guestName;
   const SENT = "aj-wish-sent";   // once a wish is sealed, the card goes away on this phone
-  try { if (localStorage.getItem(SENT)) $("wishCard").hidden = $("wishJump").hidden = true; } catch (e) {}
   // jump down to the card (the hash would turn the page, so scroll instead)
   $("wishJump").addEventListener("click", e => { e.preventDefault(); $("wishCard").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); setTimeout(() => $("wishName").value ? $("wishMsg").focus({ preventScroll: true }) : $("wishName").focus({ preventScroll: true }), reduced ? 0 : 500); });
   const mine = () => { try { return JSON.parse(localStorage.getItem(WKEY)) || []; } catch (e) { return []; } };
@@ -2972,7 +2971,6 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
     if (SCRIPT_URL) await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body });
     const own = mine(); own.unshift({ name, message, media: list.map(m => m.kind), at: Date.now() }); try { localStorage.setItem(WKEY, JSON.stringify(own.slice(0, 10))); } catch (e) {}
     try { localStorage.setItem(SENT, "1"); } catch (e) {}
-    $("wishCard").hidden = $("wishJump").hidden = true;
     document.querySelector("#wishes .wish-sub").textContent = "Thank you! Your envelope is on the board";
     draw();
     setTimeout(() => load(true), 2500);   // it shows for everyone at once: fetch the board again so the envelope carries its photos and videos
@@ -2993,7 +2991,7 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
     if (big) { prog.hidden = false; prog.value = 0; addEventListener("beforeunload", leave); }
     try {
       await window.sendWish(name, message, media, (f, k, n) => { prog.value = Math.round(f * 100); $("wishStatus").textContent = "Sending" + (n > 1 ? " " + k + " of " + n : "") + "… " + Math.round(f * 100) + "%. Please keep this page open"; });
-      $("wishMsg").value = ""; $("wishStatus").textContent = ""; media.forEach(m => URL.revokeObjectURL(m.url)); media.length = 0; drawPrev();
+      $("wishMsg").value = ""; $("wishStatus").textContent = "Thank you! Your envelope is on the board. You can write another anytime."; media.forEach(m => URL.revokeObjectURL(m.url)); media.length = 0; drawPrev();
       board.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
     } catch (e) { $("wishStatus").textContent = e.userMsg || "We couldn't send your wish. Check your connection and try again."; }
     finally { $("wishSend").disabled = false; prog.hidden = true; removeEventListener("beforeunload", leave); }
