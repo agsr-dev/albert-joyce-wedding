@@ -334,6 +334,16 @@
   .car { position:absolute; left:0; top:0; z-index:2; width:24px; height:43px; pointer-events:none; will-change:transform; }
   @media (min-width:900px) { .car { width:36px; height:65px; } }
   .car svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 6px 6px rgba(0,0,0,.28)); }
+  /* the corgi: runs after the car (behind its cans), catches up when it stops, and trots while it moves */
+  .corgi { position:absolute; left:0; top:0; z-index:2; width:21px; height:38px; pointer-events:none; will-change:transform; }
+  @media (min-width:900px) { .corgi { width:30px; height:54px; } }
+  .corgi svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 4px 4px rgba(0,0,0,.3)); }
+  .corgi.run .lg.a { animation:trot .26s ease-in-out infinite alternate; }
+  .corgi.run .lg.b { animation:trot .26s ease-in-out infinite alternate-reverse; }
+  .corgi.run .bd { animation:bob .26s ease-in-out infinite alternate; }
+  @keyframes trot { from { transform:translateY(-2.6px); } to { transform:translateY(2.6px); } }
+  @keyframes bob { from { transform:translateY(0); } to { transform:translateY(.9px); } }
+  @media (prefers-reduced-motion:reduce) { .corgi.run .lg, .corgi.run .bd { animation:none; } }
   /* the road runs down the LEFT edge on every screen; every card sits to its right, clear of it */
   .journey { padding-left:50px; }
   .stop { position:relative; z-index:1; display:grid; grid-template-columns:46px 1fr; column-gap:14px; align-items:center; margin:0 0 14px; padding:14px 18px; scroll-margin:40vh;
@@ -1293,7 +1303,7 @@
       <li class="mark gap" id="s-4" aria-hidden="true"></li>
       <li class="mark gap" id="s-5" aria-hidden="true"></li>
       <li class="mark gap" id="s-6" aria-hidden="true"></li>
-      <li aria-hidden="true"><svg class="road" id="road"><path class="glow" stroke-width="0"/><path class="edge"/><path class="base"/><path class="dash2" stroke-width="0"/><path class="dash"/></svg><span class="car" id="car"><svg viewBox="0 0 40 72" aria-hidden="true"><path d="M14 6 9 -6M20 5v-14M26 6l5-12" fill="none" stroke="#8c8a7e" stroke-width=".8"/><rect x="5" y="-12" width="7" height="6" rx="1.2" fill="#c9c3b2"/><rect x="16.5" y="-16" width="7" height="6" rx="1.2" fill="#c9c3b2"/><rect x="28" y="-12" width="7" height="6" rx="1.2" fill="#c9c3b2"/><rect x="2.5" y="12" width="5" height="11" rx="2" fill="#1d1d1b"/><rect x="32.5" y="12" width="5" height="11" rx="2" fill="#1d1d1b"/><rect x="2.5" y="49" width="5" height="11" rx="2" fill="#1d1d1b"/><rect x="32.5" y="49" width="5" height="11" rx="2" fill="#1d1d1b"/><rect class="body" x="5" y="4" width="30" height="64" rx="12" fill="#fbf9f3" stroke="#b8955a" stroke-width="1"/><path d="M9 22c6-3 16-3 22 0l-1.5 6h-19z" fill="#2c3f37"/><path d="M10.5 49h19l1.5 7c-6 3-16 3-22 0z" fill="#2c3f37"/><rect x="10.5" y="28" width="19" height="21" rx="3" fill="#f1ede2" stroke="#d6cdb8" stroke-width=".6"/><circle cx="15.4" cy="40" r="6.6" fill="none" stroke="#b8955a" stroke-width="2.4"/><circle cx="24.6" cy="40" r="6.6" fill="none" stroke="#e0c27c" stroke-width="2.4"/><path d="M24.6 33.2l-2.3-2.4 2.3-2.3 2.3 2.3z" fill="#ffffff" stroke="#b8955a" stroke-width=".8"/><path d="M12 62h16" stroke="#b8955a" stroke-width=".8"/><circle cx="11" cy="65" r="1.6" fill="#f6e7a8"/><circle cx="29" cy="65" r="1.6" fill="#f6e7a8"/></svg></span></li>
+      <li aria-hidden="true"><svg class="road" id="road"><path class="glow" stroke-width="0"/><path class="edge"/><path class="base"/><path class="dash2" stroke-width="0"/><path class="dash"/></svg><span class="corgi" id="corgi"><svg viewBox="0 0 30 54" aria-hidden="true"><g class="lg a"><ellipse cx="6.5" cy="15" rx="3" ry="4.2" fill="#b8612a"/><ellipse cx="6.5" cy="18.4" rx="2.4" ry="1.6" fill="#fffaf0"/></g><g class="lg b"><ellipse cx="23.5" cy="15" rx="3" ry="4.2" fill="#b8612a"/><ellipse cx="23.5" cy="18.4" rx="2.4" ry="1.6" fill="#fffaf0"/></g><g class="lg b"><ellipse cx="7" cy="31" rx="3" ry="4.2" fill="#b8612a"/><ellipse cx="7" cy="34.4" rx="2.4" ry="1.6" fill="#fffaf0"/></g><g class="lg a"><ellipse cx="23" cy="31" rx="3" ry="4.2" fill="#b8612a"/><ellipse cx="23" cy="34.4" rx="2.4" ry="1.6" fill="#fffaf0"/></g><g class="bd"><circle cx="15" cy="7" r="5" fill="#fffaf0" stroke="#e3d6bd" stroke-width=".6"/><ellipse cx="15" cy="21" rx="9.2" ry="14" fill="#e08a3c"/><path d="M15 9c-2 4-2 9 0 13 2-4 2-9 0-13z" fill="#c9732e" opacity=".55"/><path d="M6.6 30c2.8 3.6 14 3.6 16.8 0l-.4 5.2c-3 2.4-13 2.4-16 0z" fill="#fffaf0"/><path d="M9.4 34.6 15 36.6l-5.6 2zM20.6 34.6 15 36.6l5.6 2z" fill="#c9a35a" stroke="#8c6a2a" stroke-width=".4"/><circle cx="15" cy="36.6" r="1.1" fill="#8c6a2a"/><path d="M8.6 39 4.6 29.4l7.6 5.2zM21.4 39l4-9.6-7.6 5.2z" fill="#e08a3c" stroke="#b8612a" stroke-width=".5"/><path d="M8.2 36.6 6.4 32l3.6 2.6zM21.8 36.6l1.8-4.6-3.6 2.6z" fill="#f2b49a"/><ellipse cx="15" cy="42.5" rx="7.6" ry="7.4" fill="#e08a3c"/><path d="M15 36.5c-1.4 2.4-1.8 5-1.4 7.4-2.6.8-3.8 3-3.4 5 1.4 2.4 8.2 2.4 9.6 0 .4-2-.8-4.2-3.4-5 .4-2.4 0-5-1.4-7.4z" fill="#fffaf0"/><circle cx="11.6" cy="43.6" r="1.2" fill="#2a1d14"/><circle cx="18.4" cy="43.6" r="1.2" fill="#2a1d14"/><ellipse cx="15" cy="50.2" rx="1.8" ry="1.3" fill="#2a1d14"/></g></svg></span><span class="car" id="car"><svg viewBox="0 0 40 72" aria-hidden="true"><path d="M14 6 9 -6M20 5v-14M26 6l5-12" fill="none" stroke="#8c8a7e" stroke-width=".8"/><rect x="5" y="-12" width="7" height="6" rx="1.2" fill="#c9c3b2"/><rect x="16.5" y="-16" width="7" height="6" rx="1.2" fill="#c9c3b2"/><rect x="28" y="-12" width="7" height="6" rx="1.2" fill="#c9c3b2"/><rect x="2.5" y="12" width="5" height="11" rx="2" fill="#1d1d1b"/><rect x="32.5" y="12" width="5" height="11" rx="2" fill="#1d1d1b"/><rect x="2.5" y="49" width="5" height="11" rx="2" fill="#1d1d1b"/><rect x="32.5" y="49" width="5" height="11" rx="2" fill="#1d1d1b"/><rect class="body" x="5" y="4" width="30" height="64" rx="12" fill="#fbf9f3" stroke="#b8955a" stroke-width="1"/><path d="M9 22c6-3 16-3 22 0l-1.5 6h-19z" fill="#2c3f37"/><path d="M10.5 49h19l1.5 7c-6 3-16 3-22 0z" fill="#2c3f37"/><rect x="10.5" y="28" width="19" height="21" rx="3" fill="#f1ede2" stroke="#d6cdb8" stroke-width=".6"/><circle cx="15.4" cy="40" r="6.6" fill="none" stroke="#b8955a" stroke-width="2.4"/><circle cx="24.6" cy="40" r="6.6" fill="none" stroke="#e0c27c" stroke-width="2.4"/><path d="M24.6 33.2l-2.3-2.4 2.3-2.3 2.3 2.3z" fill="#ffffff" stroke="#b8955a" stroke-width=".8"/><path d="M12 62h16" stroke="#b8955a" stroke-width=".8"/><circle cx="11" cy="65" r="1.6" fill="#f6e7a8"/><circle cx="29" cy="65" r="1.6" fill="#f6e7a8"/></svg></span></li>
     </ol>
   </section>
 
@@ -1698,6 +1708,8 @@ route();
 /* ================= THE DAY: road, car and side legend ================= */
 (function () {
   const j = $("journey"), svg = $("road"), car = $("car"), railCar = $("railCar");
+  const dog = $("corgi");
+  let carY = 0, dogY = null, dogRaf = 0;
   const buttons = [...document.querySelectorAll(".rail button")];
   const targets = buttons.map(b => $(b.dataset.to));
   let W = 0, H = 0, A = 0, P = 0, cx = 0, top0 = 30;
@@ -1722,6 +1734,7 @@ route();
     const slope = A * 2 * Math.PI / P * Math.cos(2 * Math.PI * y / P);
     const ang = -Math.atan(slope) * 180 / Math.PI;
     car.style.transform = "translate(" + xAt(y).toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-50%) rotate(" + ang.toFixed(1) + "deg)";
+    carY = y; if (!dogRaf) dogRaf = requestAnimationFrame(chase);
     const prog = (y - top0) / Math.max(1, H - 2 * top0);
     const list = railCar.previousElementSibling;
     railCar.style.top = (list.offsetTop + 8 + prog * (list.offsetHeight - 44)).toFixed(1) + "px";
@@ -1729,6 +1742,19 @@ route();
     targets.forEach((t, k) => { const b = t.getBoundingClientRect(), dist = Math.abs(b.top + b.height / 2 - innerHeight / 2); if (dist < best) { best = dist; on = k; } });
     buttons.forEach((b, k) => b.classList.toggle("on", k === on));
     targets.forEach((t, k) => t.classList.toggle("on", k === on));
+  }
+  // the corgi keeps a little way behind the car (above it: the car drives down the page), easing after it so it visibly runs to catch up
+  function chase() {
+    dogRaf = 0;
+    const wide = innerWidth >= 900, gap = wide ? 82 : 58, target = Math.max(4, carY - gap);
+    if (dogY === null || reduced) dogY = target;
+    const d = target - dogY;
+    dogY += d * .09;
+    const slope = A * 2 * Math.PI / P * Math.cos(2 * Math.PI * dogY / P), ang = -Math.atan(slope) * 180 / Math.PI;
+    dog.style.transform = "translate(" + xAt(dogY).toFixed(1) + "px," + dogY.toFixed(1) + "px) translate(-50%,-50%) rotate(" + ang.toFixed(1) + "deg)";
+    const moving = Math.abs(d) > .6;
+    dog.classList.toggle("run", moving);
+    if (moving) dogRaf = requestAnimationFrame(chase);
   }
   buttons.forEach((b, k) => b.addEventListener("click", () => {
     targets[k].scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
