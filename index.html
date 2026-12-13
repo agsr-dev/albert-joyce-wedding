@@ -179,9 +179,9 @@
   .menu svg { width:20px; height:20px; stroke:var(--gold-lt); fill:none; stroke-width:1.2; transition:transform .35s var(--ease); }
   .menu a:hover svg { transform:translateX(4px); }
   .menu a.rsvp b { color:var(--gold-lt); }
-  /* three placeholder buttons under the menu: table finder, shared camera, gifts */
+  /* three tiles under the menu: table finder and shared camera (placeholders), best wishes (a link) */
   .extras { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin:22px 0 0; }
-  .ex { display:grid; justify-items:center; align-content:start; gap:6px; min-height:120px; padding:16px 6px 14px; border:1px solid var(--line-g); background:transparent; color:var(--on-green); cursor:pointer; font:inherit; text-align:center; position:relative; transition:background .3s, border-color .3s; }
+  .ex { text-decoration:none; display:grid; justify-items:center; align-content:start; gap:6px; min-height:120px; padding:16px 6px 14px; border:1px solid var(--line-g); background:transparent; color:var(--on-green); cursor:pointer; font:inherit; text-align:center; position:relative; transition:background .3s, border-color .3s; }
   .ex:hover, .ex:focus-visible { background:rgba(214,189,133,.07); border-color:rgba(214,189,133,.5); }
   .ex svg.mi { width:34px; height:34px; stroke:var(--gold-lt); fill:none; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
   .ex b { font:500 1rem/1.2 var(--caps); letter-spacing:.08em; color:var(--on-green); }
@@ -652,6 +652,8 @@
   .done { text-align:center; padding:10px 0; }
   .done .thanks { font:400 clamp(2.4rem,10vw,3.75rem)/1.1 var(--script); color:var(--ink); margin:0 0 10px; }
   .done p { color:var(--ink-2); }
+  .done #toWishes { margin:6px 6px 10px; }   /* after replying: a way on to the wishes board */
+  .hint-line { margin:6px 0 0; font:italic 400 1rem/1.4 var(--text); color:var(--ink-2); }
 
 
   /* KINDLY REPLY: gilded and layered, sealed in white wax */
@@ -892,6 +894,61 @@
 
   .venue > .event { display:grid; align-content:center; }  /* the venue videos are gone: the details sit in the middle of the card */
   /* DRESS CODE and FAQs: paper cards on green, like the Entourage */
+  /* ===== Best Wishes: envelopes pinned to a board like sticky notes ===== */
+  #wishes .ph h2 { font:400 clamp(3.2rem,14vw,5.5rem)/1 var(--script); letter-spacing:0; color:var(--on-green); }
+  #wishes .ph p { color:var(--on-green-2); }
+  #wishes .wish-card { max-width:620px; margin:30px auto 0; }
+  #wishes .wish-fine { font:italic 400 1.0625rem/1.45 var(--text); color:var(--ink-2); margin:-8px 0 18px; }
+  #wishes .wish-send { display:block; margin:0 auto; min-height:52px; padding:12px 30px; border:1px solid var(--gold); background:var(--green); color:var(--on-green); font:600 1rem var(--caps); letter-spacing:.16em; cursor:pointer; }
+  #wishes .wish-send:hover, #wishes .wish-send:focus-visible { background:#24503d; }
+  #wishes .wish-send:disabled { opacity:.6; cursor:wait; }
+  #wishes .wish-status { min-height:1.4em; margin:10px 0 0; text-align:center; font:italic 400 1.0625rem var(--text); color:var(--ink-2); }
+  #wishes .wish-h { margin:30px 0 0; text-align:center; font:400 clamp(2.2rem,9vw,3rem)/1.1 var(--script); color:var(--gold-lt); }
+  #wishes .wish-jump { display:table; margin:14px auto 0; min-height:46px; padding:11px 24px; border:1px solid var(--gold); color:var(--gold-lt); text-decoration:none; font:600 .9375rem/1.4 var(--caps); letter-spacing:.16em; transition:background .25s, color .25s; }
+  #wishes .wish-jump:hover, #wishes .wish-jump:focus-visible { background:rgba(214,189,133,.12); color:var(--on-green); }
+  #wishes .wish-jump[hidden] { display:none; }
+  #wishes .wish-sub, #wishes .wish-empty { margin:4px 0 0; text-align:center; font:italic 400 1.0625rem var(--text); color:var(--on-green-2); }
+  /* the board is a loose pile: envelopes lie where they fell (random, overlapping); hold one to drag it and it sweeps the others aside */
+  #wishes .board { --ew:112px; position:relative; list-style:none; margin:20px 0 10px; padding:0; width:min(calc(100vw - 40px), 980px); margin-left:50%; transform:translateX(-50%); height:300px; border-radius:8px;
+    background:radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.05), rgba(0,0,0,.18)); box-shadow:inset 0 2px 16px rgba(0,0,0,.38), inset 0 0 0 1px rgba(214,189,133,.18);
+    touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  @media (min-width:700px) { #wishes .board { --ew:148px; } }
+  #wishes .board li { position:absolute; left:0; top:0; width:var(--ew); transform:translate(var(--x,0),var(--y,0)) rotate(var(--r,0deg)) scale(var(--s,1)); transition:transform .28s var(--ease); }
+  #wishes .board li.drag { --s:1.08; transition:none; z-index:100000 !important; }
+  #wishes .board li.drag .env { box-shadow:inset 0 0 0 1px rgba(184,150,90,.6), inset 0 0 0 4px rgba(244,236,218,.9), 0 22px 30px -12px rgba(0,0,0,.65); cursor:grabbing; }
+  #wishes .env { position:relative; display:block; width:100%; aspect-ratio:3 / 2; padding:0; border:0; border-radius:3px; cursor:grab; font:inherit; color:var(--ink); touch-action:pan-y;
+    background:#f4ecda url(images/art/paper.webp); background-size:256px;
+    box-shadow:inset 0 0 0 1px rgba(184,150,90,.6), inset 0 0 0 4px rgba(244,236,218,.9), inset 0 0 0 5px rgba(184,150,90,.35), 0 8px 14px -8px rgba(0,0,0,.6); }
+  #wishes .env::before { content:""; position:absolute; left:0; right:0; top:0; height:48%; background:linear-gradient(#ebdfc4,#e2d3b1); clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:50% 0; transition:transform .4s var(--ease); }
+  #wishes .env::after { content:""; position:absolute; left:-10px; top:5px; width:40px; height:13px; transform:rotate(-38deg); background:rgba(226,207,160,.8); box-shadow:0 1px 2px rgba(0,0,0,.18); }   /* a strip of washi tape on the corner, like a sticky note */
+  #wishes .env .seal { position:absolute; left:50%; top:46%; width:24px; height:24px; margin:-12px 0 0 -12px; border-radius:50%; background:radial-gradient(circle at 36% 32%, #9aa86a, #5d6b33 62%, #46511f); box-shadow:0 2px 3px rgba(0,0,0,.35); transition:top .4s var(--ease); }
+  #wishes .env .seal::after { content:"A J"; position:absolute; inset:0; display:grid; place-items:center; font:600 .4375rem var(--caps); letter-spacing:.04em; color:rgba(244,236,218,.75); }
+  #wishes .env .from { position:absolute; left:6px; right:6px; bottom:7%; text-align:center; font:italic 400 .8125rem/1.1 var(--text); color:var(--ink-2); }
+  #wishes .env .from b { display:block; font:600 .6875rem/1.2 var(--caps); letter-spacing:.06em; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #wishes .env .mine { position:absolute; top:5px; right:5px; padding:0 4px; font:italic 400 .6875rem var(--text); color:var(--ink-2); background:rgba(244,236,218,.92); border:1px dashed rgba(184,150,90,.7); }
+  @media (min-width:700px) {
+    #wishes .env .seal { width:30px; height:30px; margin:-15px 0 0 -15px; } #wishes .env .seal::after { font-size:.5625rem; }
+    #wishes .env .from { font-size:.9375rem; } #wishes .env .from b { font-size:.8125rem; } #wishes .env::after { width:50px; height:16px; }
+  }
+  #wishes .env:focus-visible { outline:2px solid var(--gold-lt); outline-offset:4px; }
+  /* opened: the flap folds up, the letter peeks out, the seal sits broken on the flap's tip */
+  #wishes .env .peek { position:absolute; left:13%; right:13%; top:-20%; height:36%; display:none; background:#fbf7ee url(images/art/paper.webp); background-size:200px; box-shadow:0 -1px 3px rgba(0,0,0,.18);
+    background-image:repeating-linear-gradient(transparent 0 7px, rgba(120,110,90,.22) 7px 8px), url(images/art/paper.webp); }
+  #wishes .env.opened::before { transform:scaleY(-1); background:linear-gradient(#d8c8a2,#cbb68b); }
+  #wishes .env.opened .peek { display:block; }
+  #wishes .env.opened .seal { top:-40%; filter:saturate(.75) brightness(.95); clip-path:polygon(0 0,46% 0,54% 30%,44% 55%,56% 100%,0 100%); }
+  #wishes .env.opened .seal + .seal2 { display:block; }
+  #wishes .env .seal2 { display:none; position:absolute; left:50%; top:-40%; width:24px; height:24px; margin:-12px 0 0 -10px; border-radius:50%; background:radial-gradient(circle at 36% 32%, #9aa86a, #5d6b33 62%, #46511f); clip-path:polygon(46% 0,100% 0,100% 100%,56% 100%,44% 55%,54% 30%); transform:rotate(14deg); filter:saturate(.75) brightness(.95); }
+  @media (min-width:700px) { #wishes .env .seal2 { width:30px; height:30px; margin:-15px 0 0 -12px; } }
+  #wishes .env.opened .from { opacity:.8; }
+  /* the opened letter */
+  .wish-dlg { border:0; padding:0; background:none; max-width:min(92vw,460px); width:100%; overflow:visible; }
+  .wish-dlg::backdrop { background:rgba(10,22,16,.62); }
+  .wish-dlg .letter { position:relative; padding:30px 24px 22px; background:#fbf7ee url(images/art/paper.webp); background-size:256px; color:var(--ink); box-shadow:0 20px 40px -14px rgba(0,0,0,.7); font:italic 400 1.25rem/1.6 var(--text); white-space:pre-line; overflow-wrap:anywhere; animation:letterUp .45s var(--ease); }
+  .wish-dlg .letter cite { display:block; margin-top:12px; text-align:right; font:400 2rem/1 var(--script); color:var(--gold-ink); font-style:normal; }
+  .wish-dlg .wish-x { display:block; margin:14px auto 0; min-height:48px; padding:10px 26px; border:1px solid var(--gold); background:var(--green); color:var(--on-green); font:600 .9375rem var(--caps); letter-spacing:.16em; cursor:pointer; }
+  @keyframes letterUp { from { opacity:0; transform:translateY(18px) scale(.96); } }
+  @media (prefers-reduced-motion:reduce) { .wish-dlg .letter { animation:none; } #wishes .board li, #wishes .env::before, #wishes .env .seal { transition:none; } }
   #attire .ph h2, #qa .ph h2 { color:var(--on-green); }
   #attire .ph p, #qa .ph p { color:var(--on-green-2); }
   #attire .ecard, #qa .ecard { margin-top:26px; }
@@ -1196,6 +1253,7 @@
     <li><a href="#attire"><span>Dress Code</span><i></i></a></li>
     <li><a href="#qa"><span>FAQs</span><i></i></a></li>
     <li><a href="#reply"><span>RSVP</span><i></i></a></li>
+    <li><a href="#wishes"><span>Best Wishes</span><i></i></a></li>
   </ol>
   <span class="snav-car" id="snavCar" aria-hidden="true"><svg viewBox="0 0 40 72"><rect x="5" y="4" width="30" height="64" rx="12" fill="#fbf9f3" stroke="#b8955a" stroke-width="2"/><path d="M9 22c6-3 16-3 22 0l-1.5 6h-19zM10.5 49h19l1.5 7c-6 3-16 3-22 0z" fill="#2c3f37"/><circle cx="16.2" cy="38.5" r="5.4" fill="none" stroke="#b8955a" stroke-width="2.6"/><circle cx="23.8" cy="38.5" r="5.4" fill="none" stroke="#d6bd85" stroke-width="2.6"/></svg></span>
 </nav>
@@ -1239,11 +1297,11 @@
         <a href="#qa"><svg class="mi" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10h36v22H22l-9 8v-8H6z"/><path d="M20 17a4 4 0 1 1 5.5 3.7c-1 .5-1.5 1.2-1.5 2.3v1"/><circle cx="24" cy="28" r=".8"/></svg><span><b>FAQs</b><small>Arrival, photos, seats and more</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
         <a class="rsvp" href="#reply"><svg class="mi" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="11" width="38" height="27" rx="1.5"/><path d="M5 12l19 14 19-14"/><circle cx="24" cy="27" r="4.5"/></svg><span><b>Kindly Reply (RSVP)</b><small>by Thursday, 7 January 2027</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
       </nav>
-      <!-- placeholders until the couple sends the seating list, an album link and their gift wording -->
+      <!-- placeholders until the couple sends the seating list and an album link; Best Wishes opens its page -->
       <div class="extras rise" role="group" aria-label="Coming closer to the day">
         <button type="button" class="ex" data-soon="Your table number will show here closer to the day."><svg class="mi" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="22" rx="15" ry="6"/><path d="M24 28v12M17 40h14"/><circle cx="7" cy="20" r="3"/><circle cx="41" cy="20" r="3"/><path d="M24 9v4"/></svg><b>Find Your Table</b><small>Coming soon</small></button>
         <button type="button" class="ex" data-soon="A shared album for everyone's photos will open here on the day."><svg class="mi" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 16h8l3-5h14l3 5h8v22H6z"/><circle cx="24" cy="26" r="7"/><circle cx="37" cy="20" r="1"/></svg><b>Shared Camera</b><small>Coming soon</small></button>
-        <button type="button" class="ex" data-soon="Details about gifts will be shared here soon."><svg class="mi" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="18" width="34" height="8"/><path d="M10 26v14h28V26M24 18v22"/><path d="M24 18c-3-6-11-8-11-3 0 3 6 3 11 3zM24 18c3-6 11-8 11-3 0 3-6 3-11 3z"/></svg><b>Gifts</b><small>Coming soon</small></button>
+        <a class="ex" href="#wishes"><svg class="mi" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="14" width="34" height="24" rx="1.5"/><path d="M7 15l17 12 17-12"/><path d="M24 9.5c-1.3-1.8-4.4-.9-3.7 1.2.5 1.4 3.7 3.4 3.7 3.4s3.2-2 3.7-3.4c.7-2.1-2.4-3-3.7-1.2z"/></svg><b>Best Wishes</b><small>Leave us a message</small></a>
       </div>
       <p class="ex-note" id="exNote" aria-live="polite"></p>
       <a class="mode" id="modeLink" href="index.html?layout=scroll"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h4"/></svg><span>Scroll view</span></a>
@@ -1492,6 +1550,13 @@
           <textarea id="note" placeholder="Dietary needs, arriving late, or a message for us"></textarea>
         </div>
 
+        <!-- a wish written here also goes on the Best Wishes board (after approval), like one written on that page -->
+        <div class="line-field" id="rsvpWishWrap" hidden>
+          <label for="rsvpWish">Write a wish</label>
+          <textarea id="rsvpWish" maxlength="500" placeholder="A prayer, a memory, or a few kind words (optional)"></textarea>
+          <p class="hint-line">It will appear on our wishes board as an envelope with your first name.</p>
+        </div>
+
         <button class="wax" id="submit" type="submit"><span class="wax-in"><svg aria-hidden="true"><use href="#wax"/></svg><img src="images/art/monogram-gold.webp" alt="" width="526" height="614" loading="lazy"></span>Seal and send my reply</button>
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </div>
@@ -1504,9 +1569,38 @@
         </div>
         <p class="thanks" id="doneTitle"></p>
         <p id="doneText"></p>
+        <a class="btn" id="toWishes" href="#wishes">See the wishes board</a>
         <button type="button" class="btn line" id="changeReply">Change my reply</button>
       </div>
     </form>
+    </div>
+  </section>
+
+  <!-- BEST WISHES: a wish shows at once for its sender (kept on their phone); everyone else sees it, first name only, once the couple ticks "Show" in the Wishes sheet -->
+  <section class="page" id="wishes" aria-labelledby="h-wishes" hidden>
+    <div class="ph"><h2 id="h-wishes" tabindex="-1">Best Wishes</h2><p>Leave a message for Albert &amp; Joyce</p></div>
+    <h3 class="wish-h">The wishes board</h3>
+    <p class="wish-sub">Tap an envelope to open it. Hold one to move it and dig through the pile</p>
+    <a class="wish-jump" id="wishJump" href="#wishCard">Write a wish <span aria-hidden="true">↓</span></a>
+    <ul class="board" id="wishBoard" aria-live="polite"></ul>
+    <dialog class="wish-dlg" id="wishDlg" aria-labelledby="wishDlgFrom"><div class="letter"><span id="wishDlgMsg"></span><cite id="wishDlgFrom"></cite></div><button type="button" class="wish-x" id="wishDlgX">Close</button></dialog>
+    <p class="wish-empty" id="wishEmpty">No wishes yet. Be the first to leave one below.</p>
+    <div class="ecard wish-card" id="wishCard">
+      <form id="wishForm" novalidate>
+        <div class="line-field">
+          <label for="wishName">Your name</label>
+          <input type="text" id="wishName" maxlength="80" autocomplete="name" placeholder="As written on your invitation">
+          <p class="err" id="errWishName"></p>
+        </div>
+        <div class="line-field">
+          <label for="wishMsg">Your wish</label>
+          <textarea id="wishMsg" maxlength="500" placeholder="A prayer, a memory, or a few kind words"></textarea>
+          <p class="err" id="errWishMsg"></p>
+        </div>
+        <p class="wish-fine">Your envelope appears on the board above right away for you. Others will see it, with your first name, once it has been approved.</p>
+        <button type="submit" class="wish-send" id="wishSend">Seal my wish</button>
+        <p class="wish-status" id="wishStatus" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 
@@ -1580,9 +1674,9 @@ else $("nameField").hidden = false;
 $("seatsLine").textContent = FAMILY ? (seats === 1 ? "One seat" : cap(inWords(seats)) + " seats") + " reserved for your family" : "One seat reserved in your name";
 
 /* ================= PAGES (home menu; each section is its own page) ================= */
-const PAGES = [["home", "Menu"], ["story", "Our Story"], ["day", "The Day"], ["entourage", "The Entourage"], ["attire", "Dress Code"], ["qa", "FAQs"], ["reply", "Kindly Reply (RSVP)"]];
+const PAGES = [["home", "Menu"], ["story", "Our Story"], ["day", "The Day"], ["entourage", "The Entourage"], ["attire", "Dress Code"], ["qa", "FAQs"], ["reply", "Kindly Reply (RSVP)"], ["wishes", "Best Wishes"]];
 const ids = PAGES.map(p => p[0]);
-const DARK = ["entourage", "attire", "qa", "reply"];
+const DARK = ["entourage", "attire", "qa", "reply", "wishes"];
 let current = null, barH = 65, bookTimer = 0;
 const bodyBg = () => { const c = getComputedStyle(document.body); return [c.backgroundColor, c.backgroundImage]; };
 /* a still copy of one page as it looks now, to turn like a book leaf */
@@ -2024,7 +2118,7 @@ dayOf(); setInterval(dayOf, 30000);
   });
 })();
 /* placeholder buttons: a tap says when each one will open */
-document.querySelectorAll(".ex").forEach(b => b.addEventListener("click", () => { $("exNote").textContent = b.dataset.soon; }));
+document.querySelectorAll("button.ex").forEach(b => b.addEventListener("click", () => { $("exNote").textContent = b.dataset.soon; }));
 const fmt = t => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, "");
 $("calBtn").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Albert & Joyce's wedding") +
   "&dates=" + fmt(target) + "/" + fmt(target + 8.5 * 36e5) +
@@ -2144,10 +2238,10 @@ if (FAMILY) {
 function syncChoice() {
   show($("yesWrap"), choice === "YES" && FAMILY && seats > 1); show($("othersWrap"), choice === "OTHERS");
   show($("proxyWrap"), choice === "OTHERS" && other === "PROXY"); show($("unsureNote"), choice === "OTHERS" && other === "UNSURE");
-  show($("noteWrap"), !!choice);
+  show($("noteWrap"), !!choice); show($("rsvpWishWrap"), !!choice && !window.wishSent?.());
   $("noteLabel").textContent = choice === "OTHERS" && other !== "PROXY" ? "Tell us more" : choice === "NO" ? "A message for the couple" : "A note for the couple";
   /* guests who decline won't eat or arrive, so they get a message prompt, not dietary needs */
-  $("note").placeholder = choice === "NO" ? "Your wishes or a message for us (optional)"
+  $("note").placeholder = choice === "NO" ? "A message for us (optional)"
     : choice === "OTHERS" && other !== "PROXY" ? "Anything you would like us to know"
     : "Dietary needs, arriving late, or a message for us";
 }
@@ -2222,6 +2316,8 @@ form.addEventListener("submit", async e => {
     if (SCRIPT_URL) {
       await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: data });
       try { localStorage.setItem(KEY, JSON.stringify({ response, other: choice === "OTHERS" ? other : "", at: Date.now() })); } catch (err) {}
+      const wish = $("rsvpWish").value.trim();
+      if (wish && window.sendWish) { await window.sendWish(name, wish); $("rsvpWish").value = ""; show($("rsvpWishWrap"), false); }
       $("status").textContent = ""; showDone(unsure ? "UNSURE" : response, false); if (response !== "NO") petals();
     } else {
       console.log("Preview mode, SCRIPT_URL is empty:", Object.fromEntries(data));
@@ -2231,6 +2327,148 @@ form.addEventListener("submit", async e => {
     $("status").textContent = "We couldn't send your reply. Check your connection and try again.";
   } finally { $("submit").disabled = false; }
 });
+
+/* ================= BEST WISHES: send a wish (kind=wish) and show the approved ones as envelopes on a board.
+   The sender's own wishes are kept in localStorage (aj-wishes) and shown at once, marked "Waiting", until the Sheet returns them approved. ================= */
+(() => {
+  const board = $("wishBoard"), WKEY = "aj-wishes";
+  if (!board) return;
+  if (guestName) $("wishName").value = guestName;
+  const SENT = "aj-wish-sent";   // once a wish is sealed, the card goes away on this phone
+  try { if (localStorage.getItem(SENT)) $("wishCard").hidden = $("wishJump").hidden = true; } catch (e) {}
+  // jump down to the card (the hash would turn the page, so scroll instead)
+  $("wishJump").addEventListener("click", e => { e.preventDefault(); $("wishCard").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); setTimeout(() => $("wishName").value ? $("wishMsg").focus({ preventScroll: true }) : $("wishName").focus({ preventScroll: true }), reduced ? 0 : 500); });
+  const mine = () => { try { return JSON.parse(localStorage.getItem(WKEY)) || []; } catch (e) { return []; } };
+  const short = n => { const w = n.trim().split(/\s+/); return w.length > 1 ? w[0] + " " + w[w.length - 1][0].toUpperCase() + "." : w[0]; };
+  const hash = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+  let approved = [], items = [], zTop = 1, st = null, noClick = false;
+  const OPENED = "aj-wish-opened";   // which envelopes this phone has opened, so they keep their opened look
+  let opened; try { opened = new Set(JSON.parse(localStorage.getItem(OPENED)) || []); } catch (e) { opened = new Set(); }
+  const rnd = (h, k) => ((Math.imul(h ^ Math.imul(k, 2654435761), 1597334677) >>> 0) % 10007) / 10007;   // the same "random" spot for the same wish on every visit
+  const env = (w, own) => {
+    const h = hash(w.name + w.message), key = String(h), li = document.createElement("li");
+    li.style.setProperty("--r", ((rnd(h, 3) - .5) * 34).toFixed(1) + "deg");
+    const b = document.createElement("button"); b.type = "button"; b.className = "env" + (opened.has(key) ? " opened" : "");
+    b.innerHTML = '<span class="peek" aria-hidden="true"></span><span class="seal" aria-hidden="true"></span><span class="seal2" aria-hidden="true"></span><span class="from">from<b></b></span>' + (own ? '<span class="mine">Waiting</span>' : "");
+    b.querySelector("b").textContent = w.name;
+    b.setAttribute("aria-label", "Wish from " + w.name + (own ? ", waiting for approval" : "") + ". Tap to open");
+    b.addEventListener("click", () => {
+      if (noClick) return;
+      $("wishDlgMsg").textContent = w.message; $("wishDlgFrom").textContent = w.name;
+      const d = $("wishDlg"); d.showModal ? d.showModal() : d.setAttribute("open", "");
+      li.style.zIndex = ++zTop;
+      if (!opened.has(key)) { opened.add(key); b.classList.add("opened"); try { localStorage.setItem(OPENED, JSON.stringify([...opened].slice(-400))); } catch (e) {} }
+    });
+    li.appendChild(b);
+    return { li, fx: rnd(h, 1), fy: rnd(h, 2), x: 0, y: 0 };
+  };
+  const closeDlg = () => { const d = $("wishDlg"); d.close ? d.close() : d.removeAttribute("open"); };
+  $("wishDlgX").addEventListener("click", closeDlg);
+  $("wishDlg").addEventListener("click", e => { if (e.target === $("wishDlg")) closeDlg(); });   // a tap outside the letter closes it
+  let W = 0, H = 0, ew = 0, eh = 0;
+  const place = it => { it.li.style.setProperty("--x", it.x.toFixed(1) + "px"); it.li.style.setProperty("--y", it.y.toFixed(1) + "px"); };
+  const layout = () => {
+    W = board.clientWidth; if (!W || !items.length) return;
+    ew = items[0].li.offsetWidth; eh = ew * 2 / 3;
+    const n = items.length, wide = W >= 600;
+    H = Math.round(Math.max(wide ? 300 : 260, Math.min(wide ? 620 : 560, (wide ? 150 : 140) + n * (wide ? 10 : 14))));
+    board.style.height = H + "px";
+    items.forEach(it => { it.x = it.fx * (W - ew); it.y = it.fy * (H - eh); place(it); });
+  };
+  const draw = () => {
+    const seen = new Set(approved.map(w => w.message.trim()));
+    let own = mine(); const left = own.filter(w => !seen.has(w.message.trim()));
+    if (left.length !== own.length) try { localStorage.setItem(WKEY, JSON.stringify(left)); } catch (e) {}
+    const mineItems = left.map(w => env({ name: short(w.name), message: w.message }, true));
+    mineItems.forEach((it, k) => { it.fx = .5 + (k ? (rnd(k, 5) - .5) * .3 : 0); it.fy = .45; });   // the guest's own envelope lands in the middle, on top
+    items = [...mineItems, ...approved.map(w => env(w, false))];
+    const n = items.length; zTop = n + 1;
+    items.forEach((it, k) => { it.li.style.zIndex = n - k; });   // newest on top of the pile
+    board.replaceChildren(...items.map(it => it.li));
+    $("wishEmpty").hidden = n > 0; board.hidden = !n;
+    layout();
+  };
+  new ResizeObserver(layout).observe(board);   // the page is hidden until it opens, so lay the pile out once it has a size
+  /* hold to drag: a mouse drags at once; a finger holds still for a moment first, so a quick swipe still scrolls the page */
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lift = () => { if (!st) return; st.lifted = true; st.it.li.classList.add("drag"); navigator.vibrate?.(8); };
+  board.addEventListener("pointerdown", e => {
+    const li = e.target.closest("li"); if (!li || e.button > 0) return;
+    const it = items.find(i => i.li === li); if (!it) return;
+    st = { it, id: e.pointerId, x0: e.clientX, y0: e.clientY, px: it.x, py: it.y, lifted: false, moved: false, mouse: e.pointerType === "mouse" };
+    if (!st.mouse) st.timer = setTimeout(lift, 220);
+  });
+  board.addEventListener("pointermove", e => {
+    if (!st || e.pointerId !== st.id) return;
+    const dx = e.clientX - st.x0, dy = e.clientY - st.y0, d = Math.hypot(dx, dy);
+    if (!st.lifted) { if (st.mouse && d > 4) { lift(); board.setPointerCapture?.(e.pointerId); } else { if (d > 8) { clearTimeout(st.timer); st = null; } return; } }
+    if (!st.moved) { st.moved = true; try { board.setPointerCapture(e.pointerId); } catch (err) {} }
+    const it = st.it;
+    it.x = clamp(st.px + dx, -ew * .15, W - ew * .85); it.y = clamp(st.py + dy, -eh * .15, H - eh * .85); place(it);
+    // sweep: envelopes under the one you hold slide out of its way
+    const cx = it.x + ew / 2, cy = it.y + eh / 2, R = ew * .78;
+    for (const o of items) {
+      if (o === it) continue;
+      let ox = o.x + ew / 2 - cx, oy = (o.y + eh / 2 - cy) * 1.5, od = Math.hypot(ox, oy);
+      if (od >= R) continue;
+      if (od < 1) { ox = rnd(o.fx * 1e4 | 0, 7) - .5; oy = .5; od = Math.hypot(ox, oy); }
+      const push = (R - od) * .5;
+      o.x = clamp(o.x + ox / od * push, -ew * .1, W - ew * .9); o.y = clamp(o.y + oy / od * push / 1.5, -eh * .1, H - eh * .9); place(o);
+    }
+  });
+  const drop = () => {
+    if (!st) return; clearTimeout(st.timer);
+    const it = st.it;
+    if (st.lifted) { it.li.classList.remove("drag"); it.li.style.zIndex = ++zTop; }
+    if (st.moved) { noClick = true; setTimeout(() => { noClick = false; }, 0); items.forEach(o => { o.fx = W > ew ? o.x / (W - ew) : 0; o.fy = H > eh ? o.y / (H - eh) : 0; }); }
+    st = null;
+  };
+  board.addEventListener("pointerup", drop); board.addEventListener("pointercancel", drop);
+  board.addEventListener("touchmove", e => { if (st && st.lifted) e.preventDefault(); }, { passive: false });   // once an envelope is held, the finger moves it, not the page
+  board.addEventListener("contextmenu", e => { if (st) e.preventDefault(); });
+  let loaded = false;
+  const load = async () => {
+    if (loaded) return;
+    // test link: ?demo=50 fills the board with 50 made-up wishes instead of reading the Sheet (only for whoever opens that link)
+    const demo = parseInt(params.get("demo"), 10);
+    if (demo > 0) {
+      loaded = true;
+      const F = ["Maria", "Jose", "Ana", "Mark", "Grace", "Paolo", "Carla", "Ricky", "Bea", "Miguel", "Liza", "Ramon", "Joy", "Carlo", "Nina", "Leo", "Pia", "Tony", "Rhea", "Dan"], L = "SRCBGTMRFV";
+      const M = ["Congratulations to you both!", "May your home be filled with laughter and grace.", "God bless your marriage.", "Cheers to forever!", "Wishing you a lifetime of love, patience and adventure together.", "So happy for you two!", "Praying for a marriage built on faith.", "Best wishes from all of us!"];
+      approved = Array.from({ length: Math.min(demo, 300) }, (_, i) => ({ name: F[i % F.length] + (i % 3 ? " " + L[i % L.length] + "." : ""), message: M[(i * 7) % M.length] + " (test " + (i + 1) + ")", at: -i }));
+      return draw();
+    }
+    if (!SCRIPT_URL) return; loaded = true;
+    try { const j = await (await fetch(SCRIPT_URL + "?wishes=1")).json(); approved = Array.isArray(j.wishes) ? j.wishes.filter(w => w && w.name && w.message) : []; } catch (e) { loaded = false; }
+    draw();
+  };
+  draw();
+  new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) load(); }, { rootMargin: "600px" }).observe($("wishes"));   // page view: as soon as the page opens; scroll layout: when it comes near
+  // shared with the RSVP card's "Write a wish" line
+  window.wishSent = () => { try { return !!localStorage.getItem(SENT); } catch (e) { return false; } };
+  window.sendWish = async (name, message) => {
+    if (SCRIPT_URL) await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: new URLSearchParams({ kind: "wish", id: inviteId, name, message }) });
+    const own = mine(); own.unshift({ name, message, at: Date.now() }); try { localStorage.setItem(WKEY, JSON.stringify(own.slice(0, 10))); } catch (e) {}
+    try { localStorage.setItem(SENT, "1"); } catch (e) {}
+    $("wishCard").hidden = $("wishJump").hidden = true;
+    document.querySelector("#wishes .wish-sub").textContent = "Thank you! Your envelope is on the board";
+    draw();
+  };
+  $("wishForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const name = $("wishName").value.trim(), message = $("wishMsg").value.trim();
+    $("errWishName").textContent = name ? "" : "Please write your name.";
+    $("errWishMsg").textContent = message ? "" : "Please write a few words for the couple.";
+    if (!name) return $("wishName").focus(); if (!message) return $("wishMsg").focus();
+    $("wishSend").disabled = true; $("wishStatus").textContent = "Sealing…";
+    try {
+      await window.sendWish(name, message);
+      $("wishMsg").value = ""; $("wishStatus").textContent = "";
+      board.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+    } catch (e) { $("wishStatus").textContent = "We couldn't send your wish. Check your connection and try again."; }
+    finally { $("wishSend").disabled = false; }
+  });
+})();
 
 /* ================= THE SIDE ROAD (snav): in the scroll layout, the road on the left; its car follows you down the page, and a tap on a dot jumps to that section.
    In page view it runs too, as the phone's floating menu: a tap on a name turns to that page, a tap on a stop turns there and scrolls to it ================= */
@@ -2278,12 +2516,13 @@ form.addEventListener("submit", async e => {
   // each section's own stops: [where it is, title, a line under it]. They open under the section's name while you are in it.
   const find = (sec, sel, text) => [...$(sec).querySelectorAll(sel)].find(e => !text || e.textContent.trim().startsWith(text));
   const STOPS = {
-    home: [[".date", "28 January 2027", "Thursday, 10:00 AM"], ["nav.menu", "The menu"], [".extras .ex", "Find Your Table", "Coming soon", "Find Your Table"], [".extras .ex", "Shared Camera", "Coming soon", "Shared Camera"], [".extras .ex", "Gifts", "Coming soon", "Gifts"]],
+    home: [[".date", "28 January 2027", "Thursday, 10:00 AM"], ["nav.menu", "The menu"], [".extras .ex", "Find Your Table", "Coming soon", "Find Your Table"], [".extras .ex", "Shared Camera", "Coming soon", "Shared Camera"], [".extras .ex", "Best Wishes", "Leave us a message", "Best Wishes"]],
     story: [["h3", "Gallery", "Our photos", "Our Photos"]],
     entourage: [["h3", "Our Parents", "", "Our Parents"], ["h3", "Principal Sponsors", "", "Principal Sponsors"], [".ent-h", "Secondary Sponsors", "", "Secondary Sponsors"], ["h4", "Ceremony roles", "", "To Light our Path"]],
     attire: [["h3", "Our colours", "", "Our wedding colours"], ["h3", "Please avoid", "", "Please avoid"]],
     qa: [["h3", "Arrival", "", "What time should I arrive"], ["h3", "Start & end", "", "What time will the event"], ["h3", "Pictures", "", "Can we take pictures"], ["h3", "Can't attend", "", "What should I do if"], ["h3", "Seats", "", "How many seats"], ["h3", "Parking", "", "Is there parking"], ["h3", "Pets", "", "Can I bring my pet"]],
     reply: [["#submit", "Seal & send"]],
+    wishes: [["#wishBoard", "The wishes board"], ["#wishForm", "Write a wish"]],
   };
   // The Day's come from its own timeline (time + what happens)
   STOPS.day = [...document.querySelectorAll(".rail button")].map(b => ["#" + b.dataset.to, b.querySelector("b").textContent, b.querySelector(".lbl > span").textContent]);
