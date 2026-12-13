@@ -652,6 +652,7 @@
   .done { text-align:center; padding:10px 0; }
   .done .thanks { font:400 clamp(2.4rem,10vw,3.75rem)/1.1 var(--script); color:var(--ink); margin:0 0 10px; }
   .done p { color:var(--ink-2); }
+  #reply .done-sum { margin:4px auto 14px; max-width:32ch; font-size:.9375rem; line-height:1.5; font-style:italic; }
   .done #toWishes { margin:6px 6px 10px; }   /* after replying: a way on to the wishes board */
   .hint-line { margin:6px 0 0; font:italic 400 1rem/1.4 var(--text); color:var(--ink-2); }
 
@@ -961,7 +962,11 @@
   #wishes .wish-media [hidden] { display:none !important; }
   #wishes .wm-l { margin:0 0 8px; font:600 .9375rem var(--caps); letter-spacing:.2em; color:var(--ink); }
   #wishes .wm-l span { font:italic 400 1rem var(--text); letter-spacing:0; color:var(--ink-2); }
-  #wishes .wm-btns { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  #wishes .wm-btns { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  @media (min-width:600px) { #wishes .wm-btns { grid-template-columns:repeat(4,1fr); } }
+  #wishes .wm-cam .wm-flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+  #wishes .wm-cam .wm-flash.go { animation:wmFlash .35s ease-out; }
+  @keyframes wmFlash { from { opacity:.85; } to { opacity:0; } }
   #wishes .wm-b { position:relative; display:grid; justify-items:center; align-content:center; gap:2px; min-height:54px; padding:6px 4px; border:1px solid rgba(184,150,90,.7); background:rgba(255,255,255,.35); color:var(--ink); font:italic 400 .9375rem/1.15 var(--text); text-align:center; cursor:pointer; }
   #wishes .wm-b:hover, #wishes .wm-b:focus-within, #wishes .wm-b:focus-visible { background:rgba(184,150,90,.14); }
   #wishes .wm-b svg { width:24px; height:24px; fill:none; stroke:var(--green); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
@@ -998,9 +1003,9 @@
   @media (min-width:700px) { #wishes .env .kind { width:24px; height:24px; } #wishes .env .kind svg { width:14px; height:14px; } }
   .wish-dlg .wd-media:empty { display:none; }
   .wish-dlg .wd-media { margin:-8px -6px 16px; }
-  .wish-dlg .wd-media img, .wish-dlg .wd-media video { display:block; width:100%; max-height:56vh; object-fit:contain; background:rgba(0,0,0,.06); }
+  .wish-dlg .wd-media img, .wish-dlg .wd-media video { display:block; width:100%; height:auto; max-height:max(200px, calc(100dvh - 300px)); object-fit:contain; background:rgba(0,0,0,.06); }
   .wish-dlg .wd-media audio { width:100%; }
-  .wish-dlg .wd-media iframe { display:block; width:100%; height:min(56vh,320px); border:0; }
+  .wish-dlg .wd-media iframe { display:block; width:100%; height:max(200px, min(calc(100dvh - 300px), 56vw)); border:0; }
   .wish-dlg .wd-media iframe.voice { height:96px; }
   .wish-dlg .wd-media.many { display:flex; gap:8px; overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; }
   .wish-dlg .wd-media.many > * { flex:0 0 100%; scroll-snap-align:center; }
@@ -1009,7 +1014,13 @@
   .wish-dlg .wd-count:empty { display:none; }
   .wish-dlg .wd-media .wd-wait { margin:0; font:italic 400 1.0625rem var(--text); color:var(--ink-2); text-align:center; }
   /* the opened letter */
-  .wish-dlg { border:0; padding:0; background:none; max-width:min(92vw,460px); width:100%; overflow:visible; }
+  /* the opened letter fits the screen: wider on big screens (wider still with photos), never taller than the screen (the letter scrolls) */
+  .wish-dlg { border:0; padding:0; background:none; width:min(94vw,560px); max-width:none; max-height:calc(100dvh - 20px); overflow:visible; flex-direction:column; }
+  .wish-dlg[open] { display:flex; }
+  .wish-dlg.wide { width:min(94vw,980px); }
+  .wish-dlg .letter { min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+  .wish-dlg .wish-x { flex:none; }
+  @media (min-width:900px) { .wish-dlg .letter { font-size:1.5rem; padding:40px 40px 30px; } .wish-dlg .letter cite { font-size:2.5rem; } }
   .wish-dlg::backdrop { background:rgba(10,22,16,.62); }
   .wish-dlg .letter { position:relative; padding:30px 24px 22px; background:#fbf7ee url(images/art/paper.webp); background-size:256px; color:var(--ink); box-shadow:0 20px 40px -14px rgba(0,0,0,.7); font:italic 400 1.25rem/1.6 var(--text); white-space:pre-line; overflow-wrap:anywhere; animation:letterUp .45s var(--ease); }
   .wish-dlg .letter cite { display:block; margin-top:12px; text-align:right; font:400 2rem/1 var(--script); color:var(--gold-ink); font-style:normal; }
@@ -1636,6 +1647,7 @@
         </div>
         <p class="thanks" id="doneTitle"></p>
         <p id="doneText"></p>
+        <p class="done-sum" id="doneSum" hidden></p>
         <a class="btn" id="toWishes" href="#wishes">Write a wish message to the couple</a>
         <button type="button" class="btn line" id="changeReply">Change my reply</button>
       </div>
@@ -1668,7 +1680,8 @@
         <div class="wish-media" id="wishMedia">
           <p class="wm-l">Add photos, videos or voice messages <span>(optional, up to 10)</span></p>
           <div class="wm-btns">
-            <label class="wm-b"><input type="file" id="wmPick" accept="image/*,video/*" multiple><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photos or videos</span></label>
+            <label class="wm-b"><input type="file" id="wmPick" accept="image/*,video/*" multiple><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>From gallery</span></label>
+            <button type="button" class="wm-b" id="wmShot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/><path d="M18 10.5h.01"/></svg><span>Take photo</span></button>
             <button type="button" class="wm-b" id="wmVid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="1.5"/><path d="M16 10l5-3v10l-5-3"/></svg><span>Record video</span></button>
             <button type="button" class="wm-b" id="wmVoice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Record voice</span></button>
           </div>
@@ -1676,10 +1689,11 @@
             <div class="wm-cam" id="wmCam" hidden>
               <video class="wm-src" id="wmLive" muted playsinline autoplay></video>
               <canvas id="wmCanvas" aria-label="Camera preview"></canvas>
-              <button type="button" class="wm-flip" id="wmFlip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l2-3h6l2 3h3v10H4z"/><path d="M9.5 12.5a3 3 0 0 1 5-1.2M14.5 14.5a3 3 0 0 1-5 1.2M14.8 9.6v1.9h-1.9M9.2 17.4v-1.9h1.9"/></svg><span>Flip camera</span></button>
+              <span class="wm-flash" id="wmFlash" aria-hidden="true"></span><button type="button" class="wm-flip" id="wmFlip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l2-3h6l2 3h3v10H4z"/><path d="M9.5 12.5a3 3 0 0 1 5-1.2M14.5 14.5a3 3 0 0 1-5 1.2M14.8 9.6v1.9h-1.9M9.2 17.4v-1.9h1.9"/></svg><span>Flip camera</span></button>
             </div>
             <p id="wmClock"><span class="wm-dot" aria-hidden="true"></span><span id="wmTime">0:00</span> <small id="wmMax"></small></p>
             <div class="wm-ctl">
+              <button type="button" class="wm-b wm-stop" id="wmSnap" hidden>Take the photo</button>
               <button type="button" class="wm-b wm-stop" id="wmGo">Start recording</button>
               <button type="button" class="wm-b wm-stop" id="wmStop">Stop</button>
               <button type="button" class="wm-del" id="wmCancel">Cancel</button>
@@ -2372,7 +2386,10 @@ const bloom = (() => {
   SHEET.src = "images/art/petals.webp"; SHEET.onload = () => { go(); draw(); };
   const TONE = () => { const r = Math.random(); return r < .3 ? 0 : r < .55 ? 1 : r < .75 ? 2 : 3; };   // white, ivory, peach, very light pink
   const all = []; let born = 0;
-  const cap = () => LITE ? 60 : Math.max(70, Math.min(320, Math.round(W * H / 4200)));
+  /* endless: no limit on how many fall. The pile has a height limit instead: once it grows past it, the petals at the very bottom
+     fade away and the ones above sink into their place. A high safety limit stays, only so older phones keep running smoothly. */
+  const cap = () => LITE ? 160 : Math.max(250, Math.min(900, Math.round(W * H / 1000)));
+  const pileMax = () => H * (W < 700 ? .26 : .22);
   const add = (x, y, vx, vy) => {
     const s = (.85 + Math.random() * .4) * big;
     all.push({ x, y, vx, vy, s, r: 8.5 * s, a: Math.random() * 6.28, av: (Math.random() - .5) * .06, fl: Math.random() * 6.28, fv: .03 + Math.random() * .05, cx: Math.random() * NPET | 0, cy: TONE(), ph: Math.random() * 6.28, sleep: false, still: 0, alpha: 1, fade: false, id: born++ });
@@ -2396,8 +2413,8 @@ const bloom = (() => {
       const floor = H - p.r, air = p.y < floor - 1;
       if (air) { p.vy = Math.min(VT, p.vy + G * dt); p.vx += Math.sin(t * .045 + p.ph) * .014 * dt; p.av += Math.sin(t * .03 + p.ph) * .0008 * dt; p.fl += p.fv * dt; }
       if (p.vy < 0) p.vy *= Math.pow(.96, dt);   // rising: air slows it quickly, so nothing jumps high
-      p.vx *= Math.pow(air ? .985 : .9, dt); p.av *= Math.pow(air ? .995 : .9, dt);
-      p.vx = Math.max(-4, Math.min(4, p.vx)); p.vy = Math.max(-1.6, Math.min(2.4, p.vy));
+      p.vx *= Math.pow(air ? .985 : .94, dt); p.av *= Math.pow(air ? .995 : .92, dt);   // on the ground they slide further when pushed
+      p.vx = Math.max(-6, Math.min(6, p.vx)); p.vy = Math.max(-2.2, Math.min(2.4, p.vy));
       p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.av * dt;
       if (p.y < -40) { p.y = -40; p.vy = Math.max(0, p.vy); }
       if (p.y > floor) { p.y = floor; p.vy *= -.12; p.vx *= .75; p.av *= .6; }
@@ -2432,10 +2449,21 @@ const bloom = (() => {
     for (const p of all) {
       if (p.fade) { moving = true; continue; }
       if (p.sleep) continue;
-      if (p.held) { const k = Math.pow(.86, dt); p.vx *= k; p.vy *= k; p.av *= k; }   // resting on something: no bouncing about
+      if (p.held) { const k = Math.pow(.9, dt); p.vx *= k; p.vy *= k; p.av *= k; }   // resting on something: no bouncing about
       const slow = p.vx * p.vx + p.vy * p.vy < .03;
       p.still = slow && p.held ? p.still + dt : 0;
       if (p.still > 16) { p.sleep = true; p.vx = p.vy = p.av = 0; } else moving = true;
+    }
+    // the pile too high: under each petal resting above the limit, the lowest petal fades, so the heap sinks instead of growing
+    if (frame % 20 === 10) {
+      const top = H - pileMax(); let n = 0;
+      for (const p of all) {
+        if (n >= 6) break;
+        if (p.fade || !p.sleep || p.y > top) continue;
+        let low = null;
+        for (const q of all) if (!q.fade && Math.abs(q.x - p.x) < 26 && (!low || q.y > low.y)) low = q;
+        if (low && low !== p) { low.fade = true; wakeAbove(low); n++; moving = true; }
+      }
     }
     // now and then, a sleeping flower that lost what held it up (pushed away) falls again
     if (frame % 20 === 0) for (const p of all) {
@@ -2464,7 +2492,7 @@ const bloom = (() => {
     if (px === null) { px = x; py = y; return; }
     const mx = x - px, my = y - py; px = x; py = y;
     if (!all.length || (!mx && !my)) return;
-    const R = 60 * big, sp = Math.min(34, Math.hypot(mx, my)); let hit = false;
+    const R = 85 * big, sp = Math.min(40, Math.hypot(mx, my)); let hit = false;
     for (const p of all) {
       if (p.fade) continue;
       const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy);
@@ -2472,7 +2500,7 @@ const bloom = (() => {
       const f = 1 - d / (R + p.r), nx = d ? dx / d : 0, ny = d ? dy / d : -1;
       if (p.sleep) wakeAbove(p);
       wake(p); hit = true;
-      p.vx += (mx * .34 + nx * sp * .16) * f; p.vy += (my * .24 + ny * sp * .1 - sp * .07) * f; p.av += (Math.random() - .5) * .2 * f; p.fv = .04 + Math.random() * .06;
+      p.vx += (mx * .5 + nx * sp * .22) * f; p.vy += (my * .3 + ny * sp * .12 - sp * .1) * f; p.av += (Math.random() - .5) * .2 * f; p.fv = .04 + Math.random() * .06;
     }
     if (hit) go();
   };
@@ -2519,15 +2547,48 @@ function showDone(c, preview) {
   if (current === "reply") $("done").focus({ preventScroll: true });
 }
 $("changeReply").addEventListener("click", () => { show($("done"), false); show($("formBody"), true); $("status").textContent = ""; });
-const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } })();
-if (saved && saved.response) {
-  const top = saved.response === "PROXY" ? "OTHERS" : saved.response;
-  const sub = saved.response === "PROXY" ? "PROXY" : saved.other || "";
-  const r = form.querySelector('input[name="resp"][value="' + top + '"]');
-  if (r) { r.checked = true; r.dispatchEvent(new Event("change")); }
+/* the last reply comes back into the form, so "Change my reply" starts from what was sent: from this phone (localStorage),
+   or, on another phone, from the Sheet (?reply=1 with the link's id and name; whichever was sent last wins) */
+const UNSURE_TAG = "[Not yet sure: call by 10 Jan] ";
+function summary(r) {
+  const n = r.names && r.names.length ? ": " + r.names.join(", ") : "";
+  if (r.response === "YES") return "Your reply: yes" + (FAMILY && seats > 1 ? ", " + r.count + " of " + seats + (seats === 1 ? " seat" : " seats") : "") + n + ".";
+  if (r.response === "NO") return "Your reply: we cannot make it.";
+  if (r.response === "PROXY") return "Your reply: " + (r.proxyName || "a proxy") + " will come in your place.";
+  return r.other === "UNSURE" ? "Your reply: not yet sure." : "Your reply: something else (see your note).";
+}
+function fillReply(r) {
+  if (!r || !r.response) return;
+  const top = r.response === "PROXY" ? "OTHERS" : r.response;
+  const sub = r.response === "PROXY" ? "PROXY" : r.other || "";
+  const radio = form.querySelector('input[name="resp"][value="' + top + '"]');
+  if (radio) { radio.checked = true; radio.dispatchEvent(new Event("change")); }
   const o = sub && form.querySelector('input[name="other"][value="' + sub + '"]');
   if (o) { o.checked = true; o.dispatchEvent(new Event("change")); }
-  showDone(sub === "UNSURE" ? "UNSURE" : saved.response, false);
+  if (r.response === "YES" && r.count) { count = r.count; syncCount(); }
+  [...document.querySelectorAll(".gname")].forEach((input, i) => input.value = (r.names || [])[i] || "");
+  if (r.note != null) $("note").value = r.note;
+  if (r.proxyName != null) $("proxyName").value = r.proxyName;
+  if (r.proxyRel != null) $("proxyRel").value = r.proxyRel;
+  if (!guestName && r.name) $("guestName").value = r.name;
+  $("doneSum").textContent = summary(r); show($("doneSum"), true);
+  showDone(sub === "UNSURE" ? "UNSURE" : r.response, false);
+}
+const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } })();
+fillReply(saved);
+if (SCRIPT_URL && inviteId) {
+  fetch(SCRIPT_URL + "?reply=1&id=" + encodeURIComponent(inviteId) + "&name=" + encodeURIComponent(guestName))
+    .then(res => res.json()).then(j => {
+      const s = j && j.ok && j.reply; if (!s || !s.response) return;
+      if (saved && saved.at && saved.at >= s.at - 60000) return;   // this phone already has the newest reply
+      const unsure = s.response === "OTHERS" && s.note.indexOf(UNSURE_TAG.trim()) === 0;
+      const r = { response: s.response, other: s.response === "OTHERS" ? (unsure ? "UNSURE" : "NOTE") : "", count: s.response === "YES" ? s.total || seats : 0,
+        names: s.names ? s.names.split(/\s*,\s*/).filter(Boolean) : [], note: unsure ? s.note.slice(UNSURE_TAG.trim().length).trim() : s.note,
+        proxyName: s.proxyName, proxyRel: s.proxyRel, name: s.name, at: s.at };
+      if (!$("formBody").hidden && choice) return;   // the guest is already filling in the form on this visit: leave it be
+      try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {}
+      fillReply(r);
+    }).catch(() => {});
 }
 
 form.addEventListener("submit", async e => {
@@ -2552,19 +2613,22 @@ form.addEventListener("submit", async e => {
     total_guests: choice === "YES" ? String(FAMILY ? count : 1) : response === "PROXY" ? "1" : "0",
     proxy_name: response === "PROXY" ? $("proxyName").value.trim() : "",
     proxy_relationship: response === "PROXY" ? $("proxyRel").value.trim() : "",
-    note: (unsure ? "[Not yet sure: call by 10 Jan] " : "") + $("note").value.trim(), page: location.href.split(/[?#]/)[0]
+    note: (unsure ? UNSURE_TAG : "") + $("note").value.trim(), page: location.href.split(/[?#]/)[0]
   });
   $("submit").disabled = true; $("status").textContent = "Sending…";
   try {
     if (SCRIPT_URL) {
       await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: data });
-      try { localStorage.setItem(KEY, JSON.stringify({ response, other: choice === "OTHERS" ? other : "", at: Date.now() })); } catch (err) {}
+      const sent = { response, other: choice === "OTHERS" ? other : "", count: choice === "YES" ? (FAMILY ? count : 1) : 0, names: extras, note: $("note").value.trim(),
+        proxyName: $("proxyName").value.trim(), proxyRel: $("proxyRel").value.trim(), name, at: Date.now() };
+      try { localStorage.setItem(KEY, JSON.stringify(sent)); } catch (err) {}
+      $("doneSum").textContent = summary(sent); show($("doneSum"), true);
       const wish = $("rsvpWish").value.trim();
       if (wish && window.sendWish) { await window.sendWish(name, wish); $("rsvpWish").value = ""; show($("rsvpWishWrap"), false); }
       $("status").textContent = ""; showDone(unsure ? "UNSURE" : response, false); if (response !== "NO") petals();
     } else {
       console.log("Preview mode, SCRIPT_URL is empty:", Object.fromEntries(data));
-      $("status").textContent = ""; showDone(unsure ? "UNSURE" : response, true);
+      show($("doneSum"), false); $("status").textContent = ""; showDone(unsure ? "UNSURE" : response, true);
     }
   } catch (err) {
     $("status").textContent = "We couldn't send your reply. Check your connection and try again.";
@@ -2627,7 +2691,7 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
     b.addEventListener("click", () => {
       if (noClick) return;
       $("wishDlgMsg").textContent = w.message; $("wishDlgFrom").textContent = w.name; fillMedia(w);
-      const d = $("wishDlg"); d.showModal ? d.showModal() : d.setAttribute("open", "");
+      const d = $("wishDlg"); d.classList.toggle("wide", $("wishDlgMedia").children.length > 0); d.querySelector(".letter").scrollTop = 0; d.showModal ? d.showModal() : d.setAttribute("open", "");
       li.style.zIndex = ++zTop;
       if (!opened.has(key)) { opened.add(key); b.classList.add("opened"); try { localStorage.setItem(OPENED, JSON.stringify([...opened].slice(-400))); } catch (e) {} }
     });
@@ -2781,7 +2845,8 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
   const camAsk = facing => ({ facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } });
   const showCtl = () => {
     const recording = !!rec;
-    $("wmGo").hidden = recording || !cam; $("wmStop").hidden = !recording; $("wmClock").hidden = !recording;
+    const photo = !!(cam && cam.photo);
+    $("wmGo").hidden = recording || !cam || photo; $("wmSnap").hidden = !photo; $("wmStop").hidden = !recording; $("wmClock").hidden = !recording;
     $("wmFlip").hidden = !cam || !cam.many || (recording && !cam.canvas);
   };
   // the camera feeds a hidden video; each frame is painted onto the canvas (cover fit), which is what you see and what is recorded
@@ -2808,21 +2873,23 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
     [cam.video, cam.audio].forEach(s => s && s.getTracks().forEach(t => t.stop()));
     $("wmLive").srcObject = null; $("wmCam").hidden = true; cam = null;
   };
-  const openCam = async () => {
+  // photo: true opens the camera to take still photos (no microphone); otherwise it records a video
+  const openCam = async photo => {
     mErr();
-    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return mErr("This browser can't record here. Please open the page in Chrome or Safari, or pick a photo or video instead.");
+    if (!navigator.mediaDevices?.getUserMedia || (!photo && !window.MediaRecorder)) return mErr("This browser can't use the camera here. Please open the page in Chrome or Safari, or pick a photo or video from your gallery instead.");
     if (media.length >= MAX_ITEMS) return;
     let first;
-    try { first = await navigator.mediaDevices.getUserMedia({ video: camAsk("user"), audio: true }); }
-    catch (err) { return mErr("We need permission to use your camera and microphone. Please allow it and try again."); }
-    window.pauseMusic?.();
-    cam = { audio: new MediaStream(first.getAudioTracks()), video: new MediaStream(first.getVideoTracks()), facing: "user", ctx: $("wmCanvas").getContext("2d"), many: true, canvas: canCanvas, raf: 0 };
+    try { first = await navigator.mediaDevices.getUserMedia({ video: camAsk("user"), audio: !photo }); }
+    catch (err) { return mErr(photo ? "We need permission to use your camera. Please allow it and try again." : "We need permission to use your camera and microphone. Please allow it and try again."); }
+    if (!photo) window.pauseMusic?.();
+    cam = { audio: new MediaStream(first.getAudioTracks()), video: new MediaStream(first.getVideoTracks()), facing: "user", ctx: $("wmCanvas").getContext("2d"), many: true, canvas: canCanvas, raf: 0, photo: !!photo };
     $("wmLive").srcObject = cam.video; $("wmLive").play().catch(() => {});
     $("wmCam").classList.add("mirror"); $("wmCam").hidden = false; $("wmRec").hidden = false; btns().hidden = true;
     $("wmMax").textContent = "of " + mmss(VID_S);
     try { const devs = await navigator.mediaDevices.enumerateDevices(); cam.many = devs.filter(d => d.kind === "videoinput").length > 1; } catch (e) {}
+    $("wmClock").hidden = true; $("wmCancel").textContent = photo ? "Done" : "Cancel";
     showCtl(); paint();
-    $("wmGo").focus({ preventScroll: true });
+    $(photo ? "wmSnap" : "wmGo").focus({ preventScroll: true });
   };
   $("wmFlip").addEventListener("click", async () => {
     if (!cam || cam.busy) return;
@@ -2857,7 +2924,23 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
     return r;
   };
   const stopRec = () => { if (!rec) return; clearInterval(rec.timer); if (rec.mr.state !== "inactive") rec.mr.stop(); rec = null; };
-  $("wmVid").addEventListener("click", openCam);
+  $("wmVid").addEventListener("click", () => openCam(false));
+  $("wmShot").addEventListener("click", () => openCam(true));
+  // a photo is what the canvas shows (the camera's real picture, not mirrored), shrunk to 1600px like a picked photo;
+  // the camera stays open for the next one until "Done" (or 10 in all)
+  $("wmSnap").addEventListener("click", () => {
+    if (!cam || !cam.photo) return;
+    const c = $("wmCanvas"); if (!c.width) return;
+    const k = Math.min(1, 1600 / Math.max(c.width, c.height)), out = document.createElement("canvas");
+    out.width = Math.round(c.width * k); out.height = Math.round(c.height * k);
+    out.getContext("2d").drawImage(c, 0, 0, out.width, out.height);
+    const f = $("wmFlash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
+    out.toBlob(b => {
+      if (!b) return mErr("We couldn't take that photo. Please try again.");
+      addMedia({ kind: "photo", mime: "image/jpeg", blob: b });
+      if (media.length >= MAX_ITEMS) { closeCam(); $("wmRec").hidden = true; drawPrev(); }
+    }, "image/jpeg", .85);
+  });
   $("wmGo").addEventListener("click", () => {
     if (!cam || rec) return;
     // the canvas when it can be recorded (so the camera can flip mid-recording), the camera itself when not
@@ -2878,7 +2961,7 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
   $("wmStop").addEventListener("click", stopRec);
   $("wmCancel").addEventListener("click", () => {
     if (rec) { rec.cancel = true; stopRec(); }
-    closeCam(); $("wmRec").hidden = true; drawPrev();
+    closeCam(); $("wmRec").hidden = true; $("wmCancel").textContent = "Cancel"; drawPrev();
   });
   const toBase64 = blob => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = bad; r.readAsDataURL(blob); });
 
