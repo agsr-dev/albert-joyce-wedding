@@ -933,7 +933,6 @@
   #wishes .env .seal::after { content:"A J"; position:absolute; inset:0; display:grid; place-items:center; font:600 .4375rem var(--caps); letter-spacing:.04em; color:rgba(244,236,218,.75); }
   #wishes .env .from { position:absolute; left:6px; right:6px; bottom:7%; text-align:center; font:italic 400 .8125rem/1.1 var(--text); color:var(--ink-2); }
   #wishes .env .from b { display:block; font:600 .6875rem/1.2 var(--caps); letter-spacing:.06em; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #wishes .env .mine { position:absolute; top:5px; right:5px; padding:0 4px; font:italic 400 .6875rem var(--text); color:var(--ink-2); background:rgba(244,236,218,.92); border:1px dashed rgba(184,150,90,.7); }
   @media (min-width:700px) {
     #wishes .env .seal { width:30px; height:30px; margin:-15px 0 0 -15px; } #wishes .env .seal::after { font-size:.5625rem; }
     #wishes .env .from { font-size:.9375rem; } #wishes .env .from b { font-size:.8125rem; } #wishes .env::after { width:50px; height:16px; }
@@ -960,18 +959,33 @@
   #wishes .wm-b svg { width:24px; height:24px; fill:none; stroke:var(--green); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
   #wishes .wm-b input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; }
   #wishes .wm-rec { margin-top:10px; text-align:center; }
-  #wishes .wm-rec video { width:100%; max-height:260px; background:#111; transform:scaleX(-1); }
+  #wishes .wm-cam { position:relative; background:#111; }
+  #wishes .wm-cam canvas { display:block; width:100%; max-height:min(60vh,420px); object-fit:contain; }
+  #wishes .wm-cam.mirror canvas { transform:scaleX(-1); }   /* the front camera looks like a mirror on screen; the saved video is not flipped */
+  #wishes .wm-src { position:absolute; left:0; top:0; width:2px; height:2px; opacity:.01; pointer-events:none; }
+  #wishes .wm-flip { position:absolute; right:8px; bottom:8px; display:flex; align-items:center; gap:6px; min-height:44px; padding:6px 12px; border:1px solid rgba(255,255,255,.55); border-radius:22px; background:rgba(0,0,0,.45); color:#fff; font:italic 400 1rem var(--text); cursor:pointer; }
+  #wishes .wm-flip svg { width:22px; height:22px; fill:none; stroke:#fff; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+  #wishes .wm-ctl { display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; }
   #wishes .wm-rec p { margin:8px 0; font:600 1.125rem var(--caps); letter-spacing:.1em; color:var(--ink); }
   #wishes .wm-rec small { font:italic 400 .9375rem var(--text); letter-spacing:0; color:var(--ink-2); }
   #wishes .wm-dot { display:inline-block; width:10px; height:10px; margin-right:8px; border-radius:50%; background:#b3261e; animation:recBlink 1s steps(2) infinite; }
   @keyframes recBlink { 50% { opacity:.2; } }
   #wishes .wm-stop { display:inline-grid; min-height:48px; padding:8px 28px; font:600 .9375rem var(--caps); font-style:normal; letter-spacing:.14em; }
   #wishes .wm-prev { margin-top:10px; text-align:center; }
-  #wishes .wm-prev img, #wishes .wm-prev video { display:block; width:100%; max-height:280px; object-fit:contain; background:rgba(0,0,0,.06); }
-  #wishes .wm-prev audio { width:100%; }
+  #wishes .wm-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  #wishes .wm-item { position:relative; margin:0; background:rgba(0,0,0,.06); }
+  #wishes .wm-item.video, #wishes .wm-item.voice { grid-column:1 / -1; }
+  #wishes .wm-item.voice { padding:10px 48px 10px 8px; }
+  #wishes .wm-item img { display:block; width:100%; aspect-ratio:1; object-fit:cover; }
+  #wishes .wm-item video { display:block; width:100%; max-height:240px; object-fit:contain; background:#111; }
+  #wishes .wm-item audio { display:block; width:100%; }
+  #wishes .wm-x { position:absolute; top:4px; right:4px; width:36px; height:36px; display:grid; place-items:center; border:0; border-radius:50%; background:rgba(0,0,0,.6); color:#fff; font:400 1.375rem/1 var(--text); cursor:pointer; }
+  #wishes .wm-item.voice .wm-x { top:50%; transform:translateY(-50%); }
+  #wishes .wm-size:empty { display:none; }
   #wishes .wm-size { margin:6px 0 0; font:italic 400 .9375rem/1.35 var(--text); color:var(--ink-2); }
   #wishes .wm-del { margin-top:6px; min-height:44px; padding:6px 14px; border:0; background:none; color:#9a1b3c; font:italic 400 1rem var(--text); text-decoration:underline; cursor:pointer; }
   #wishes .env .kind { position:absolute; right:5px; bottom:5px; width:20px; height:20px; display:grid; place-items:center; border-radius:50%; background:var(--green); }
+  #wishes .env .kind i { position:absolute; right:-5px; top:-6px; min-width:15px; height:15px; padding:0 3px; border-radius:8px; background:#9a1b3c; color:#fff; font:600 .625rem/15px var(--caps); font-style:normal; text-align:center; }
   #wishes .env .kind svg { width:12px; height:12px; fill:none; stroke:var(--gold-lt); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   @media (min-width:700px) { #wishes .env .kind { width:24px; height:24px; } #wishes .env .kind svg { width:14px; height:14px; } }
   .wish-dlg .wd-media:empty { display:none; }
@@ -980,6 +994,11 @@
   .wish-dlg .wd-media audio { width:100%; }
   .wish-dlg .wd-media iframe { display:block; width:100%; height:min(56vh,320px); border:0; }
   .wish-dlg .wd-media iframe.voice { height:96px; }
+  .wish-dlg .wd-media.many { display:flex; gap:8px; overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; }
+  .wish-dlg .wd-media.many > * { flex:0 0 100%; scroll-snap-align:center; }
+  .wish-dlg .wd-media.many > audio { align-self:center; }
+  .wish-dlg .wd-count { margin:-10px 0 12px; font:italic 400 .9375rem var(--text); color:var(--ink-2); text-align:center; white-space:normal; }
+  .wish-dlg .wd-count:empty { display:none; }
   .wish-dlg .wd-media .wd-wait { margin:0; font:italic 400 1.0625rem var(--text); color:var(--ink-2); text-align:center; }
   /* the opened letter */
   .wish-dlg { border:0; padding:0; background:none; max-width:min(92vw,460px); width:100%; overflow:visible; }
@@ -1590,7 +1609,7 @@
           <textarea id="note" placeholder="Dietary needs, arriving late, or a message for us"></textarea>
         </div>
 
-        <!-- a wish written here also goes on the Best Wishes board (after approval), like one written on that page -->
+        <!-- a wish written here also goes on the Best Wishes board, like one written on that page -->
         <div class="line-field" id="rsvpWishWrap" hidden>
           <label for="rsvpWish">Write a wish</label>
           <textarea id="rsvpWish" maxlength="500" placeholder="A prayer, a memory, or a few kind words (optional)"></textarea>
@@ -1623,7 +1642,7 @@
     <p class="wish-sub">Tap an envelope to open it. Drag one to move it and dig through the pile</p>
     <a class="wish-jump" id="wishJump" href="#wishCard">Write a wish <span aria-hidden="true">↓</span></a>
     <ul class="board" id="wishBoard" aria-live="polite"></ul>
-    <dialog class="wish-dlg" id="wishDlg" aria-labelledby="wishDlgFrom"><div class="letter"><div class="wd-media" id="wishDlgMedia"></div><span id="wishDlgMsg"></span><cite id="wishDlgFrom"></cite></div><button type="button" class="wish-x" id="wishDlgX">Close</button></dialog>
+    <dialog class="wish-dlg" id="wishDlg" aria-labelledby="wishDlgFrom"><div class="letter"><div class="wd-media" id="wishDlgMedia"></div><p class="wd-count" id="wishDlgCount" aria-live="polite"></p><span id="wishDlgMsg"></span><cite id="wishDlgFrom"></cite></div><button type="button" class="wish-x" id="wishDlgX">Close</button></dialog>
     <p class="wish-empty" id="wishEmpty">No wishes yet. Be the first to leave one below.</p>
     <div class="ecard wish-card" id="wishCard">
       <form id="wishForm" novalidate>
@@ -1639,24 +1658,32 @@
         </div>
         <!-- one photo, video or voice message (optional); kept small so it sends quickly from a phone -->
         <div class="wish-media" id="wishMedia">
-          <p class="wm-l">Add a photo, video or voice message <span>(optional)</span></p>
+          <p class="wm-l">Add photos, videos or voice messages <span>(optional, up to 10)</span></p>
           <div class="wm-btns">
-            <label class="wm-b"><input type="file" id="wmPick" accept="image/*,video/*"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photo or video</span></label>
+            <label class="wm-b"><input type="file" id="wmPick" accept="image/*,video/*" multiple><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photos or videos</span></label>
             <button type="button" class="wm-b" id="wmVid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="1.5"/><path d="M16 10l5-3v10l-5-3"/></svg><span>Record video</span></button>
             <button type="button" class="wm-b" id="wmVoice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Record voice</span></button>
           </div>
           <div class="wm-rec" id="wmRec" hidden>
-            <video id="wmLive" muted playsinline autoplay hidden></video>
-            <p><span class="wm-dot" aria-hidden="true"></span><span id="wmTime">0:00</span> <small id="wmMax"></small></p>
-            <button type="button" class="wm-b wm-stop" id="wmStop">Stop</button>
+            <div class="wm-cam" id="wmCam" hidden>
+              <video class="wm-src" id="wmLive" muted playsinline autoplay></video>
+              <canvas id="wmCanvas" aria-label="Camera preview"></canvas>
+              <button type="button" class="wm-flip" id="wmFlip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l2-3h6l2 3h3v10H4z"/><path d="M9.5 12.5a3 3 0 0 1 5-1.2M14.5 14.5a3 3 0 0 1-5 1.2M14.8 9.6v1.9h-1.9M9.2 17.4v-1.9h1.9"/></svg><span>Flip camera</span></button>
+            </div>
+            <p id="wmClock"><span class="wm-dot" aria-hidden="true"></span><span id="wmTime">0:00</span> <small id="wmMax"></small></p>
+            <div class="wm-ctl">
+              <button type="button" class="wm-b wm-stop" id="wmGo">Start recording</button>
+              <button type="button" class="wm-b wm-stop" id="wmStop">Stop</button>
+              <button type="button" class="wm-del" id="wmCancel">Cancel</button>
+            </div>
           </div>
           <div class="wm-prev" id="wmPrev" hidden>
-            <div id="wmPrevBox"></div>
-            <button type="button" class="wm-del" id="wmDel">Remove</button>
+            <div class="wm-grid" id="wmPrevBox"></div>
+            <p class="wm-size" id="wmSize"></p>
           </div>
           <p class="err" id="errMedia" role="alert"></p>
         </div>
-        <p class="wish-fine">Your envelope appears on the board above right away for you. Others will see it, with your first name, once it has been approved.</p>
+        <p class="wish-fine">Your envelope goes on the board above right away, with your first name, for everyone to see.</p>
         <button type="submit" class="wish-send" id="wishSend">Seal my wish</button>
         <progress class="wish-prog" id="wishProg" max="100" value="0" hidden></progress>
         <p class="wish-status" id="wishStatus" aria-live="polite"></p>
@@ -2388,8 +2415,9 @@ form.addEventListener("submit", async e => {
   } finally { $("submit").disabled = false; }
 });
 
-/* ================= BEST WISHES: send a wish (kind=wish) and show the approved ones as envelopes on a board.
-   The sender's own wishes are kept in localStorage (aj-wishes) and shown at once, marked "Waiting", until the Sheet returns them approved. ================= */
+/* ================= BEST WISHES: send a wish (kind=wish) and show the wishes as envelopes on a board.
+   A new wish shows for everyone at once (its "Show" box in the Sheet starts ticked; the couple can untick it to hide it).
+   The sender's own wishes are kept in localStorage (aj-wishes) and shown at once, until the Sheet returns them. ================= */
 (() => {
   const board = $("wishBoard"), WKEY = "aj-wishes";
   if (!board) return;
@@ -2406,28 +2434,41 @@ form.addEventListener("submit", async e => {
   let opened; try { opened = new Set(JSON.parse(localStorage.getItem(OPENED)) || []); } catch (e) { opened = new Set(); }
   const rnd = (h, k) => ((Math.imul(h ^ Math.imul(k, 2654435761), 1597334677) >>> 0) % 10007) / 10007;   // the same "random" spot for the same wish on every visit
 const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>', video: '<rect x="3" y="6" width="13" height="12" rx="1.5"/><path d="M16 10l5-3v10l-5-3"/>', voice: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>' };
-  const KIND_WORD = { photo: "a photo", video: "a video", voice: "a voice message" };
+  const KIND_WORD = { photo: ["a photo", "photos"], video: ["a video", "videos"], voice: ["a voice message", "voice messages"] };
+  const kindsOf = w => Array.isArray(w.items) ? w.items.map(x => x.media) : Array.isArray(w.media) ? w.media : w.media ? [w.media] : [];
+  const kindsText = ks => { const parts = ["photo", "video", "voice"].map(k => { const n = ks.filter(x => x === k).length; return !n ? "" : n === 1 ? KIND_WORD[k][0] : n + " " + KIND_WORD[k][1]; }).filter(Boolean); return parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0] || ""; };
   const driveSrc = id => "https://drive.google.com/uc?export=download&id=" + encodeURIComponent(id);
   const drivePreview = id => "https://drive.google.com/file/d/" + encodeURIComponent(id) + "/preview";
-  // the photo, video or voice inside the opened letter; video and voice fall back to Drive's own player if the file can't be played directly
+  // the photos, videos and voice messages inside the opened letter (several: a strip to swipe); video and voice fall back to Drive's own player if the file can't be played directly
   const fillMedia = w => {
-    const box = $("wishDlgMedia"); box.replaceChildren();
-    if (!w.media) return;
-    if (!w.file && !w.src) { const p = document.createElement("p"); p.className = "wd-wait"; p.textContent = "Your " + w.media + " was sent. It will show here once approved."; box.appendChild(p); return; }
-    if (w.media === "photo") { const img = document.createElement("img"); img.alt = "Photo from " + w.name; img.src = w.src || "https://drive.google.com/thumbnail?id=" + encodeURIComponent(w.file) + "&sz=w1600"; box.appendChild(img); return; }
-    const el = document.createElement(w.media === "voice" ? "audio" : "video");
-    el.controls = true; el.preload = "metadata"; el.setAttribute("playsinline", ""); el.src = w.src || driveSrc(w.file);
-    el.addEventListener("play", () => window.pauseMusic?.());
-    el.addEventListener("error", () => { if (!w.file) return; const f = document.createElement("iframe"); f.src = drivePreview(w.file); f.allow = "autoplay"; f.title = (w.media === "voice" ? "Voice message" : "Video") + " from " + w.name; if (w.media === "voice") f.className = "voice"; el.replaceWith(f); window.pauseMusic?.(); });
-    box.appendChild(el);
+    const box = $("wishDlgMedia"), count = $("wishDlgCount"); box.replaceChildren(); count.textContent = ""; box.classList.remove("many");
+    const list = (w.items || []).filter(x => KIND_ICON[x.media]);
+    if (!list.length) {
+      const ks = kindsOf(w); if (!ks.length) return;
+      const p = document.createElement("p"); p.className = "wd-wait"; p.textContent = "Your " + kindsText(ks).replace(/^an? /, "") + (ks.length > 1 ? " were" : " was") + " sent. " + (ks.length > 1 ? "They" : "It") + " will show here in a moment."; box.appendChild(p); return;
+    }
+    list.forEach((x, i) => {
+      if (x.media === "photo") { const img = document.createElement("img"); img.alt = "Photo " + (list.length > 1 ? i + 1 + " " : "") + "from " + w.name; img.loading = i ? "lazy" : "eager"; img.src = x.src || "https://drive.google.com/thumbnail?id=" + encodeURIComponent(x.file) + "&sz=w1600"; box.appendChild(img); return; }
+      const el = document.createElement(x.media === "voice" ? "audio" : "video");
+      el.controls = true; el.preload = "metadata"; el.setAttribute("playsinline", ""); el.src = x.src || driveSrc(x.file);
+      el.addEventListener("play", () => { window.pauseMusic?.(); box.querySelectorAll("video,audio").forEach(o => { if (o !== el) o.pause(); }); });
+      el.addEventListener("error", () => { if (!x.file) return; const f = document.createElement("iframe"); f.src = drivePreview(x.file); f.allow = "autoplay"; f.title = (x.media === "voice" ? "Voice message" : "Video") + " from " + w.name; if (x.media === "voice") f.className = "voice"; el.replaceWith(f); window.pauseMusic?.(); });
+      box.appendChild(el);
+    });
+    if (list.length > 1) {
+      box.classList.add("many");
+      const show = () => { const k = Math.round(box.scrollLeft / Math.max(1, box.clientWidth + 8)); count.textContent = (k + 1) + " of " + list.length + " · swipe for more"; };
+      box.onscroll = show; show();
+    }
   };
   const env = (w, own) => {
-    const h = hash(w.name + w.message + (w.file || "")), key = String(h), li = document.createElement("li");
+    const ks = kindsOf(w), first = (w.items && w.items[0]) || {};
+    const h = hash(w.name + w.message + (first.file || w.file || "")), key = String(h), li = document.createElement("li");
     li.style.setProperty("--r", ((rnd(h, 3) - .5) * 34).toFixed(1) + "deg");
     const b = document.createElement("button"); b.type = "button"; b.className = "env" + (opened.has(key) ? " opened" : "");
-    b.innerHTML = '<span class="peek" aria-hidden="true"></span><span class="seal" aria-hidden="true"></span><span class="seal2" aria-hidden="true"></span><span class="from">from<b></b></span>' + (own ? '<span class="mine">Waiting</span>' : "") + (KIND_ICON[w.media] ? '<span class="kind" aria-hidden="true"><svg viewBox="0 0 24 24">' + KIND_ICON[w.media] + "</svg></span>" : "");
+    b.innerHTML = '<span class="peek" aria-hidden="true"></span><span class="seal" aria-hidden="true"></span><span class="seal2" aria-hidden="true"></span><span class="from">from<b></b></span>' + (KIND_ICON[ks[0]] ? '<span class="kind" aria-hidden="true"><svg viewBox="0 0 24 24">' + KIND_ICON[ks[0]] + "</svg>" + (ks.length > 1 ? "<i>" + ks.length + "</i>" : "") + "</span>" : "");
     b.querySelector("b").textContent = w.name;
-    b.setAttribute("aria-label", "Wish from " + w.name + (KIND_WORD[w.media] ? ", with " + KIND_WORD[w.media] : "") + (own ? ", waiting for approval" : "") + ". Tap to open");
+    b.setAttribute("aria-label", "Wish from " + w.name + (ks.length ? ", with " + kindsText(ks) : "") + ". Tap to open");
     b.addEventListener("click", () => {
       if (noClick) return;
       $("wishDlgMsg").textContent = w.message; $("wishDlgFrom").textContent = w.name; fillMedia(w);
@@ -2453,10 +2494,11 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
     items.forEach(it => { it.x = it.fx * (W - ew); it.y = it.fy * (H - eh); place(it); });
   };
   const draw = () => {
-    const seen = new Set(approved.map(w => w.message.trim() + "|" + (w.media || "")));
-    let own = mine(); const left = own.filter(w => !seen.has(w.message.trim() + "|" + (w.media || "")));
+    const same = w => w.message.trim() + "|" + kindsOf(w).join(",");
+    const seen = new Set(approved.map(same));
+    let own = mine(); const left = own.filter(w => !seen.has(same(w)));
     if (left.length !== own.length) try { localStorage.setItem(WKEY, JSON.stringify(left)); } catch (e) {}
-    const mineItems = left.map(w => env({ name: short(w.name), message: w.message, media: w.media }, true));
+    const mineItems = left.map(w => env({ name: short(w.name), message: w.message, media: kindsOf(w) }, true));
     mineItems.forEach((it, k) => { it.fx = .5 + (k ? (rnd(k, 5) - .5) * .3 : 0); it.fy = .45; });   // the guest's own envelope lands in the middle, on top
     items = [...mineItems, ...approved.map(w => env(w, false))];
     const n = items.length; zTop = n + 1;
@@ -2501,45 +2543,59 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
   board.addEventListener("touchmove", e => { if (st && st.lifted) e.preventDefault(); }, { passive: false });   // once an envelope is held, the finger moves it, not the page
   board.addEventListener("contextmenu", e => { if (st) e.preventDefault(); });
   let loaded = false;
-  const load = async () => {
-    if (loaded) return;
+  const load = async again => {
+    if (loaded && !again) return;
     // test link: ?demo=50 fills the board with 50 made-up wishes instead of reading the Sheet (only for whoever opens that link)
     const demo = parseInt(params.get("demo"), 10);
     if (demo > 0) {
       loaded = true;
       const F = ["Maria", "Jose", "Ana", "Mark", "Grace", "Paolo", "Carla", "Ricky", "Bea", "Miguel", "Liza", "Ramon", "Joy", "Carlo", "Nina", "Leo", "Pia", "Tony", "Rhea", "Dan"], L = "SRCBGTMRFV";
       const M = ["Congratulations to you both!", "May your home be filled with laughter and grace.", "God bless your marriage.", "Cheers to forever!", "Wishing you a lifetime of love, patience and adventure together.", "So happy for you two!", "Praying for a marriage built on faith.", "Best wishes from all of us!"];
-      approved = Array.from({ length: Math.min(demo, 300) }, (_, i) => ({ name: F[i % F.length] + (i % 3 ? " " + L[i % L.length] + "." : ""), message: M[(i * 7) % M.length] + " (test " + (i + 1) + ")", at: -i, ...(i % 5 === 2 ? { media: "photo", src: "images/thumbs/photo-" + (i % 2 + 1) + ".webp" } : {}) }));
+      approved = Array.from({ length: Math.min(demo, 300) }, (_, i) => ({ name: F[i % F.length] + (i % 3 ? " " + L[i % L.length] + "." : ""), message: M[(i * 7) % M.length] + " (test " + (i + 1) + ")", at: -i, items: i % 5 !== 2 ? [] : Array.from({ length: i % 10 === 2 ? 3 : 1 }, (_, k) => ({ media: "photo", src: "images/thumbs/photo-" + ((i + k) % 2 + 1) + ".webp" })) }));
       return draw();
     }
     if (!SCRIPT_URL) return; loaded = true;
-    try { const j = await (await fetch(SCRIPT_URL + "?wishes=1")).json(); approved = Array.isArray(j.wishes) ? j.wishes.filter(w => w && w.name).map(w => ({ name: String(w.name), message: String(w.message || ""), at: w.at, media: KIND_ICON[w.media] && /^[-\w]{20,}$/.test(w.file || "") ? w.media : "", file: w.file })) : []; } catch (e) { loaded = false; }
+    try { const j = await (await fetch(SCRIPT_URL + "?wishes=1")).json(); approved = Array.isArray(j.wishes) ? j.wishes.filter(w => w && w.name).map(w => ({ name: String(w.name), message: String(w.message || ""), at: w.at, items: (Array.isArray(w.items) ? w.items : w.media ? [{ media: w.media, file: w.file }] : []).filter(x => x && KIND_ICON[x.media] && /^[-\w]{20,}$/.test(x.file || "")).slice(0, 10).map(x => ({ media: x.media, file: x.file })) })) : []; } catch (e) { loaded = false; }
     draw();
   };
   draw();
   new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) load(); }, { rootMargin: "600px" }).observe($("wishes"));   // page view: as soon as the page opens; scroll layout: when it comes near
-  /* ---- one photo, video or voice message: a photo is shrunk on the phone (1600px JPEG); voice up to 60 s; a recorded video is HD but light (720p, 30 fps, 2.5 Mbps: about 1 MB every 3 seconds, up to 3 min);
-     a video of any size goes straight from the phone into the couple's Drive in 8 MB pieces, with a progress bar ---- */
-  let media = null, rec = null;
-  const MAX_BYTES = 20 * 1024 * 1024, VID_S = 180, VOICE_S = 60;
+  /* ---- photos, videos and voice messages, up to 10 per wish. A photo is shrunk on the phone (1600px JPEG); voice up to 60 s;
+     a recorded video is HD but light (720p, 30 fps, 2.5 Mbps: about 1 MB every 3 seconds, up to 3 min), from the front or the back camera:
+     the camera is drawn onto a canvas and the canvas is recorded, so the camera can flip mid-recording without stopping it.
+     Videos, and anything too big to ride along with the form (over 20 MB together), go straight from the phone into the couple's Drive in 8 MB pieces ---- */
+  const media = [];   // { kind, mime, blob, url, token, up }
+  let rec = null, cam = null;
+  const MAX_ITEMS = 10, MAX_BYTES = 20 * 1024 * 1024, VID_S = 180, VOICE_S = 60;
+  const WORD = { photo: "photo", video: "video", voice: "voice message" };
   const mErr = t => { $("errMedia").textContent = t || ""; };
   const mmss = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
-  const setMedia = m => {
-    media = m; const box = $("wmPrevBox"); box.replaceChildren();
-    $("wmPrev").hidden = !m; $("wishMedia").querySelector(".wm-btns").hidden = !!m;
-    if (!m) return;
-    const url = URL.createObjectURL(m.blob);
-    const el = document.createElement(m.kind === "photo" ? "img" : m.kind === "voice" ? "audio" : "video");
-    if (m.kind === "photo") el.alt = "Your photo"; else { el.controls = true; el.setAttribute("playsinline", ""); }
-    el.src = url; box.appendChild(el);
-    if (m.kind === "video") {   // how big, and roughly how long it takes to send (good Wi-Fi about 10 Mbps up, mobile data about 2 Mbps)
-      const mb = m.blob.size / 1048576, mins = mbps => m.blob.size * 8 / (mbps * 1e6) / 60;
-      const t = x => x < 1 ? "under a minute" : "about " + Math.round(x) + " minute" + (Math.round(x) === 1 ? "" : "s");
-      const p = document.createElement("p"); p.className = "wm-size";
-      p.textContent = "Video: " + (mb < 10 ? mb.toFixed(1) : Math.round(mb)) + " MB. Sending takes " + t(mins(10)) + " on good Wi-Fi" + (mins(2) >= 1 ? ", " + t(mins(2)) + " on mobile data" : "") + ". Please keep this page open while it sends.";
-      box.appendChild(p);
-    }
+  const btns = () => $("wishMedia").querySelector(".wm-btns");
+  // how big, and roughly how long it takes to send (good Wi-Fi about 10 Mbps up, mobile data about 2 Mbps)
+  const waitText = bytes => {
+    const mb = bytes / 1048576, mins = mbps => bytes * 8 / (mbps * 1e6) / 60;
+    const t = x => x < 1 ? "under a minute" : "about " + Math.round(x) + " minute" + (Math.round(x) === 1 ? "" : "s");
+    return (mb < 10 ? mb.toFixed(1) : Math.round(mb)) + " MB in all. Sending takes " + t(mins(10)) + " on good Wi-Fi" + (mins(2) >= 1 ? ", " + t(mins(2)) + " on mobile data" : "") + ". Please keep this page open while it sends.";
   };
+  const drawPrev = () => {
+    const box = $("wmPrevBox"); box.replaceChildren();
+    $("wmPrev").hidden = !media.length;
+    btns().hidden = !!(rec || cam) || media.length >= MAX_ITEMS;
+    media.forEach(m => {
+      const fig = document.createElement("figure"); fig.className = "wm-item " + m.kind;
+      if (!m.url) m.url = URL.createObjectURL(m.blob);
+      const el = document.createElement(m.kind === "photo" ? "img" : m.kind === "voice" ? "audio" : "video");
+      if (m.kind === "photo") el.alt = "Your photo"; else { el.controls = true; el.preload = "metadata"; el.setAttribute("playsinline", ""); }
+      el.src = m.url;
+      const x = document.createElement("button"); x.type = "button"; x.className = "wm-x"; x.textContent = "×"; x.setAttribute("aria-label", "Remove this " + WORD[m.kind]);
+      x.addEventListener("click", () => { URL.revokeObjectURL(m.url); media.splice(media.indexOf(m), 1); mErr(); drawPrev(); });
+      fig.append(el, x); box.appendChild(fig);
+    });
+    const total = media.reduce((a, m) => a + m.blob.size, 0);
+    $("wmSize").textContent = media.length >= MAX_ITEMS ? "That's 10, the most for one wish. " : "";
+    if (total > 4 * 1048576) $("wmSize").textContent += waitText(total);
+  };
+  const addMedia = m => { if (media.length >= MAX_ITEMS) return false; media.push(m); drawPrev(); return true; };
   const shrinkPhoto = file => new Promise((ok, bad) => {
     const img = new Image(), url = URL.createObjectURL(file);
     img.onload = () => {
@@ -2551,52 +2607,131 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
     img.onerror = () => bad(new Error("photo")); img.src = url;
   });
   $("wmPick").addEventListener("change", async e => {
-    const f = e.target.files && e.target.files[0]; e.target.value = ""; mErr();
-    if (!f) return;
-    try {
-      if (/^image\//.test(f.type)) setMedia({ kind: "photo", mime: "image/jpeg", blob: await shrinkPhoto(f) });
-      else if (/^video\//.test(f.type)) {
-        setMedia({ kind: "video", mime: f.type, blob: f });   // any size: it uploads straight to Drive
-      } else mErr("Please choose a photo or a video.");
-    } catch (err) { mErr("We couldn't read that file. Please try another one."); }
+    const files = [...(e.target.files || [])]; e.target.value = ""; mErr();
+    const room = MAX_ITEMS - media.length, bad = [];
+    for (const f of files.slice(0, room)) {
+      try {
+        if (/^image\//.test(f.type)) addMedia({ kind: "photo", mime: "image/jpeg", blob: await shrinkPhoto(f) });
+        else if (/^video\//.test(f.type)) addMedia({ kind: "video", mime: f.type, blob: f });   // any size: it uploads straight to Drive
+        else bad.push(f.name);
+      } catch (err) { bad.push(f.name); }
+    }
+    const msg = [];
+    if (bad.length) msg.push("We couldn't add " + (bad.length === 1 ? "one file" : bad.length + " files") + ". Please choose photos or videos.");
+    if (files.length > room) msg.push("Only " + room + " more fit: 10 is the most for one wish.");
+    mErr(msg.join(" "));
   });
   const pickType = list => (window.MediaRecorder && MediaRecorder.isTypeSupported ? list.find(t => MediaRecorder.isTypeSupported(t)) : "") || "";
-  const startRec = async kind => {
+  const canCanvas = !!(HTMLCanvasElement.prototype.captureStream);
+  const camAsk = facing => ({ facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } });
+  const showCtl = () => {
+    const recording = !!rec;
+    $("wmGo").hidden = recording || !cam; $("wmStop").hidden = !recording; $("wmClock").hidden = !recording;
+    $("wmFlip").hidden = !cam || !cam.many || (recording && !cam.canvas);
+  };
+  // the camera feeds a hidden video; each frame is painted onto the canvas (cover fit), which is what you see and what is recorded
+  const paint = () => {
+    if (!cam) return;
+    const v = $("wmLive"), c = $("wmCanvas"), vw = v.videoWidth, vh = v.videoHeight;
+    if (vw && vh) {
+      if (!rec && (c.width !== vw || c.height !== vh)) { c.width = vw; c.height = vh; }   // the size is fixed once recording starts
+      const k = Math.max(c.width / vw, c.height / vh), w = vw * k, h = vh * k;
+      cam.ctx.drawImage(v, (c.width - w) / 2, (c.height - h) / 2, w, h);
+    }
+    cam.raf = requestAnimationFrame(paint);
+  };
+  const useCamera = async facing => {
+    const s = await navigator.mediaDevices.getUserMedia({ video: camAsk(facing) });
+    if (cam.video) cam.video.getTracks().forEach(t => t.stop());
+    cam.video = s; cam.facing = facing;
+    $("wmLive").srcObject = s; $("wmLive").play().catch(() => {});
+    $("wmCam").classList.toggle("mirror", facing === "user");
+  };
+  const closeCam = () => {
+    if (!cam) return;
+    cancelAnimationFrame(cam.raf);
+    [cam.video, cam.audio].forEach(s => s && s.getTracks().forEach(t => t.stop()));
+    $("wmLive").srcObject = null; $("wmCam").hidden = true; cam = null;
+  };
+  const openCam = async () => {
     mErr();
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return mErr("This browser can't record here. Please open the page in Chrome or Safari, or pick a photo or video instead.");
-    let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia(kind === "video" ? { video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } }, audio: true } : { audio: true }); }
-    catch (err) { return mErr("We need permission to use your " + (kind === "video" ? "camera and microphone" : "microphone") + ". Please allow it and try again."); }
+    if (media.length >= MAX_ITEMS) return;
+    let first;
+    try { first = await navigator.mediaDevices.getUserMedia({ video: camAsk("user"), audio: true }); }
+    catch (err) { return mErr("We need permission to use your camera and microphone. Please allow it and try again."); }
     window.pauseMusic?.();
+    cam = { audio: new MediaStream(first.getAudioTracks()), video: new MediaStream(first.getVideoTracks()), facing: "user", ctx: $("wmCanvas").getContext("2d"), many: true, canvas: canCanvas, raf: 0 };
+    $("wmLive").srcObject = cam.video; $("wmLive").play().catch(() => {});
+    $("wmCam").classList.add("mirror"); $("wmCam").hidden = false; $("wmRec").hidden = false; btns().hidden = true;
+    $("wmMax").textContent = "of " + mmss(VID_S);
+    try { const devs = await navigator.mediaDevices.enumerateDevices(); cam.many = devs.filter(d => d.kind === "videoinput").length > 1; } catch (e) {}
+    showCtl(); paint();
+    $("wmGo").focus({ preventScroll: true });
+  };
+  $("wmFlip").addEventListener("click", async () => {
+    if (!cam || cam.busy) return;
+    cam.busy = true; $("wmFlip").disabled = true;
+    const was = cam.facing;
+    try { await useCamera(was === "user" ? "environment" : "user"); }
+    catch (err) { try { await useCamera(was); } catch (e) {} mErr("We couldn't switch the camera."); }
+    if (cam) { cam.busy = false; } $("wmFlip").disabled = false;
+  });
+  const startRec = (kind, stream) => {
     const mime = pickType(kind === "video" ? ["video/mp4", "video/webm;codecs=vp8,opus", "video/webm"] : ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"]);
     const mr = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), ...(kind === "video" ? { videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 } : { audioBitsPerSecond: 64000 }) });
     const parts = [], max = kind === "video" ? VID_S : VOICE_S, t0 = Date.now();
-    rec = { mr, stream, timer: 0 };
-    const live = $("wmLive"); live.hidden = kind !== "video"; if (kind === "video") live.srcObject = stream;
-    $("wmRec").hidden = false; $("wishMedia").querySelector(".wm-btns").hidden = true; $("wmMax").textContent = "of " + mmss(max);
+    rec = { mr, kind, timer: 0, cancel: false };
+    $("wmMax").textContent = "of " + mmss(max);
     const tick = () => { const s = (Date.now() - t0) / 1000; $("wmTime").textContent = mmss(s); if (s >= max) stopRec(); };
     rec.timer = setInterval(tick, 250); tick();
     mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+    const r = rec;
     mr.onstop = () => {
-      stream.getTracks().forEach(t => t.stop()); live.srcObject = null; $("wmRec").hidden = true;
+      stream.getTracks().forEach(t => t.stop());
+      if (kind === "video") closeCam(); else if (r.mic) r.mic.getTracks().forEach(t => t.stop());
+      $("wmRec").hidden = true;
       const type = (mr.mimeType || mime || (kind === "video" ? "video/webm" : "audio/webm")).split(";")[0], blob = new Blob(parts, { type });
-      if (!blob.size) { setMedia(null); return mErr("Nothing was recorded. Please try again."); }
-      if (kind === "voice" && blob.size > MAX_BYTES) { setMedia(null); return mErr("That recording is too large to send. Please try a shorter one."); }
-      setMedia({ kind, mime: type, blob });
+      if (r.cancel) return drawPrev();
+      if (!blob.size) { drawPrev(); return mErr("Nothing was recorded. Please try again."); }
+      if (kind === "voice" && blob.size > MAX_BYTES) { drawPrev(); return mErr("That recording is too large to send. Please try a shorter one."); }
+      addMedia({ kind, mime: type, blob });
     };
     mr.start(1000);
+    showCtl();
+    return r;
   };
   const stopRec = () => { if (!rec) return; clearInterval(rec.timer); if (rec.mr.state !== "inactive") rec.mr.stop(); rec = null; };
-  $("wmVid").addEventListener("click", () => startRec("video"));
-  $("wmVoice").addEventListener("click", () => startRec("voice"));
+  $("wmVid").addEventListener("click", openCam);
+  $("wmGo").addEventListener("click", () => {
+    if (!cam || rec) return;
+    // the canvas when it can be recorded (so the camera can flip mid-recording), the camera itself when not
+    const v = cam.canvas ? $("wmCanvas").captureStream(30).getVideoTracks() : cam.video.getVideoTracks().map(t => t.clone());
+    startRec("video", new MediaStream([...v, ...cam.audio.getAudioTracks().map(t => t.clone())]));
+  });
+  $("wmVoice").addEventListener("click", async () => {
+    mErr();
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return mErr("This browser can't record here. Please open the page in Chrome or Safari, or pick a photo or video instead.");
+    if (media.length >= MAX_ITEMS) return;
+    let mic;
+    try { mic = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (err) { return mErr("We need permission to use your microphone. Please allow it and try again."); }
+    window.pauseMusic?.();
+    $("wmCam").hidden = true; $("wmRec").hidden = false; btns().hidden = true;
+    startRec("voice", mic).mic = mic;
+  });
   $("wmStop").addEventListener("click", stopRec);
-  $("wmDel").addEventListener("click", () => { setMedia(null); mErr(); pending = null; });
+  $("wmCancel").addEventListener("click", () => {
+    if (rec) { rec.cancel = true; stopRec(); }
+    closeCam(); $("wmRec").hidden = true; drawPrev();
+  });
   const toBase64 = blob => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = bad; r.readAsDataURL(blob); });
 
   // shared with the RSVP card's "Write a wish" line
   window.wishSent = () => { try { return !!localStorage.getItem(SENT); } catch (e) { return false; } };
-  // straight to Drive: the script opens a one-time upload address, the phone sends the video to it in 8 MB pieces.
-  // A dropped connection waits and carries on from where Google says it stopped; tapping "Seal my wish" again also carries on.
+  // straight to Drive: the script opens a one-time upload address, the phone sends the file to it in 8 MB pieces.
+  // A dropped connection waits and carries on from where Google says it stopped; tapping "Seal my wish" again also carries on,
+  // and files that already arrived are not sent twice.
   const CHUNK = 8 * 1024 * 1024;
   const fail = (msg, code) => Object.assign(new Error(code || "upload"), { userMsg: msg });
   const xhr = (url, range, body, onUp) => new Promise((ok, bad) => {
@@ -2613,21 +2748,21 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
     throw x;
   };
   const online = () => navigator.onLine === false ? new Promise(r => addEventListener("online", r, { once: true })) : Promise.resolve();
-  let pending = null;   // { blob, url, token, next }: an upload that stopped part-way, to carry on from
-  const uploadVideo = async (m, onProgress) => {
-    const total = m.blob.size;
-    if (!pending || pending.blob !== m.blob) {
+  const FULL = "Albert & Joyce's storage is full, so this can't be sent. You can send your wish without it.";
+  const upload = async (m, onProgress, dropMsg) => {
+    const total = m.blob.size, what = WORD[m.kind];
+    if (!m.up) {
       const q = new URLSearchParams({ upload: "1", mime: m.mime.split(";")[0] || "video/mp4", size: String(total), origin: location.origin });
       let j;
       try { j = await (await fetch(SCRIPT_URL + "?" + q)).json(); }
       catch (err) { throw fail("We couldn't reach the wedding site to start sending. Check your connection and try again.", "start"); }
-      if (j.error === "storage full") throw fail("Albert & Joyce's storage is full, so the video can't be sent. You can send your wish without it.", "full");
-      if (!j.ok || !j.url) throw fail("We couldn't start sending your video. Please try again in a moment.", "start");
-      pending = { blob: m.blob, url: j.url, token: j.token, next: 0 };
+      if (j.error === "storage full") throw fail(FULL, "full");
+      if (!j.ok || !j.url) throw fail("We couldn't start sending your " + what + ". Please try again in a moment.", "start");
+      m.up = { url: j.url, token: j.token, next: 0 };
     } else {
-      try { pending.next = await askStatus(pending.url, total); } catch (err) { pending = null; return uploadVideo(m, onProgress); }   // the old address expired: start a fresh one
+      try { m.up.next = await askStatus(m.up.url, total); } catch (err) { m.up = null; return upload(m, onProgress, dropMsg); }   // the old address expired: start a fresh one
     }
-    const up = pending;
+    const up = m.up;
     while (up.next < total) {
       const start = up.next, end = Math.min(start + CHUNK, total) - 1;
       let x;
@@ -2635,12 +2770,12 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
         try {
           x = await xhr(up.url, "bytes " + start + "-" + end + "/" + total, m.blob.slice(start, end + 1), e => onProgress && onProgress((start + e.loaded) / total));
           if (x.status === 308 || (x.status >= 200 && x.status < 300)) break;
-          if (x.status === 403 && /storageQuotaExceeded|quota/i.test(x.responseText || "")) throw fail("Albert & Joyce's storage is full, so the video can't be sent. You can send your wish without it.", "full");
-          if (x.status < 500 && x.status !== 408 && x.status !== 429) throw fail("Google refused the video (error " + x.status + "). Please try again, or send your wish without it.", "refused");
+          if (x.status === 403 && /storageQuotaExceeded|quota/i.test(x.responseText || "")) throw fail(FULL, "full");
+          if (x.status < 500 && x.status !== 408 && x.status !== 429) throw fail("Google refused your " + what + " (error " + x.status + "). Please try again, or remove it and send your wish without it.", "refused");
           throw new Error("server " + x.status);
         } catch (err) {
           if (err.userMsg) throw err;
-          if (tries >= 5) throw fail("Your connection dropped at " + Math.floor(start / total * 100) + "%. Tap “Seal my wish” to carry on from there.", "dropped");
+          if (tries >= 5) throw fail(dropMsg(start / total), "dropped");
           await online(); await new Promise(r => setTimeout(r, Math.min(15000, 1500 * 2 ** tries)));
           try { const at = await askStatus(up.url, total); if (at >= total) { up.next = total; x = null; break; } if (at !== start) { up.next = at; x = null; break; } } catch (e2) {}
         }
@@ -2651,41 +2786,57 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
       up.next = m2 ? +m2[1] + 1 : end + 1;
     }
     onProgress && onProgress(1);
-    pending = null;
-    return up.token;
+    m.token = up.token; m.up = null;
+    return m.token;
   };
-  window.sendWish = async (name, message, m, onProgress) => {
+  // onProgress(fraction of all the straight-to-Drive bytes, which file, how many files)
+  window.sendWish = async (name, message, list, onProgress) => {
+    list = (Array.isArray(list) ? list : list ? [list] : []).slice(0, MAX_ITEMS);
     const body = new URLSearchParams({ kind: "wish", id: inviteId, name, message });
-    if (m) {
-      body.set("media_kind", m.kind); body.set("media_mime", m.mime);
-      let token = "";
-      if (m.kind === "video" && SCRIPT_URL) {
-        try { token = await uploadVideo(m, onProgress); }
-        catch (err) { if (m.blob.size > MAX_BYTES || err.message === "full" || err.message === "dropped") throw err; }   // a small video can still go the old way, through the script
+    // with the form: photos and voice messages while they fit in 20 MB together; straight to Drive: every video and the rest
+    let inlineBytes = 0;
+    list.forEach(m => { m.inline = false; if (!m.token && m.kind !== "video" && inlineBytes + m.blob.size <= MAX_BYTES) { m.inline = true; inlineBytes += m.blob.size; } });
+    const direct = list.filter(m => !m.inline), all = direct.reduce((a, m) => a + m.blob.size, 0) || 1;
+    let done = 0;
+    for (const [i, m] of direct.entries()) {
+      if (!m.token && SCRIPT_URL) {
+        const before = done, dropMsg = f => "Your connection dropped at " + Math.floor((before + f * m.blob.size) / all * 100) + "%. Tap “Seal my wish” to carry on from there.";
+        try { await upload(m, f => onProgress && onProgress((before + f * m.blob.size) / all, i + 1, direct.length), dropMsg); }
+        catch (err) {   // a small one can still go the old way, through the script
+          if (err.message === "full" || err.message === "dropped" || inlineBytes + m.blob.size > MAX_BYTES) throw err;
+          m.inline = true; inlineBytes += m.blob.size;
+        }
       }
-      if (token) body.set("media_token", token); else body.set("media", await toBase64(m.blob));
+      done += m.blob.size;
     }
+    const tokens = list.filter(m => m.token && !m.inline).map(m => m.kind + ":" + m.token);
+    if (tokens.length) body.set("media_tokens", tokens.join(","));
+    let n = 0;
+    for (const m of list) if (m.inline) { body.set("media_" + n, await toBase64(m.blob)); body.set("media_kind_" + n, m.kind); body.set("media_mime_" + n, m.mime.split(";")[0]); n++; }
     if (SCRIPT_URL) await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body });
-    const own = mine(); own.unshift({ name, message, media: m ? m.kind : "", at: Date.now() }); try { localStorage.setItem(WKEY, JSON.stringify(own.slice(0, 10))); } catch (e) {}
+    const own = mine(); own.unshift({ name, message, media: list.map(m => m.kind), at: Date.now() }); try { localStorage.setItem(WKEY, JSON.stringify(own.slice(0, 10))); } catch (e) {}
     try { localStorage.setItem(SENT, "1"); } catch (e) {}
     $("wishCard").hidden = $("wishJump").hidden = true;
     document.querySelector("#wishes .wish-sub").textContent = "Thank you! Your envelope is on the board";
     draw();
+    setTimeout(() => load(true), 2500);   // it shows for everyone at once: fetch the board again so the envelope carries its photos and videos
   };
   $("wishForm").addEventListener("submit", async ev => {
     ev.preventDefault();
     const name = $("wishName").value.trim(), message = $("wishMsg").value.trim();
     $("errWishName").textContent = name ? "" : "Please write your name.";
     if (rec) stopRec();
+    closeCam();
     $("errWishMsg").textContent = "";
     if (!name) return $("wishName").focus();
     $("wishSend").disabled = true;
-    $("wishStatus").textContent = media && media.kind !== "photo" ? "Sending your " + (media.kind === "voice" ? "voice message" : "video") + "… please keep this page open" : "Sealing…";
+    const big = media.some(m => m.kind !== "photo") || media.reduce((a, m) => a + m.blob.size, 0) > MAX_BYTES;
+    $("wishStatus").textContent = big ? "Sending… please keep this page open" : "Sealing…";
     const prog = $("wishProg"), leave = e => { e.preventDefault(); e.returnValue = ""; };
-    if (media && media.kind === "video") { prog.hidden = false; prog.value = 0; addEventListener("beforeunload", leave); }
+    if (big) { prog.hidden = false; prog.value = 0; addEventListener("beforeunload", leave); }
     try {
-      await window.sendWish(name, message, media, f => { prog.value = Math.round(f * 100); $("wishStatus").textContent = "Sending your video… " + Math.round(f * 100) + "%. Please keep this page open"; });
-      $("wishMsg").value = ""; $("wishStatus").textContent = ""; setMedia(null);
+      await window.sendWish(name, message, media, (f, k, n) => { prog.value = Math.round(f * 100); $("wishStatus").textContent = "Sending" + (n > 1 ? " " + k + " of " + n : "") + "… " + Math.round(f * 100) + "%. Please keep this page open"; });
+      $("wishMsg").value = ""; $("wishStatus").textContent = ""; media.forEach(m => URL.revokeObjectURL(m.url)); media.length = 0; drawPrev();
       board.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
     } catch (e) { $("wishStatus").textContent = e.userMsg || "We couldn't send your wish. Check your connection and try again."; }
     finally { $("wishSend").disabled = false; prog.hidden = true; removeEventListener("beforeunload", leave); }
