@@ -616,7 +616,7 @@
   .avoid .ad::after { content:""; position:absolute; left:-2px; right:-2px; top:50%; height:1.5px; margin-top:-.75px; background:#a3412c; transform:rotate(-45deg); }   /* struck through */
 
   /* REPLY */
-  .ph .seats { font:600 .9375rem var(--caps); letter-spacing:.12em; color:var(--gold-ink); margin:14px 0 0; text-wrap:balance; }
+  .ph .seats { font:600 1.25rem var(--caps); letter-spacing:.12em; color:var(--gold-ink); margin:14px 0 0; text-wrap:balance; }
   form { max-width:520px; margin:34px auto 0; text-align:left; }
   .line-field { margin-bottom:26px; }
   .line-field label, fieldset legend { display:block; font:600 .9375rem var(--caps); letter-spacing:.2em; color:var(--ink); margin-bottom:6px; }
@@ -662,7 +662,7 @@
   #reply .ph p { color:var(--on-green-2); }
   .gild .by { text-align:center; margin:0 0 6px; }
   .gild .by p { margin:0; font:italic 400 1.375rem/1.4 var(--text); color:var(--ink-2); }
-  .gild .by .seats { font:600 .9375rem var(--caps); font-style:normal; letter-spacing:.12em; color:var(--gold-ink); margin:8px 0 0; text-wrap:balance; }
+  .gild .by .seats { font:600 1.375rem var(--caps); font-style:normal; letter-spacing:.12em; color:var(--gold-ink); margin:8px 0 0; text-wrap:balance; }
   .sub-opts { margin:-10px 0 26px; padding:14px 0 0 18px; border-left:1px solid var(--gold); }
   .sub-opts .opt { min-height:56px; }
   .unsure { margin:14px 0 0; padding:14px 16px; background:rgba(184,149,90,.1); box-shadow:inset 0 0 0 1px var(--line); color:var(--ink); font-size:1.1875rem; line-height:1.45; }
@@ -683,6 +683,11 @@
   #reply .by p:first-child { padding-inline:30px; font-size:1.0625rem; line-height:1.4; }  /* the reply-by note clears the gold corners */
   #reply fieldset { margin-bottom:14px; }
   #reply .opt { min-height:54px; padding:6px 4px; }
+  /* compact reply card: shorter boxes, tighter gaps (the boxes still grow as a guest types) */
+  #reply .line-field { margin-bottom:16px; }
+  #reply textarea { min-height:58px; field-sizing:content; max-height:240px; }
+  #reply #guestList .gname { min-height:42px; margin-bottom:2px; }
+  #reply .hint-line { margin-top:4px; }
   #reply .wax { position:sticky; bottom:0; z-index:3; margin-top:4px; padding:18px 0 10px; gap:8px;
     background:linear-gradient(to bottom, transparent, var(--paper) 22px); }
   #reply .wax-in { width:96px; height:96px; order:1; }  /* the words sit above the seal */
@@ -690,6 +695,7 @@
   /* L3: the seal presses into the wax when the reply goes, then petals in the wedding colours fall */
   .wax-in.press { animation:press .7s var(--ease); }
   @keyframes press { 0% { transform:none; } 35% { transform:perspective(500px) scale(.86) translateY(3px); filter:brightness(.92); } 70% { transform:scale(1.06); } 100% { transform:none; } }
+  #bloom { position:fixed; inset:0; z-index:130; pointer-events:none; }   /* the falling, piling flowers (drawn in JS) */
   .petal { position:fixed; top:-30px; z-index:120; width:12px; height:16px; border-radius:80% 10% 80% 10%; pointer-events:none; opacity:.92;
     animation:petal var(--t, 4s) cubic-bezier(.35,.1,.6,1) forwards; }
   @keyframes petal { 0% { transform:translate(0,0) rotate(0); } 50% { transform:translate(var(--sx), 55vh) rotate(260deg); } 100% { transform:translate(calc(var(--sx) * -.6), 112vh) rotate(560deg); opacity:.7; } }
@@ -904,9 +910,11 @@
   #wishes .wish-card textarea { min-height:64px; }
   #wishes .wish-card::after { display:none; }   /* no lily watermark here: it needs extra room at the bottom */
   #wishes .wish-fine { font:italic 400 .9375rem/1.35 var(--text); color:var(--ink-2); margin:0 0 12px; }
-  #wishes .wish-send { display:block; margin:0 auto; min-height:48px; padding:12px 30px; border:1px solid var(--gold); background:var(--green); color:var(--on-green); font:600 1rem var(--caps); letter-spacing:.16em; cursor:pointer; }
-  #wishes .wish-send:hover, #wishes .wish-send:focus-visible { background:#24503d; }
-  #wishes .wish-send:disabled { opacity:.6; cursor:wait; }
+  /* "Seal my wish": the same green wax seal as the reply card, the words above it */
+  #wishes .wish-send { margin:6px 0 0; padding:6px 0 4px; gap:8px; font-size:1.0625rem; }
+  #wishes .wish-send .wax-in { width:88px; height:88px; order:1; }
+  #wishes .wish-send .wax-in img { height:36px; }
+  #wishes .wish-send:disabled { cursor:wait; }
   #wishes .wish-status:empty { display:none; }
   #wishes .wish-prog { display:block; width:100%; height:8px; margin:12px 0 0; accent-color:var(--green); }
   #wishes .wish-prog[hidden] { display:none; }
@@ -1586,7 +1594,7 @@
             <div class="stepper"><button type="button" id="cMinus" aria-label="One fewer">&minus;</button><output id="cOut" aria-labelledby="countLbl">1</output><button type="button" id="cPlus" aria-label="One more">+</button><span class="of" id="cOf"></span></div>
           </div>
           <div class="line-field" id="namesField">
-            <label>Names of the others attending <span class="hint">(optional)</span></label>
+            <label>Names of everyone attending <span class="hint">(optional)</span></label>
             <div id="guestList"></div>
             <p class="err" id="errGuests"></p>
           </div>
@@ -1606,7 +1614,7 @@
 
         <div class="line-field" id="noteWrap" hidden>
           <label for="note" id="noteLabel">A note for the couple</label>
-          <textarea id="note" placeholder="Dietary needs, arriving late, or a message for us"></textarea>
+          <textarea id="note" placeholder="Dietary needs or arriving late"></textarea>
         </div>
 
         <!-- a wish written here also goes on the Best Wishes board, like one written on that page -->
@@ -1628,7 +1636,7 @@
         </div>
         <p class="thanks" id="doneTitle"></p>
         <p id="doneText"></p>
-        <a class="btn" id="toWishes" href="#wishes">See the wishes board</a>
+        <a class="btn" id="toWishes" href="#wishes">Write a wish message to the couple</a>
         <button type="button" class="btn line" id="changeReply">Change my reply</button>
       </div>
     </form>
@@ -1684,7 +1692,7 @@
           <p class="err" id="errMedia" role="alert"></p>
         </div>
         <p class="wish-fine">Your envelope goes on the board above right away, with your first name, for everyone to see.</p>
-        <button type="submit" class="wish-send" id="wishSend">Seal my wish</button>
+        <button type="submit" class="wax wish-send" id="wishSend"><span class="wax-in"><svg aria-hidden="true"><use href="#wax"/></svg><img src="images/art/monogram-gold.webp" alt="" width="526" height="614" loading="lazy"></span>Seal my wish</button>
         <progress class="wish-prog" id="wishProg" max="100" value="0" hidden></progress>
         <p class="wish-status" id="wishStatus" aria-live="polite"></p>
       </form>
@@ -1758,7 +1766,7 @@ function inWords(n) {
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 if (guestName) { $("dear").textContent = "Dear " + guestName + ","; $("dear").hidden = false; }
 else $("nameField").hidden = false;
-$("seatsLine").textContent = FAMILY ? (seats === 1 ? "One seat" : cap(inWords(seats)) + " seats") + " reserved for your family" : "One seat reserved in your name";
+$("seatsLine").textContent = FAMILY ? (seats === 1 ? "One (1) seat" : cap(inWords(seats)) + " (" + seats + ") seats") + " reserved for your family" : "One (1) seat reserved in your name";
 
 /* ================= PAGES (home menu; each section is its own page) ================= */
 const PAGES = [["home", "Menu"], ["story", "Our Story"], ["day", "The Day"], ["entourage", "The Entourage"], ["attire", "Dress Code"], ["qa", "FAQs"], ["reply", "Kindly Reply (RSVP)"], ["wishes", "Best Wishes"]];
@@ -2300,19 +2308,18 @@ document.querySelectorAll("[data-travel]").forEach(el => { const t = TRAVEL[el.d
 const form = $("form"), KEY = "aj-rsvp-" + (inviteId || guestName || "guest");
 let choice = "", other = "", count = seats;
 const show = (el, on) => { el.hidden = !on; };
-/* family cards: the stepper says how many will come (all seats to start); one name box for each guest after the first */
+/* family cards: the stepper says how many will come (all seats to start); one name box for each guest, guest 1 included */
 function syncCount() {
   count = Math.min(seats, Math.max(1, count));
   $("cOut").textContent = count; $("cMinus").disabled = count <= 1; $("cPlus").disabled = count >= seats;
   $("cOf").textContent = "of " + seats + (seats === 1 ? " seat" : " seats");
   const list = $("guestList");
-  while (list.children.length < count - 1) {
-    const k = list.children.length + 2, input = document.createElement("input");
+  while (list.children.length < count) {
+    const k = list.children.length + 1, input = document.createElement("input");
     input.type = "text"; input.className = "gname"; input.placeholder = "Guest " + k + ": full name"; input.setAttribute("aria-label", "Full name of guest " + k);
     list.appendChild(input);
   }
-  while (list.children.length > count - 1) list.lastElementChild.remove();
-  $("namesField").hidden = count <= 1;
+  while (list.children.length > count) list.lastElementChild.remove();
 }
 $("cMinus").addEventListener("click", () => { count--; syncCount(); });
 $("cPlus").addEventListener("click", () => { count++; syncCount(); });
@@ -2330,24 +2337,171 @@ function syncChoice() {
   /* guests who decline won't eat or arrive, so they get a message prompt, not dietary needs */
   $("note").placeholder = choice === "NO" ? "A message for us (optional)"
     : choice === "OTHERS" && other !== "PROXY" ? "Anything you would like us to know"
-    : "Dietary needs, arriving late, or a message for us";
+    : "Dietary needs or arriving late";
 }
 form.querySelectorAll('input[name="resp"]').forEach(r => r.addEventListener("change", () => { choice = r.value; $("errResp").textContent = ""; syncChoice(); }));
 form.querySelectorAll('input[name="other"]').forEach(r => r.addEventListener("change", () => { other = r.value; $("errOther").textContent = ""; syncChoice(); }));
 syncCount();
 
 /* L3: petals in the five wedding colours fall once a reply is sent (none for reduced motion) */
-function petals() {
-  if (reduced) return;
-  const cols = ["#f2e097", "#e8b293", "#c56b4c", "#dac9fc", "#8da7bc"];
-  for (let k = 0; k < (LITE ? 18 : 34); k++) {
-    const p = document.createElement("i"); p.className = "petal";
-    p.style.left = Math.random() * 100 + "vw"; p.style.background = cols[k % 5];
-    p.style.setProperty("--sx", (Math.random() * 120 - 60) + "px"); p.style.setProperty("--t", (3 + Math.random() * 2.2) + "s");
-    p.style.animationDelay = Math.random() * .9 + "s";
-    document.body.appendChild(p); setTimeout(() => p.remove(), 6500);
-  }
-}
+function petals() { bloom.rain(LITE ? 14 : 30); }
+/* ================= PETALS: every click or tap blows out a few real rose petals (white, ivory, peach, very light pink) from where it
+   happened; a sent reply rains them from the top. They drift down slowly, pile up along the bottom of the screen and stay there,
+   and a mouse or a finger passing over the pile pushes them about. One canvas over the page that never takes a tap
+   (pointer-events:none); it only runs while something moves. Not for envelopes on the wishes board (they are dragged),
+   not with reduced motion; fewer flowers in the light mode of in-app browsers. ================= */
+const bloom = (() => {
+  if (reduced) return { burst() {}, rain() {} };
+  const DPR = Math.min(2, devicePixelRatio || 1), COLS = ["#f2e097", "#e8b293", "#c56b4c", "#dac9fc", "#8da7bc"];
+  const cv = document.createElement("canvas"); cv.id = "bloom"; cv.setAttribute("aria-hidden", "true");
+  document.body.appendChild(cv);
+  const ctx = cv.getContext("2d");
+  let W = 0, H = 0, big = 1;
+  const size = () => {
+    const w = innerWidth, h = innerHeight, dh = h - H;
+    if (H) all.forEach(p => { p.y += dh; p.x = Math.min(p.x, w - p.r); p.sleep = false; });   // the pile stays on the bottom when the screen changes size
+    W = w; H = h; big = W >= 700 ? 1.25 : 1;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + "px"; cv.style.height = H + "px";
+    go();
+  };
+  // shades of a colour: k > 0 towards white, k < 0 towards black
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), t = k > 0 ? 255 : 0, a = Math.abs(k); return "rgb(" + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v + (t - v) * a)).join(",") + ")"; };
+  /* real rose petals: images/art/petals.webp holds 8 petals cut from a CC0 photo (Rawpixel 5915390, via Openverse),
+     each in four colours (rows: white, ivory, peach, very light pink) with a soft shadow, 96 px cells; made by .impeccable/petals/make-petals.py */
+  const SHEET = new Image(), CELLPX = 96, NPET = 8;
+  SHEET.src = "images/art/petals.webp"; SHEET.onload = () => { go(); draw(); };
+  const TONE = () => { const r = Math.random(); return r < .3 ? 0 : r < .55 ? 1 : r < .75 ? 2 : 3; };   // white, ivory, peach, very light pink
+  const all = []; let born = 0;
+  const cap = () => LITE ? 60 : Math.max(70, Math.min(320, Math.round(W * H / 4200)));
+  const add = (x, y, vx, vy) => {
+    const s = (.85 + Math.random() * .4) * big;
+    all.push({ x, y, vx, vy, s, r: 8.5 * s, a: Math.random() * 6.28, av: (Math.random() - .5) * .06, fl: Math.random() * 6.28, fv: .03 + Math.random() * .05, cx: Math.random() * NPET | 0, cy: TONE(), ph: Math.random() * 6.28, sleep: false, still: 0, alpha: 1, fade: false, id: born++ });
+    // too many: the oldest fade away, so the pile never covers more than the bottom of the screen
+    const live = all.filter(p => !p.fade);
+    for (let i = 0; i < live.length - cap(); i++) { live[i].fade = true; wakeAbove(live[i]); }
+    go();
+  };
+  const queue = [];   // flowers waiting to start falling (the rain is spread over a moment)
+  const wake = p => { p.sleep = false; p.still = 0; };
+  const wakeAbove = p => all.forEach(q => { if (q.y < p.y + 2 && Math.abs(q.x - p.x) < p.r + q.r + 6) wake(q); });
+  /* one step of the physics: slow fall with a sway, rest on the bottom or on other flowers, settle and sleep */
+  const G = .028, VT = 1.15, CELL = 26;
+  let t = 0, frame = 0, running = false, last = 0;
+  const step = now => {
+    const dt = Math.min(2.5, last ? (now - last) / 16.7 : 1); last = now; t += dt; frame++;
+    while (queue.length && queue[0].at <= now) { const q = queue.shift(); add(q.x, q.y, q.vx, q.vy); }
+    for (const p of all) {
+      if (p.fade) { p.alpha -= .02 * dt; if (p.alpha <= 0) p.dead = true; }
+      if (p.sleep) continue;
+      const floor = H - p.r, air = p.y < floor - 1;
+      if (air) { p.vy = Math.min(VT, p.vy + G * dt); p.vx += Math.sin(t * .045 + p.ph) * .014 * dt; p.av += Math.sin(t * .03 + p.ph) * .0008 * dt; p.fl += p.fv * dt; }
+      if (p.vy < 0) p.vy *= Math.pow(.96, dt);   // rising: air slows it quickly, so nothing jumps high
+      p.vx *= Math.pow(air ? .985 : .9, dt); p.av *= Math.pow(air ? .995 : .9, dt);
+      p.vx = Math.max(-4, Math.min(4, p.vx)); p.vy = Math.max(-1.6, Math.min(2.4, p.vy));
+      p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.av * dt;
+      if (p.y < -40) { p.y = -40; p.vy = Math.max(0, p.vy); }
+      if (p.y > floor) { p.y = floor; p.vy *= -.12; p.vx *= .75; p.av *= .6; }
+      if (!air) p.fl += (Math.round(p.fl / Math.PI) * Math.PI - p.fl) * .15 * dt;   // resting: it lies flat
+      if (p.x < p.r) { p.x = p.r; p.vx = Math.abs(p.vx) * .4; } else if (p.x > W - p.r) { p.x = W - p.r; p.vx = -Math.abs(p.vx) * .4; }
+    }
+    for (let i = all.length - 1; i >= 0; i--) if (all[i].dead) all.splice(i, 1);
+    // flowers push each other apart (a grid keeps it quick)
+    const grid = new Map(), cell = p => (Math.floor(p.x / CELL) << 16) + Math.floor(p.y / CELL);
+    for (const p of all) { if (p.fade) continue; const k = cell(p); (grid.get(k) || grid.set(k, []).get(k)).push(p); p.held = p.y >= H - p.r - .6; }
+    for (const p of all) {
+      if (p.sleep || p.fade) continue;
+      const cx = Math.floor(p.x / CELL), cy = Math.floor(p.y / CELL);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+        const list = grid.get(((cx + i) << 16) + cy + j); if (!list) continue;
+        for (const q of list) {
+          if (q === p || (!q.sleep && q.id < p.id)) continue;
+          const dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy, min = (p.r + q.r) * .66;
+          if (d2 >= min * min || d2 < .0001) continue;
+          const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, over = min - d;
+          if (q.sleep) { p.x += nx * over; p.y += ny * over; }
+          else { p.x += nx * over / 2; p.y += ny * over / 2; q.x -= nx * over / 2; q.y -= ny * over / 2; }
+          const vn = (p.vx - q.vx) * nx + (p.vy - q.vy) * ny;
+          if (vn < 0) { const k = q.sleep ? 1 : .5; p.vx -= vn * nx * k; p.vy -= vn * ny * k; if (!q.sleep) { q.vx += vn * nx * k; q.vy += vn * ny * k; } }
+          p.vx *= .97; p.av *= .9;
+          if (ny < -.35) { p.held = true; p.vx += nx * .22 * dt; }   // resting on the petal below: slide off its slope, so heaps spread out flat
+          if (ny > .35 && !q.sleep) q.held = true;
+        }
+      }
+    }
+    let moving = queue.length > 0;
+    for (const p of all) {
+      if (p.fade) { moving = true; continue; }
+      if (p.sleep) continue;
+      if (p.held) { const k = Math.pow(.86, dt); p.vx *= k; p.vy *= k; p.av *= k; }   // resting on something: no bouncing about
+      const slow = p.vx * p.vx + p.vy * p.vy < .03;
+      p.still = slow && p.held ? p.still + dt : 0;
+      if (p.still > 16) { p.sleep = true; p.vx = p.vy = p.av = 0; } else moving = true;
+    }
+    // now and then, a sleeping flower that lost what held it up (pushed away) falls again
+    if (frame % 20 === 0) for (const p of all) {
+      if (!p.sleep || p.y >= H - p.r - 1) continue;
+      let held = false; const cx = Math.floor(p.x / CELL), cy = Math.floor(p.y / CELL);
+      for (let i = -1; i <= 1 && !held; i++) for (let j = 0; j <= 1 && !held; j++) for (const q of grid.get(((cx + i) << 16) + cy + j) || []) if (q !== p && q.y > p.y && Math.hypot(p.x - q.x, p.y - q.y) < (p.r + q.r) * .75) { held = true; break; }
+      if (!held) { wake(p); moving = true; }
+    }
+    draw();
+    if (moving) requestAnimationFrame(step); else { running = false; last = 0; }
+  };
+  const draw = () => {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    for (const p of all) {
+      if (!SHEET.complete || !SHEET.naturalWidth) break;
+      const w = p.r * 3.2 * DPR, c = Math.cos(p.a), s = Math.sin(p.a), f = .3 + .7 * Math.abs(Math.cos(p.fl));
+      ctx.globalAlpha = p.alpha; ctx.setTransform(c * f, s * f, -s, c, p.x * DPR, p.y * DPR);
+      ctx.drawImage(SHEET, p.cx * CELLPX, p.cy * CELLPX, CELLPX, CELLPX, -w / 2, -w / 2, w, w);
+    }
+    ctx.globalAlpha = 1;
+  };
+  const go = () => { if (!running && (all.length || queue.length)) { running = true; requestAnimationFrame(step); } };
+  /* a mouse moving over the pile, or a finger dragged across it, pushes the flowers along and lifts them a little */
+  let px = null, py = null;
+  const push = (x, y) => {
+    if (px === null) { px = x; py = y; return; }
+    const mx = x - px, my = y - py; px = x; py = y;
+    if (!all.length || (!mx && !my)) return;
+    const R = 60 * big, sp = Math.min(34, Math.hypot(mx, my)); let hit = false;
+    for (const p of all) {
+      if (p.fade) continue;
+      const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy);
+      if (d > R + p.r) continue;
+      const f = 1 - d / (R + p.r), nx = d ? dx / d : 0, ny = d ? dy / d : -1;
+      if (p.sleep) wakeAbove(p);
+      wake(p); hit = true;
+      p.vx += (mx * .34 + nx * sp * .16) * f; p.vy += (my * .24 + ny * sp * .1 - sp * .07) * f; p.av += (Math.random() - .5) * .2 * f; p.fv = .04 + Math.random() * .06;
+    }
+    if (hit) go();
+  };
+  addEventListener("pointermove", e => push(e.clientX, e.clientY), { passive: true });
+  addEventListener("touchmove", e => { const t0 = e.touches[0]; if (t0) push(t0.clientX, t0.clientY); }, { passive: true });
+  addEventListener("pointerdown", e => { px = e.clientX; py = e.clientY; }, { passive: true });
+  addEventListener("pointerleave", () => { px = null; });
+  addEventListener("resize", size); size();
+  return {
+    // from a tapped button: a handful flung out and up, then drifting down
+    burst(x, y) {
+      const n = LITE ? 5 : 9;
+      for (let k = 0; k < n; k++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.8, v = .5 + Math.random() * .8; add(x + (Math.random() - .5) * 24, y + (Math.random() - .5) * 12, Math.cos(a) * v * 1.4, Math.sin(a) * v); }
+    },
+    // after a reply is sent: a shower from the top of the screen, spread over about two seconds
+    rain(n) {
+      const now = performance.now();
+      for (let k = 0; k < n; k++) queue.push({ at: now + Math.random() * 2200, x: Math.random() * W, y: -20, vx: (Math.random() - .5) * .6, vy: Math.random() * .4 });
+      queue.sort((a, b) => a.at - b.at); go();
+    }
+  };
+})();
+// every click or tap, anywhere on the page, lets a few petals fall from that spot (not on the wishes board, where envelopes are dragged)
+document.addEventListener("click", e => {
+  if (!e.isTrusted || (e.target.closest && e.target.closest("#wishBoard"))) return;
+  let x = e.clientX, y = e.clientY;
+  if (!x && !y) { const b = e.target.getBoundingClientRect ? e.target.getBoundingClientRect() : null; if (!b) return; x = b.left + b.width / 2; y = b.top + b.height / 2; }   // keyboard: from the middle of what was pressed
+  bloom.burst(x, y);
+}, true);
 function confirmText(c) {
   return { YES: ["Thank you", "We can't wait to celebrate with you on the twenty-eighth."],
     NO: ["You'll be missed", "Thank you for letting us know."],
@@ -2360,6 +2514,8 @@ function showDone(c, preview) {
   $("doneTitle").textContent = t;
   $("doneText").textContent = preview ? "Preview only: replies are not being saved yet, because the Google Sheet is not connected." : d;
   show($("formBody"), false); show($("done"), true);
+  $("toWishes").textContent = window.wishSent?.() ? "See the wishes board" : "Write a wish message to the couple";   // a guest who already wrote one goes to see it
+  $("toWishes").onclick = () => { if (!window.wishSent?.()) setTimeout(() => $("wishJump").click(), reduced ? 50 : 1100); };   // after the page turns, down to the "Leave a message" card
   if (current === "reply") $("done").focus({ preventScroll: true });
 }
 $("changeReply").addEventListener("click", () => { show($("done"), false); show($("formBody"), true); $("status").textContent = ""; });
@@ -2830,6 +2986,7 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
     $("errWishMsg").textContent = "";
     if (!name) return $("wishName").focus();
     $("wishSend").disabled = true;
+    const wx = $("wishSend").querySelector(".wax-in"); wx.classList.remove("press"); void wx.offsetWidth; wx.classList.add("press");
     const big = media.some(m => m.kind !== "photo") || media.reduce((a, m) => a + m.blob.size, 0) > MAX_BYTES;
     $("wishStatus").textContent = big ? "Sending… please keep this page open" : "Sealing…";
     const prog = $("wishProg"), leave = e => { e.preventDefault(); e.returnValue = ""; };
