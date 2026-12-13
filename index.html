@@ -913,10 +913,10 @@
     background:radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.05), rgba(0,0,0,.18)); box-shadow:inset 0 2px 16px rgba(0,0,0,.38), inset 0 0 0 1px rgba(214,189,133,.18);
     touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
   @media (min-width:700px) { #wishes .board { --ew:148px; } }
-  #wishes .board li { position:absolute; left:0; top:0; width:var(--ew); transform:translate(var(--x,0),var(--y,0)) rotate(var(--r,0deg)) scale(var(--s,1)); transition:transform .28s var(--ease); }
+  #wishes .board li { touch-action:none; position:absolute; left:0; top:0; width:var(--ew); transform:translate(var(--x,0),var(--y,0)) rotate(var(--r,0deg)) scale(var(--s,1)); transition:transform .28s var(--ease); }
   #wishes .board li.drag { --s:1.08; transition:none; z-index:100000 !important; }
   #wishes .board li.drag .env { box-shadow:inset 0 0 0 1px rgba(184,150,90,.6), inset 0 0 0 4px rgba(244,236,218,.9), 0 22px 30px -12px rgba(0,0,0,.65); cursor:grabbing; }
-  #wishes .env { position:relative; display:block; width:100%; aspect-ratio:3 / 2; padding:0; border:0; border-radius:3px; cursor:grab; font:inherit; color:var(--ink); touch-action:pan-y;
+  #wishes .env { position:relative; display:block; width:100%; aspect-ratio:3 / 2; padding:0; border:0; border-radius:3px; cursor:grab; font:inherit; color:var(--ink); touch-action:none;
     background:#f4ecda url(images/art/paper.webp); background-size:256px;
     box-shadow:inset 0 0 0 1px rgba(184,150,90,.6), inset 0 0 0 4px rgba(244,236,218,.9), inset 0 0 0 5px rgba(184,150,90,.35), 0 8px 14px -8px rgba(0,0,0,.6); }
   #wishes .env::before { content:""; position:absolute; left:0; right:0; top:0; height:48%; background:linear-gradient(#ebdfc4,#e2d3b1); clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:50% 0; transition:transform .4s var(--ease); }
@@ -1580,7 +1580,7 @@
   <section class="page" id="wishes" aria-labelledby="h-wishes" hidden>
     <div class="ph"><h2 id="h-wishes" tabindex="-1">Best Wishes</h2><p>Leave a message for Albert &amp; Joyce</p></div>
     <h3 class="wish-h">The wishes board</h3>
-    <p class="wish-sub">Tap an envelope to open it. Hold one to move it and dig through the pile</p>
+    <p class="wish-sub">Tap an envelope to open it. Drag one to move it and dig through the pile</p>
     <a class="wish-jump" id="wishJump" href="#wishCard">Write a wish <span aria-hidden="true">↓</span></a>
     <ul class="board" id="wishBoard" aria-live="polite"></ul>
     <dialog class="wish-dlg" id="wishDlg" aria-labelledby="wishDlgFrom"><div class="letter"><span id="wishDlgMsg"></span><cite id="wishDlgFrom"></cite></div><button type="button" class="wish-x" id="wishDlgX">Close</button></dialog>
@@ -2389,20 +2389,17 @@ form.addEventListener("submit", async e => {
     layout();
   };
   new ResizeObserver(layout).observe(board);   // the page is hidden until it opens, so lay the pile out once it has a size
-  /* hold to drag: a mouse drags at once; a finger holds still for a moment first, so a quick swipe still scrolls the page */
+  /* drag at once, mouse or finger: envelopes take the touch (touch-action:none), so the page scrolls from the board's gaps and around it */
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const lift = () => { if (!st) return; st.lifted = true; st.it.li.classList.add("drag"); navigator.vibrate?.(8); };
   board.addEventListener("pointerdown", e => {
     const li = e.target.closest("li"); if (!li || e.button > 0) return;
     const it = items.find(i => i.li === li); if (!it) return;
-    st = { it, id: e.pointerId, x0: e.clientX, y0: e.clientY, px: it.x, py: it.y, lifted: false, moved: false, mouse: e.pointerType === "mouse" };
-    if (!st.mouse) st.timer = setTimeout(lift, 220);
+    st = { it, id: e.pointerId, x0: e.clientX, y0: e.clientY, px: it.x, py: it.y, lifted: true, moved: false };
   });
   board.addEventListener("pointermove", e => {
     if (!st || e.pointerId !== st.id) return;
     const dx = e.clientX - st.x0, dy = e.clientY - st.y0, d = Math.hypot(dx, dy);
-    if (!st.lifted) { if (st.mouse && d > 4) { lift(); board.setPointerCapture?.(e.pointerId); } else { if (d > 8) { clearTimeout(st.timer); st = null; } return; } }
-    if (!st.moved) { st.moved = true; try { board.setPointerCapture(e.pointerId); } catch (err) {} }
+    if (!st.moved) { if (d < 5) return; st.moved = true; st.it.li.classList.add("drag"); try { board.setPointerCapture(e.pointerId); } catch (err) {} }
     const it = st.it;
     it.x = clamp(st.px + dx, -ew * .15, W - ew * .85); it.y = clamp(st.py + dy, -eh * .15, H - eh * .85); place(it);
     // sweep: envelopes under the one you hold slide out of its way
@@ -2417,9 +2414,9 @@ form.addEventListener("submit", async e => {
     }
   });
   const drop = () => {
-    if (!st) return; clearTimeout(st.timer);
+    if (!st) return;
     const it = st.it;
-    if (st.lifted) { it.li.classList.remove("drag"); it.li.style.zIndex = ++zTop; }
+    if (st.moved) { it.li.classList.remove("drag"); it.li.style.zIndex = ++zTop; }
     if (st.moved) { noClick = true; setTimeout(() => { noClick = false; }, 0); items.forEach(o => { o.fx = W > ew ? o.x / (W - ew) : 0; o.fy = H > eh ? o.y / (H - eh) : 0; }); }
     st = null;
   };
