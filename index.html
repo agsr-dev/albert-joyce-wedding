@@ -128,6 +128,14 @@
   @media (min-width:700px) { .fstamp .wax-in img { height:52px; } }
   .fstamp:hover .wax-in { transform:perspective(500px) rotateX(4deg) rotateY(-10deg) scale(1.06); }
   .fstamp:focus-visible { outline:none; } .fstamp:focus-visible .wax-in { outline:1px solid var(--gold); outline-offset:6px; }
+  /* its hint: a small paper tag to the left of the seal, saying where it goes */
+  .fstamp-t { position:absolute; right:calc(100% + 6px); top:50%; transform:translateY(-50%); display:grid; justify-items:end; gap:1px; padding:6px 10px 6px 12px; white-space:nowrap; pointer-events:none;
+    background:url("images/art/paper.webp") 0 0 / 256px #f8f3e6; border-radius:3px; box-shadow:0 6px 12px -6px rgba(0,0,0,.5), inset 0 0 0 1px var(--gold); }
+  .fstamp-t b { font:600 1rem/1 var(--caps); letter-spacing:.14em; color:var(--green); }
+  .fstamp-t small { font:italic 500 .9375rem/1.05 var(--text); color:var(--ink-2); }
+  @media (min-width:700px) { .fstamp-t b { font-size:1.125rem; } .fstamp-t small { font-size:1.0625rem; } }
+  html[data-page="reply"] .fstamp-t { display:none; }   /* already there */
+  @media (max-width:419px) { .fstamp-t { right:0; top:auto; bottom:calc(100% + 6px); transform:none; } }   /* narrow phones: above the seal, clear of the menu and music buttons */
   @keyframes float { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-10px) rotate(3deg); } }
   .dear { font:400 clamp(2.25rem,9vw,2.75rem)/1.2 var(--script); color:var(--gold-lt); -webkit-text-stroke:.4px currentColor; text-shadow:0 1px 0 rgba(0,0,0,.35); margin:0 0 8px; }
   .names { font:400 clamp(3.6rem,18vw,6rem)/.92 var(--script); color:var(--on-green); margin:0; }
@@ -836,6 +844,8 @@
   .wax:active .wax-in { transform:scale(.96); }
   #reply .wax-in img { height:40px; }
   .sealed .wax-in img { height:28px; }
+  #reply .sealed .wax-in { width:92px; height:92px; margin:-46px 0 0 -46px; top:57.3%; }   /* the thank-you envelope's seal, centred on the flap's tip (y 86 of 150) */
+  #reply .sealed .wax-in img { height:38px; }
   @keyframes stamp { from { transform:scale(1.8); opacity:0; } to { transform:none; opacity:1; } }
 
   /* HOME, new order: the invitation words, date, countdown, verse, the chapel painting, then our video */
@@ -910,10 +920,10 @@
   html.scroll .page:not(.home) { padding-top:64px; padding-bottom:48px; }
   html.scroll #story, html.scroll #day { background:var(--ivory); box-shadow:0 0 0 100vmax var(--ivory); clip-path:inset(0 -100vmax); }
   /* the road runs down the LEFT; every section's name shows beside its stop; at The Day it opens to show the day's stops */
-  .snav { position:fixed; left:max(8px, env(safe-area-inset-left)); bottom:152px; z-index:35; padding:12px 16px 12px 4px; border-radius:24px;
+  .snav { position:fixed; left:max(8px, env(safe-area-inset-left)); bottom:calc(max(14px, env(safe-area-inset-bottom)) + 112px); z-index:35; padding:12px 16px 12px 4px; border-radius:24px;
     max-width:var(--snav-w); background:rgba(248,244,234,.92); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); box-shadow:0 10px 26px -12px rgba(0,0,0,.5), inset 0 0 0 1px var(--line);
     transition:opacity .45s, transform .45s var(--ease); }
-  html, html.scroll { --snav-w:200px; }
+  html, html.scroll { --snav-w:180px; }
   /* the road: a wave drawn in the script from the panel's height; dots and car ride it */
   .snav-road { position:absolute; left:0; top:0; width:60px; height:100%; overflow:visible; pointer-events:none; }
   .snav-road path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
@@ -938,7 +948,8 @@
   /* the car: The Day's own car, driving the road */
   .snav-car { position:absolute; left:0; top:0; width:23px; height:41px; z-index:2; pointer-events:none; transition:transform .12s linear; }
   .snav-car svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
-  @media (min-width:1540px) { html, html.scroll { --snav-w:220px; } .snav span { font-size:1.0625rem; } .snav-sub b { font-size:.9375rem; } .snav-sub small { font-size:1rem; } }
+  .snav .snav-dog { width:20px; height:36px; z-index:2; }   /* the corgi, after the car on the menu's road */
+  @media (min-width:1540px) { html, html.scroll { --snav-w:200px; } .snav span { font-size:1.0625rem; } .snav-sub b { font-size:.9375rem; } .snav-sub small { font-size:1rem; } }
   html.gated .snav { opacity:0; }
   /* the road stays out of the way at the top, so the invitation shows whole; it slides in once you scroll down */
   html.scroll:not(.snav-on) .snav { opacity:0; visibility:hidden; transform:translateX(-24px); pointer-events:none; transition:opacity .45s, transform .45s var(--ease), visibility 0s .45s; }
@@ -952,21 +963,38 @@
     .snav span { font-size:.75rem; letter-spacing:.04em; white-space:normal; line-height:1.15; -webkit-text-stroke:.25px currentColor; }
     .snav .snav-sub { padding-left:50px; } .snav-sub b { font-size:.6875rem; } .snav-sub small { font-size:.75rem; }   /* The Day's descriptions stay, at every size */
     /* phones: the road folds away into a small floating button (lower left, above the music) and opens over the page when tapped */
-    html, html.scroll { --snav-w:min(190px, 58vw); }
+    html, html.scroll { --snav-w:min(156px, 44vw); }   /* narrow: 156 px on a 375 px phone, 141 px on a 320 px one */
   }
-  .snav-fab { display:none; position:fixed; left:max(12px, env(safe-area-inset-left)); bottom:72px; z-index:47; align-items:center; gap:12px; height:70px; padding:0 26px 0 18px; border:0; border-radius:35px; cursor:pointer;
-              background:rgba(248,244,234,.95); color:var(--ink); box-shadow:0 8px 18px -8px rgba(0,0,0,.55), inset 0 0 0 1px var(--gold); font:600 1.0625rem var(--caps); letter-spacing:.1em; transition:background .3s, color .3s; }
+  .snav-fab { display:none; position:fixed; left:max(12px, env(safe-area-inset-left)); bottom:max(14px, env(safe-area-inset-bottom)); z-index:47; align-items:center; gap:12px; height:70px; padding:0 26px 0 18px; border:0; border-radius:35px; cursor:pointer;
+              background:rgba(248,244,234,.95); color:var(--ink); box-shadow:0 8px 18px -8px rgba(0,0,0,.55), inset 0 0 0 1px var(--gold); font:600 1.1875rem var(--caps); letter-spacing:.1em; transition:background .3s, color .3s; }
   /* EVERY SCREEN: the road folds away into a floating button (lower left, above the music) and opens over the page when tapped, in both views */
   html:not(.snav-open) .snav { opacity:0; visibility:hidden; transform:translateX(-24px); pointer-events:none; transition:opacity .35s, transform .35s var(--ease), visibility 0s .35s; }
   html.snav-open .snav[id] { opacity:1; visibility:visible; transform:none; pointer-events:auto; transition:opacity .35s, transform .35s var(--ease); }   /* opened by the button: shows even at the top of the page */
-  .snav { z-index:46; max-height:calc(100dvh - 168px); overflow-y:auto; overscroll-behavior:contain; }
+  .snav { z-index:46; max-height:calc(100dvh - 142px); overflow-y:auto; overscroll-behavior:contain; }
   html .snav-fab { display:inline-flex; }   /* always there, at the top of the page too */
   html.gated .snav-fab { display:none; }
   html.snav-open .snav-fab { background:var(--green); color:var(--ivory); }
   .snav-fab .fab-t { display:grid; text-align:left; line-height:1.15; }
-  .snav-fab small { font:italic 400 1.125rem/1.1 var(--text); letter-spacing:0; color:var(--ink-2); }
+  .snav-fab small { font:italic 500 1.4375rem/1.05 var(--text); letter-spacing:0; color:var(--ink-2); }
   html.snav-open .snav-fab small { color:var(--on-green-2); }
   .snav-fab i { display:block; width:21px; height:38px; } .snav-fab i svg { width:100%; height:100%; overflow:visible; }
+  /* THE MENU BUTTON AS AN ENVELOPE: cream paper with a gilt edge, its flap folded down to a small wax seal, the car on a postage stamp.
+     Opened (menu showing), the flap swings up and the seal is broken away. */
+  .snav-fab { height:78px; padding:24px 54px 0 18px; border-radius:4px; overflow:visible; color:var(--ink);
+    background:url("images/art/paper.webp") 0 0 / 256px #f8f3e6;
+    box-shadow:0 12px 22px -10px rgba(0,0,0,.6), 0 2px 4px rgba(0,0,0,.18), inset 0 0 0 1px var(--gold), inset 0 0 0 4px rgba(248,243,230,.9), inset 0 0 0 5px rgba(184,149,90,.4); }
+  .snav-fab::before { content:""; position:absolute; left:1px; right:1px; top:1px; height:24px; pointer-events:none; transform-origin:50% 0; transition:transform .45s var(--ease);
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100L50 24Z' fill='%23ece2cb'/%3E%3Cpath d='M0 0L50 24L100 0' fill='none' stroke='%23b8955a' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+    filter:drop-shadow(0 2px 1.5px rgba(80,60,20,.22)); }
+  .snav-fab::after { content:""; position:absolute; left:50%; top:16px; width:17px; height:17px; margin-left:-8.5px; border-radius:48% 52% 50% 50%; pointer-events:none; transition:opacity .3s, transform .3s var(--ease);
+    background:radial-gradient(circle at 36% 30%, #94a35c, #5c6b2e 55%, #3f4c1d); box-shadow:0 2px 3px rgba(0,0,0,.35), inset 0 0 0 3px rgba(0,0,0,.1), inset 0 0 0 4px rgba(214,190,120,.35); }
+  .snav-fab i { position:absolute; right:10px; top:28px; width:30px; height:38px; display:grid; place-items:center; box-sizing:border-box;
+    background:#fffdf6; border:2px dotted rgba(184,149,90,.85); box-shadow:0 0 0 2px #fffdf6, 0 1px 3px 2px rgba(80,60,20,.18); transform:rotate(3deg); }
+  .snav-fab i svg { width:14px; height:26px; }
+  html.snav-open .snav-fab { background:url("images/art/paper.webp") 0 0 / 256px #f8f3e6; color:var(--ink); }
+  html.snav-open .snav-fab small { color:var(--ink-2); }
+  html.snav-open .snav-fab::before { transform:scaleY(-1); }   /* the flap opens upward */
+  html.snav-open .snav-fab::after { opacity:0; transform:translateY(-10px) scale(.6); }
 
   /* HOME BACKGROUND (2026-12-12): the chapel watercolour, extended to a portrait with its walkway, fixed behind the invitation;
      the invitation sits on a see-through green panel so the words stay readable */
@@ -1128,7 +1156,7 @@
   </div>
 </div>
 <a class="skip" href="#reply">Skip to the reply card</a>
-<a class="fstamp" href="#home" aria-label="Albert and Joyce, back to the menu"><span class="wax-in"><svg aria-hidden="true"><use href="#wax"/></svg><img src="images/art/monogram-gold.webp" alt="" width="526" height="614"></span></a>
+<a class="fstamp" href="#reply" aria-label="Kindly reply: go to the RSVP"><span class="fstamp-t" aria-hidden="true"><b>RSVP</b><small>Kindly reply</small></span><span class="wax-in"><svg aria-hidden="true"><use href="#wax"/></svg><img src="images/art/monogram-gold.webp" alt="" width="526" height="614"></span></a>
 
 <button class="music" id="music" type="button" aria-pressed="false" aria-label="Play music" hidden>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
@@ -1170,7 +1198,7 @@
   <span class="snav-car" id="snavCar" aria-hidden="true"><svg viewBox="0 0 40 72"><rect x="5" y="4" width="30" height="64" rx="12" fill="#fbf9f3" stroke="#b8955a" stroke-width="2"/><path d="M9 22c6-3 16-3 22 0l-1.5 6h-19zM10.5 49h19l1.5 7c-6 3-16 3-22 0z" fill="#2c3f37"/><circle cx="16.2" cy="38.5" r="5.4" fill="none" stroke="#b8955a" stroke-width="2.6"/><circle cx="23.8" cy="38.5" r="5.4" fill="none" stroke="#d6bd85" stroke-width="2.6"/></svg></span>
 </nav>
 <dialog class="zoom" id="zoom" aria-label="Enlarged picture"><form method="dialog"><button class="zoom-x" aria-label="Close">&times;</button></form><img id="zoomImg" alt=""><p id="zoomCap"></p></dialog>
-<button type="button" class="snav-fab" id="snavFab" aria-controls="snav" aria-expanded="false"><i aria-hidden="true"></i><span class="fab-t"><span id="snavFabT">Invitation</span><small id="snavFabH">Tap to show menu</small></span></button>
+<button type="button" class="snav-fab" id="snavFab" aria-controls="snav" aria-expanded="false"><i aria-hidden="true"></i><span class="fab-t"><span id="snavFabT">Invitation</span><small id="snavFabH">Show menu</small></span></button>
 
 <main>
   <!-- HOME: the invitation and the menu -->
@@ -1708,7 +1736,7 @@ route();
 (function () {
   const j = $("journey"), svg = $("road"), car = $("car"), railCar = $("railCar");
   const dog = $("corgi");
-  let carY = 0, dogY = null, dogRaf = 0;
+  let carY = null, carAng = 0, dogY = null, dogRaf = 0, up = false, carFlip = 0, dogFlip = 0;   // up: scrolling back up, so both turn round and head up the road
   const buttons = [...document.querySelectorAll(".rail button")];
   const targets = buttons.map(b => $(b.dataset.to));
   let W = 0, H = 0, A = 0, P = 0, cx = 0, top0 = 30;
@@ -1731,9 +1759,11 @@ route();
     const r = j.getBoundingClientRect();
     const y = Math.max(top0, Math.min(H - top0, innerHeight * 0.5 - r.top));
     const slope = A * 2 * Math.PI / P * Math.cos(2 * Math.PI * y / P);
-    const ang = -Math.atan(slope) * 180 / Math.PI;
-    car.style.transform = "translate(" + xAt(y).toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-50%) rotate(" + ang.toFixed(1) + "deg)";
-    carY = y; if (!dogRaf) dogRaf = requestAnimationFrame(chase);
+    if (carY !== null && Math.abs(y - carY) > 1.5) up = y < carY;   // which way the car is going (small jitters do not turn it)
+    carY = y; carAng = -Math.atan(slope) * 180 / Math.PI;
+    if (reduced) carFlip = dogFlip = up ? 180 : 0;
+    drawCar();
+    if (!dogRaf) dogRaf = requestAnimationFrame(chase);
     const prog = (y - top0) / Math.max(1, H - 2 * top0);
     const list = railCar.previousElementSibling;
     railCar.style.top = (list.offsetTop + 8 + prog * (list.offsetHeight - 44)).toFixed(1) + "px";
@@ -1742,16 +1772,28 @@ route();
     buttons.forEach((b, k) => b.classList.toggle("on", k === on));
     targets.forEach((t, k) => t.classList.toggle("on", k === on));
   }
-  // the corgi keeps a little way behind the car (above it: the car drives down the page), easing after it so it visibly runs to catch up
+  const drawCar = () => { car.style.transform = "translate(" + xAt(carY).toFixed(1) + "px," + carY.toFixed(1) + "px) translate(-50%,-50%) rotate(" + (carAng + carFlip).toFixed(1) + "deg)"; };
+  // the corgi keeps a little way behind the car, easing after it so it visibly runs to catch up. Going down the page, behind is above
+  // the car; scrolling back up, both turn round (the car swings about, the corgi a beat later) and behind is below, so the corgi
+  // runs past the car to its new place, hopping over it on the way.
   function chase() {
     dogRaf = 0;
-    const wide = innerWidth >= 900, gap = wide ? 82 : 58, target = Math.max(4, carY - gap);
+    if (carY === null) return;
+    const wide = innerWidth >= 900, gap = wide ? 82 : 58;
+    const target = up ? Math.min(H - 4, carY + gap) : Math.max(4, carY - gap);
     if (dogY === null || reduced) dogY = target;
     const d = target - dogY;
     dogY += d * .09;
+    const want = up ? 180 : 0, df = want - carFlip, dd = want - dogFlip;
+    carFlip += df * .16; dogFlip += dd * .1;
+    if (Math.abs(df) < .5) carFlip = want;
+    if (Math.abs(dd) < .5) dogFlip = want;
+    drawCar();
     const slope = A * 2 * Math.PI / P * Math.cos(2 * Math.PI * dogY / P), ang = -Math.atan(slope) * 180 / Math.PI;
-    dog.style.transform = "translate(" + xAt(dogY).toFixed(1) + "px," + dogY.toFixed(1) + "px) translate(-50%,-50%) rotate(" + ang.toFixed(1) + "deg)";
-    const moving = Math.abs(d) > .6;
+    const near = Math.abs(dogY - carY), hop = near < gap * .6 && Math.abs(d) > 2 ? 1 + .45 * Math.sin(Math.PI * (1 - near / (gap * .6))) ** .7 : 1;   // over the car, it leaps
+    dog.style.transform = "translate(" + xAt(dogY).toFixed(1) + "px," + dogY.toFixed(1) + "px) translate(-50%,-50%) rotate(" + (ang + dogFlip).toFixed(1) + "deg) scale(" + hop.toFixed(3) + ")";
+    dog.style.zIndex = hop > 1.01 ? 3 : "";
+    const moving = Math.abs(d) > .6 || carFlip !== want || dogFlip !== want;
     dog.classList.toggle("run", moving);
     if (moving) dogRaf = requestAnimationFrame(chase);
   }
@@ -2195,10 +2237,40 @@ form.addEventListener("submit", async e => {
   const nav = $("snav"), car = $("snavCar"), links = [...nav.querySelectorAll(":scope > ol > li > a")], secs = ids.map(id => $(id));
   nav.hidden = false;
   car.innerHTML = $("car").innerHTML;   // The Day's own car (with the rings on its roof) drives this road too
+  // and The Day's corgi runs after it, here too
+  const pup = document.createElement("span"); pup.className = "corgi snav-dog"; pup.setAttribute("aria-hidden", "true");
+  pup.innerHTML = $("corgi").innerHTML; car.after(pup);
+  let lastScroll = null, navY = null, navAng = 0, navUp = false, navFlip = 0, pupY = null, pupFlip = 0, pupRaf = 0;
+  const drawNavCar = () => { car.style.transform = "translate(" + (wx(navY) - car.offsetWidth / 2).toFixed(1) + "px," + (navY - car.offsetHeight / 2).toFixed(1) + "px) rotate(" + (navAng + navFlip).toFixed(1) + "deg)"; };
+  function pupChase() {   // as on The Day: behind the car (above it going down, below it going back up), easing after it, turning when the car turns
+    pupRaf = 0;
+    if (navY === null) return;
+    const gap = 48, target = navUp ? Math.min(nav.offsetHeight - 10, navY + gap) : Math.max(10, navY - gap);
+    if (pupY === null || reduced) pupY = target;
+    const d = target - pupY; pupY += d * .1;
+    const want = navUp ? 180 : 0, df = want - navFlip, dd = want - pupFlip;
+    navFlip += df * .16; pupFlip += dd * .1;
+    if (Math.abs(df) < .5 || reduced) navFlip = want;
+    if (Math.abs(dd) < .5 || reduced) pupFlip = want;
+    drawNavCar();
+    const ang = -Math.atan(A * 2 * Math.PI / P * Math.cos(2 * Math.PI * pupY / P)) * 180 / Math.PI;
+    const near = Math.abs(pupY - navY), hop = near < gap * .6 && Math.abs(d) > 2 ? 1 + .45 * Math.sin(Math.PI * (1 - near / (gap * .6))) ** .7 : 1;
+    pup.style.transform = "translate(" + (wx(pupY) - pup.offsetWidth / 2).toFixed(1) + "px," + (pupY - pup.offsetHeight / 2).toFixed(1) + "px) rotate(" + (ang + pupFlip).toFixed(1) + "deg) scale(" + hop.toFixed(3) + ")";
+    pup.style.zIndex = hop > 1.01 ? 3 : "";
+    const moving = Math.abs(d) > .5 || navFlip !== want || pupFlip !== want;
+    pup.classList.toggle("run", moving);
+    if (moving) pupRaf = requestAnimationFrame(pupChase);
+  }
   // phones: the floating button opens and closes the road; it stays open while you choose places, and closes on the button, a tap outside or Escape
   const fab = $("snavFab"), root = document.documentElement;
   fab.querySelector("i").innerHTML = car.innerHTML;
-  const setOpen = on => { root.classList.toggle("snav-open", on); fab.setAttribute("aria-expanded", on); $("snavFabH").textContent = on ? "Tap to close" : "Tap to show menu"; };
+  // the music button sits to the right of the menu button, centred on it, so the menu button has the bottom-left corner
+  const music = $("music");
+  const besideFab = () => { const r = fab.getBoundingClientRect(); if (!r.width) { music.style.left = music.style.bottom = ""; return; }
+    music.style.left = (r.right + 10).toFixed(0) + "px"; music.style.bottom = (innerHeight - r.bottom + (r.height - (music.offsetHeight || 44)) / 2).toFixed(0) + "px"; };
+  if ("ResizeObserver" in window) new ResizeObserver(besideFab).observe(fab);
+  addEventListener("resize", besideFab); document.addEventListener("gateopen", () => requestAnimationFrame(besideFab)); besideFab();
+  const setOpen = on => { root.classList.toggle("snav-open", on); fab.setAttribute("aria-expanded", on); $("snavFabH").textContent = on ? "Close menu" : "Show menu"; };
   fab.addEventListener("click", e => { e.stopPropagation(); setOpen(!root.classList.contains("snav-open")); });
   document.addEventListener("click", e => { if (root.classList.contains("snav-open") && !nav.contains(e.target)) setOpen(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && root.classList.contains("snav-open")) { setOpen(false); fab.focus(); } });
@@ -2285,7 +2357,10 @@ form.addEventListener("submit", async e => {
       st.forEach((s, n) => s.btn.classList.toggle("on", n === Math.max(0, i)));
     } else y = next === null ? mid(links[k]) : lerp(mid(links[k]), next, (line - r.top) / Math.max(1, r.height));
     const ang = -Math.atan(A * 2 * Math.PI / P * Math.cos(2 * Math.PI * y / P)) * 180 / Math.PI;   // the car turns with the road
-    car.style.transform = "translate(" + (wx(y) - car.offsetWidth / 2).toFixed(1) + "px," + (y - car.offsetHeight / 2).toFixed(1) + "px) rotate(" + ang.toFixed(1) + "deg)";
+    // which way: from the page's own scrolling (the road itself grows and shrinks as section lists open and close)
+    if (lastScroll !== null && Math.abs(scrollY - lastScroll) > 2) navUp = scrollY < lastScroll;
+    lastScroll = scrollY; navY = y; navAng = ang; drawNavCar();
+    if (!pupRaf) pupRaf = requestAnimationFrame(pupChase);
   }
   const later = () => { if (!raf) raf = requestAnimationFrame(update); };
   addEventListener("scroll", later, { passive: true });
