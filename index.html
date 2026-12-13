@@ -910,11 +910,10 @@
   html.scroll .page:not(.home) { padding-top:64px; padding-bottom:48px; }
   html.scroll #story, html.scroll #day { background:var(--ivory); box-shadow:0 0 0 100vmax var(--ivory); clip-path:inset(0 -100vmax); }
   /* the road runs down the LEFT; every section's name shows beside its stop; at The Day it opens to show the day's stops */
-  .snav { position:fixed; left:max(8px, env(safe-area-inset-left)); top:50%; z-index:35; transform:translateY(-50%); padding:12px 16px 12px 4px; border-radius:24px;
+  .snav { position:fixed; left:max(8px, env(safe-area-inset-left)); bottom:152px; z-index:35; padding:12px 16px 12px 4px; border-radius:24px;
     max-width:var(--snav-w); background:rgba(248,244,234,.92); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); box-shadow:0 10px 26px -12px rgba(0,0,0,.5), inset 0 0 0 1px var(--line);
     transition:opacity .45s, transform .45s var(--ease); }
-  html.scroll { --snav-w:186px; }
-  html:not(.scroll) .snav { display:none; }   /* page view, wider than a phone: the top bar and pager do this job */
+  html, html.scroll { --snav-w:200px; }
   /* the road: a wave drawn in the script from the panel's height; dots and car ride it */
   .snav-road { position:absolute; left:0; top:0; width:60px; height:100%; overflow:visible; pointer-events:none; }
   .snav-road path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
@@ -939,13 +938,13 @@
   /* the car: The Day's own car, driving the road */
   .snav-car { position:absolute; left:0; top:0; width:23px; height:41px; z-index:2; pointer-events:none; transition:transform .12s linear; }
   .snav-car svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
-  @media (min-width:1540px) { html.scroll { --snav-w:236px; } .snav span { font-size:1.0625rem; } .snav-sub b { font-size:.9375rem; } .snav-sub small { font-size:1rem; } }
+  @media (min-width:1540px) { html, html.scroll { --snav-w:220px; } .snav span { font-size:1.0625rem; } .snav-sub b { font-size:.9375rem; } .snav-sub small { font-size:1rem; } }
   html.gated .snav { opacity:0; }
   /* the road stays out of the way at the top, so the invitation shows whole; it slides in once you scroll down */
-  html.scroll:not(.snav-on) .snav { opacity:0; visibility:hidden; transform:translate(-24px,-50%); pointer-events:none; transition:opacity .45s, transform .45s var(--ease), visibility 0s .45s; }
+  html.scroll:not(.snav-on) .snav { opacity:0; visibility:hidden; transform:translateX(-24px); pointer-events:none; transition:opacity .45s, transform .45s var(--ease), visibility 0s .45s; }
   html.scroll .rail { display:none !important; }   /* the side road shows The Day's stops instead */
   /* the pages make room for the road on the left */
-  @media (min-width:700px) and (max-width:1259px) { html.scroll .page:not(.home) { padding-left:calc(var(--snav-w) + 20px); } html.scroll .home-in { margin-left:calc(var(--snav-w) + 12px); } }
+  /* (the pages no longer leave room for the road: it opens over the page from the floating button, on every screen) */
   /* phones: a slimmer road, smaller names; The Day's stops show their times only */
   @media (max-width:699px) {
     html.scroll { --snav-w:132px; }
@@ -953,21 +952,21 @@
     .snav span { font-size:.75rem; letter-spacing:.04em; white-space:normal; line-height:1.15; -webkit-text-stroke:.25px currentColor; }
     .snav .snav-sub { padding-left:50px; } .snav-sub b { font-size:.6875rem; } .snav-sub small { font-size:.75rem; }   /* The Day's descriptions stay, at every size */
     /* phones: the road folds away into a small floating button (lower left, above the music) and opens over the page when tapped */
-    html { --snav-w:min(250px, 76vw); }
-    html:not(.scroll) .snav { display:block; }   /* page view too: the floating menu on every page */
-    html:not(.snav-open) .snav { opacity:0; visibility:hidden; transform:translate(-24px,-50%); pointer-events:none; transition:opacity .35s, transform .35s var(--ease), visibility 0s .35s; }
-    html.snav-open .snav[id] { opacity:1; visibility:visible; transform:translateY(-50%); pointer-events:auto; transition:opacity .35s, transform .35s var(--ease); }   /* opened by the button: shows even at the top of the page */
-    .snav { z-index:46; max-height:calc(100dvh - 150px); overflow-y:auto; overscroll-behavior:contain; }
-    html .snav-fab { display:inline-flex; }   /* always there, at the top of the page too, in both views */
-    html.gated .snav-fab { display:none; }
-    html.snav-open .snav-fab { background:var(--green); color:var(--ivory); }
+    html, html.scroll { --snav-w:min(190px, 58vw); }
   }
-  .snav-fab { display:none; position:fixed; left:max(12px, env(safe-area-inset-left)); bottom:72px; z-index:47; align-items:center; gap:10px; height:58px; padding:0 20px 0 14px; border:0; border-radius:29px; cursor:pointer;
-              background:rgba(248,244,234,.95); color:var(--ink); box-shadow:0 8px 18px -8px rgba(0,0,0,.55), inset 0 0 0 1px var(--gold); font:600 .875rem var(--caps); letter-spacing:.1em; transition:background .3s, color .3s; }
+  .snav-fab { display:none; position:fixed; left:max(12px, env(safe-area-inset-left)); bottom:72px; z-index:47; align-items:center; gap:12px; height:70px; padding:0 26px 0 18px; border:0; border-radius:35px; cursor:pointer;
+              background:rgba(248,244,234,.95); color:var(--ink); box-shadow:0 8px 18px -8px rgba(0,0,0,.55), inset 0 0 0 1px var(--gold); font:600 1.0625rem var(--caps); letter-spacing:.1em; transition:background .3s, color .3s; }
+  /* EVERY SCREEN: the road folds away into a floating button (lower left, above the music) and opens over the page when tapped, in both views */
+  html:not(.snav-open) .snav { opacity:0; visibility:hidden; transform:translateX(-24px); pointer-events:none; transition:opacity .35s, transform .35s var(--ease), visibility 0s .35s; }
+  html.snav-open .snav[id] { opacity:1; visibility:visible; transform:none; pointer-events:auto; transition:opacity .35s, transform .35s var(--ease); }   /* opened by the button: shows even at the top of the page */
+  .snav { z-index:46; max-height:calc(100dvh - 168px); overflow-y:auto; overscroll-behavior:contain; }
+  html .snav-fab { display:inline-flex; }   /* always there, at the top of the page too */
+  html.gated .snav-fab { display:none; }
+  html.snav-open .snav-fab { background:var(--green); color:var(--ivory); }
   .snav-fab .fab-t { display:grid; text-align:left; line-height:1.15; }
-  .snav-fab small { font:italic 400 .9375rem/1.1 var(--text); letter-spacing:0; color:var(--ink-2); }
+  .snav-fab small { font:italic 400 1.125rem/1.1 var(--text); letter-spacing:0; color:var(--ink-2); }
   html.snav-open .snav-fab small { color:var(--on-green-2); }
-  .snav-fab i { display:block; width:17px; height:31px; } .snav-fab i svg { width:100%; height:100%; overflow:visible; }
+  .snav-fab i { display:block; width:21px; height:38px; } .snav-fab i svg { width:100%; height:100%; overflow:visible; }
 
   /* HOME BACKGROUND (2026-12-12): the chapel watercolour, extended to a portrait with its walkway, fixed behind the invitation;
      the invitation sits on a see-through green panel so the words stay readable */
