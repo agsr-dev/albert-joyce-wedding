@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>PROTOTYPE · petal fill (ticket 06)</title>
+<meta name="robots" content="noindex">
+<!--
+  PROTOTYPE, THROWAWAY. Ticket .scratch/wedding-extras/issues/06-petal-fill-prototype.md
+  Question: how a petal fill looks and feels, and whether phones keep up.
+  Three variants of the petal game, switchable with ?variant=A|B|C (bar at the bottom, or the arrow keys):
+    A  Pile + wind      petals rain in, pile up from the bottom, a gust blows the pile away
+    B  Glass + wiper    petals fly at the screen and stick to the glass, a wiper clears them
+    C  Pile + meter     like A with a gold fill line and percent, the floor opens and the pile drops
+  Speed trick (the thing being tested): a petal that has landed is painted once into a still layer, so only
+  falling petals move each frame, however many fill the screen.
+  Other URL knobs: ?secs=30 (target seconds of shaking), ?scale=1.2 (petal size), ?dens=150 (px² of screen per petal),
+  ?jolt=12 (m/s² change that counts as a jolt), ?hud=0 (hide the numbers), ?rm=ignore (run even with reduced motion).
+  Not the real site: the background is a screenshot of the home page.
+-->
+<style>
+  @font-face { font-family:"Pinyon Script"; src:url("fonts/pinyon-script-400-latin.woff2") format("woff2"); font-display:swap; }
+  @font-face { font-family:"Cormorant SC"; font-weight:600; src:url("fonts/cormorant-sc-600-latin.woff2") format("woff2"); font-display:swap; }
+  @font-face { font-family:"Cormorant Garamond"; font-weight:300 700; src:url("fonts/cormorant-garamond-latin.woff2") format("woff2"); font-display:swap; }
+  @font-face { font-family:"Cormorant Garamond"; font-style:italic; font-weight:300 700; src:url("fonts/cormorant-garamond-italic-latin.woff2") format("woff2"); font-display:swap; }
+  :root { --green:#123829; --ivory:#f8f4ea; --paper:#fdfaf3; --gold:#b8955a; --gold-lt:#d6bd85; --gold-ink:#7a5b22; --ink:#123829; }
+  html, body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; touch-action:none; -webkit-user-select:none; user-select:none; }
+  body { background:#1a4837 url("backdrop.jpg") center top / cover no-repeat; font:500 18px/1.45 "Cormorant Garamond", Georgia, serif; color:var(--ink); }
+  canvas { position:fixed; inset:0; z-index:5; pointer-events:none; }
+
+  /* prototype chrome: plainly not part of the design */
+  .hud { position:fixed; left:8px; top:8px; z-index:50; font:11px/1.35 ui-monospace, Menlo, Consolas, monospace; color:#fff; background:rgba(0,0,0,.62);
+         padding:6px 8px; border-radius:6px; white-space:pre; pointer-events:none; }
+  .bar { position:fixed; left:50%; bottom:calc(10px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:60; display:flex; align-items:center; gap:4px;
+         background:#111; color:#fff; border-radius:999px; padding:4px; box-shadow:0 4px 18px rgba(0,0,0,.45); font:600 12px/1 system-ui, sans-serif; white-space:nowrap; }
+  .bar button { all:unset; cursor:pointer; padding:9px 11px; border-radius:999px; }
+  .bar button:hover, .bar button:focus-visible { background:#333; }
+  .bar .lab { padding:0 6px; }
+  .hold { position:fixed; right:10px; bottom:calc(62px + env(safe-area-inset-bottom)); z-index:60; all:unset; }
+  .holdbtn { position:fixed; right:10px; bottom:calc(62px + env(safe-area-inset-bottom)); z-index:60; cursor:pointer; background:#111; color:#fff; border:0; border-radius:12px;
+             padding:10px 12px; font:600 12px/1.2 system-ui, sans-serif; box-shadow:0 4px 18px rgba(0,0,0,.45); touch-action:none; }
+  .holdbtn.on { background:#7a5b22; }
+
+  /* the game's own pieces (these ARE being judged) */
+  .hint { position:fixed; left:50%; top:38%; transform:translate(-50%,-50%); z-index:20; text-align:center; pointer-events:none; transition:opacity .6s, transform .6s; }
+  .hint.gone { opacity:0; transform:translate(-50%,-60%); }
+  .hint .pill { display:inline-block; background:rgba(253,250,243,.92); border:1px solid var(--gold); color:var(--ink); padding:10px 20px; border-radius:999px;
+                font:600 17px/1 "Cormorant SC", serif; letter-spacing:.08em; box-shadow:0 6px 24px rgba(13,44,32,.25); }
+  .hint .sub { margin-top:8px; color:var(--paper); font-style:italic; text-shadow:0 1px 6px rgba(0,0,0,.6); }
+  .start { position:fixed; inset:0; z-index:40; display:grid; place-items:center; background:rgba(13,44,32,.35); cursor:pointer; }
+  .start .pill { background:var(--paper); border:1px solid var(--gold); padding:14px 26px; border-radius:999px; font:600 18px/1 "Cormorant SC", serif; letter-spacing:.08em; }
+
+  .meter { position:fixed; left:0; right:0; z-index:8; height:0; border-top:1.5px dashed var(--gold); pointer-events:none; transition:opacity .4s; }
+  .meter b { position:absolute; right:12px; top:-30px; font:600 20px/1 "Cormorant SC", serif; color:var(--gold-ink); background:rgba(253,250,243,.9);
+             padding:5px 10px; border-radius:999px; border:1px solid var(--gold); }
+
+  .card { position:fixed; left:50%; top:50%; z-index:30; width:min(84vw, 340px); box-sizing:border-box; padding:30px 24px 22px; text-align:center;
+          background:var(--paper); border:1px solid var(--gold); outline:1px solid var(--gold-lt); outline-offset:-7px; box-shadow:0 18px 50px rgba(13,44,32,.35);
+          transform:translate(-50%,-50%); opacity:0; pointer-events:none; transition:opacity .5s, transform .6s cubic-bezier(.2,.8,.2,1); }
+  .card.show { opacity:1; pointer-events:auto; }
+  .card h2 { margin:0 0 4px; font:400 46px/1.15 "Pinyon Script", cursive; color:var(--gold-ink); }
+  .card p { margin:0 0 16px; font-style:italic; color:#4a5a51; }
+  .card small { display:block; margin:-8px 0 14px; font:11px/1.3 ui-monospace, Consolas, monospace; color:#999; }
+  .card button { cursor:pointer; background:var(--green); color:var(--ivory); border:0; padding:11px 22px; font:600 15px/1 "Cormorant SC", serif; letter-spacing:.08em; }
+  .card button.ghost { background:none; color:var(--ink); text-decoration:underline; text-decoration-color:var(--gold); }
+  /* entrance per variant */
+  .v-A .card { transform:translate(-50%,-42%); }  .v-A .card.show { transform:translate(-50%,-50%); }
+  .v-B .card { transform:translate(-50%,-50%) scale(.7); }  .v-B .card.show { transform:translate(-50%,-50%) scale(1); }
+  .v-C .card { transform:translate(-50%, 60vh); }  .v-C .card.show { transform:translate(-50%,-50%); }
+  .note { position:fixed; inset:auto 16px 40% 16px; z-index:30; background:var(--paper); border:1px solid var(--gold); padding:16px; text-align:center; }
+</style>
+</head>
+<body>
+<canvas id="cv" aria-hidden="true"></canvas>
+<div class="hint" id="hint"><span class="pill">Shake your phone</span><div class="sub">fill the screen with petals</div></div>
+<div class="meter" id="meter" hidden><b>0%</b></div>
+<div class="card" id="card" role="dialog" aria-labelledby="cardh">
+  <h2 id="cardh">You filled it!</h2>
+  <p>Shake again any time.</p>
+  <small id="cardstat"></small>
+  <button id="again">Fill again</button> <button class="ghost" id="close">Close</button>
+</div>
+<div class="hud" id="hud"></div>
+<button class="holdbtn" id="hold" title="Desktop / no-motion fallback: hold to send simulated shake events">Hold to shake<br><span style="font-weight:400;opacity:.75">(sim · or Space)</span></button>
+<nav class="bar" aria-label="Prototype variants"><button id="prev" aria-label="Previous variant">←</button><span class="lab" id="lab"></span><button id="next" aria-label="Next variant">→</button><button id="reset">↺</button></nav>
+
+<script>
+"use strict";
+/* ------------ knobs ------------ */
+const Q = new URLSearchParams(location.search);
+const VARIANTS = { A: "Pile + wind", B: "Glass + wiper", C: "Pile + meter + floor drop" };
+const V = VARIANTS[Q.get("variant")] ? Q.get("variant") : "A";
+const SECS = +Q.get("secs") || 30, SCALE = +Q.get("scale") || 1.2, DENS = +Q.get("dens") || 150, JOLT = +Q.get("jolt") || 12;
+document.body.classList.add("v-" + V);
+document.getElementById("lab").textContent = V + " · " + VARIANTS[V];
+const hudEl = document.getElementById("hud"); if (Q.get("hud") === "0") hudEl.hidden = true;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches && Q.get("rm") !== "ignore";
+
+/* ------------ variant switcher ------------ */
+const KEYS = Object.keys(VARIANTS);
+const goVariant = d => { Q.set("variant", KEYS[(KEYS.indexOf(V) + d + KEYS.length) % KEYS.length]); location.search = Q.toString(); };
+document.getElementById("prev").onclick = () => goVariant(-1);
+document.getElementById("next").onclick = () => goVariant(1);
+addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input,textarea,[contenteditable]")) return; if (e.key === "ArrowLeft") goVariant(-1); if (e.key === "ArrowRight") goVariant(1); });
+
+/* ------------ canvas + the still layer ------------ */
+const DPR = Math.min(2, devicePixelRatio || 1);
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const bake = document.createElement("canvas"), bctx = bake.getContext("2d");
+let W = 0, H = 0;
+const SHEET = new Image(), CELLPX = 96, NPET = 8; SHEET.src = "petals.webp";
+const TONE = () => { const r = Math.random(); return r < .3 ? 0 : r < .55 ? 1 : r < .75 ? 2 : 3; };
+
+/* ------------ game state ------------ */
+let state = "idle";            // idle → fill → sweep → card
+let air = [], loose = [];      // falling petals; loose petals thrown about by the sweep
+let recs = [], tintA = 1;
+let stamped = 0, shakeTime = 0, acc = 0, fill = 0, sweepT = 0, sweepBands = null, doneAt = 0;
+const COLW = 3; let cols = null;            // A/C: pile height per 3 px column
+const GCELL = 12; let grid = null, gw = 0, gh = 0, covered = 0, newPer = 3;   // B: which 12 px cells of the glass are covered
+
+const size = () => {
+  W = innerWidth; H = innerHeight;
+  cv.width = bake.width = Math.round(W * DPR); cv.height = bake.height = Math.round(H * DPR);
+  cv.style.width = W + "px"; cv.style.height = H + "px";
+  reset();
+};
+function reset() {
+  air = []; loose = []; recs = []; tintA = 1; stamped = 0; shakeTime = 0; acc = 0; fill = 0; state = "idle"; sweepBands = null;
+  bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, bake.width, bake.height);
+  cols = new Float32Array(Math.ceil(W / COLW) + 1);
+  gw = Math.ceil(W / GCELL); gh = Math.ceil(H / GCELL); grid = new Uint8Array(gw * gh); covered = 0; newPer = 3;
+  document.getElementById("card").classList.remove("show");
+  document.getElementById("hint").classList.remove("gone");
+  const m = document.getElementById("meter"); m.hidden = V !== "C"; m.style.opacity = 1; m.style.top = H + "px";
+}
+addEventListener("resize", size);
+
+/* ------------ shake detection (ticket 03): a jolt = change of more than JOLT m/s² between samples; shaking = 3 jolts within 1 s ------------ */
+let lastA = null, jolts = [], lastJolt = 0, motionEvents = 0;
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity || e.acceleration;
+  if (!a || a.x == null) return;
+  motionEvents++;
+  const now = performance.now();
+  if (lastA) {
+    const d = Math.hypot(a.x - lastA.x, a.y - lastA.y, (a.z || 0) - (lastA.z || 0));
+    if (d > JOLT && now - lastJolt > 60) { jolts.push(now); lastJolt = now; }
+  }
+  lastA = { x: a.x, y: a.y, z: a.z };
+}
+const shakingNow = now => { while (jolts.length && now - jolts[0] > 1000) jolts.shift(); return jolts.length >= 3; };
+addEventListener("devicemotion", onMotion, { passive: true });
+
+/* iPhone: motion needs a tap to ask (the real site's first tap already asks for tilt, which covers motion) */
+const needsAsk = typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function";
+if (needsAsk && !reduced) {
+  const s = document.createElement("div"); s.className = "start"; s.innerHTML = '<span class="pill">Tap to start</span>'; document.body.appendChild(s);
+  s.addEventListener("click", () => {
+    DeviceMotionEvent.requestPermission().catch(() => {}).finally(() => s.remove());
+    if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(() => {});
+  }, { once: true });
+}
+
+/* simulated shake: sends real devicemotion events (4 swings a second, ±18 m/s²) so the detector above is what gets tested */
+let simOn = false, simT = 0;
+function simTick(now) {
+  if (!simOn) return;
+  const x = Math.floor(now / 125) % 2 ? 18 : -18, init = { accelerationIncludingGravity: { x, y: 9.8, z: 0 }, interval: 16 };
+  let ev; try { ev = new DeviceMotionEvent("devicemotion", init); } catch (_) { ev = null; }
+  if (ev && ev.accelerationIncludingGravity) dispatchEvent(ev); else onMotion(init);
+}
+const holdBtn = document.getElementById("hold");
+const simSet = on => { simOn = on; holdBtn.classList.toggle("on", on); };
+holdBtn.addEventListener("pointerdown", e => { e.preventDefault(); holdBtn.setPointerCapture(e.pointerId); simSet(true); });
+["pointerup", "pointercancel", "lostpointercapture"].forEach(t => holdBtn.addEventListener(t, () => simSet(false)));
+addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); simSet(true); } });
+addEventListener("keyup", e => { if (e.code === "Space") simSet(false); });
+window.__sim = on => { const st = document.querySelector(".start"); if (st) st.remove(); simSet(on); };   // for automated tests
+
+/* ------------ how fast petals come ------------ */
+const R = () => 8.5 * SCALE;
+function rate() {   // petals per second of shaking
+  if (V === "B") { const left = gw * gh - covered; return left / newPer / Math.max(2, SECS - shakeTime); }
+  return W * H / DENS / SECS;
+}
+function spawn() {
+  const r = R(), base = { cx: Math.random() * NPET | 0, cy: TONE(), a: Math.random() * 6.28, av: (Math.random() - .5) * .1, fl: Math.random() * 6.28, fv: .05 + Math.random() * .08, r };
+  if (V === "B") {   // aim at a glass cell that is still bare
+    let k = 0, x, y;
+    do { x = Math.random() * W; y = Math.random() * H; k++; } while (k < 12 && grid[Math.floor(y / GCELL) * gw + Math.floor(x / GCELL)]);
+    air.push({ ...base, x, y, t: 0, dur: .32 + Math.random() * .12 });
+  } else {
+    air.push({ ...base, x: Math.random() * W, y: -20 - Math.random() * 30, vx: (Math.random() - .5) * 1.2, vy: 2 + Math.random() * 2.5, ph: Math.random() * 6.28 });
+  }
+}
+function stamp(p, ex) {
+  const s = (ex && ex.scale) || 1, w = p.r * 3.2 * DPR * s, c = Math.cos(p.a), sn = Math.sin(p.a), f = .35 + .65 * Math.abs(Math.cos(p.fl));
+  bctx.setTransform(c * f, sn * f, -sn, c, p.x * DPR, p.y * DPR);
+  bctx.drawImage(SHEET, p.cx * CELLPX, p.cy * CELLPX, CELLPX, CELLPX, -w / 2, -w / 2, w, w);
+  stamped++; recs.push({ x: p.x, y: p.y, a: p.a, fl: p.fl, cx: p.cx, cy: p.cy, r: p.r });
+}
+function drawPetal(p, alpha, s) {
+  const w = p.r * 3.2 * DPR * (s || 1), c = Math.cos(p.a), sn = Math.sin(p.a), f = .35 + .65 * Math.abs(Math.cos(p.fl));
+  ctx.globalAlpha = alpha; ctx.setTransform(c * f, sn * f, -sn, c, p.x * DPR, p.y * DPR);
+  ctx.drawImage(SHEET, p.cx * CELLPX, p.cy * CELLPX, CELLPX, CELLPX, -w / 2, -w / 2, w, w);
+}
+
+/* ------------ A/C: the pile ------------ */
+const colAt = x => Math.max(0, Math.min(cols.length - 1, Math.floor(x / COLW)));
+function land(p) {
+  const r = p.r, i0 = colAt(p.x - r * 1.1), i1 = colAt(p.x + r * 1.1), n = i1 - i0 + 1, dh = DENS / (n * COLW);
+  p.y = H - cols[colAt(p.x)] - Math.random() * r * .4; p.fl = Math.random() < .5 ? 0 : Math.PI * .15;   // lies nearly flat
+  stamp(p);
+  for (let i = i0; i <= i1; i++) cols[i] = Math.min(H + 20, cols[i] + dh);
+}
+function relax() {   // a heap slides down to its neighbours: the pile rises like a tide, with soft bumps
+  const lim = COLW * 1.4;
+  for (let pass = 0; pass < 2; pass++) for (let i = 0; i < cols.length - 1; i++) {
+    const d = cols[i] - cols[i + 1];
+    if (Math.abs(d) > lim) { const m = (Math.abs(d) - lim) / 2 * Math.sign(d); cols[i] -= m; cols[i + 1] += m; }
+  }
+}
+function pileFill() { let s = 0, lo = Infinity; for (const h of cols) { s += Math.min(H, h); lo = Math.min(lo, h); } return { mean: s / cols.length / H, low: lo }; }
+
+/* ------------ B: the glass ------------ */
+function stick(p) {
+  stamp(p);
+  const rr = p.r * 1.05; let fresh = 0;
+  for (let gy = Math.floor((p.y - rr) / GCELL); gy <= Math.floor((p.y + rr) / GCELL); gy++)
+    for (let gx = Math.floor((p.x - rr) / GCELL); gx <= Math.floor((p.x + rr) / GCELL); gx++) {
+      if (gx < 0 || gy < 0 || gx >= gw || gy >= gh) continue;
+      const cx = (gx + .5) * GCELL - p.x, cy = (gy + .5) * GCELL - p.y;
+      if (cx * cx + cy * cy > rr * rr) continue;
+      const k = gy * gw + gx; if (!grid[k]) { grid[k] = 1; covered++; fresh++; }
+    }
+  newPer += (Math.max(.5, fresh) - newPer) * .05;
+}
+
+/* ------------ the sweep ------------ */
+function startSweep() {
+  state = "sweep"; sweepT = 0; doneAt = shakeTime;
+  try { navigator.vibrate && navigator.vibrate(40); } catch (_) {}   // Android only; never on iPhone (ticket 03)
+  const n = V === "C" ? 12 : 64;
+  sweepBands = Array.from({ length: n }, (_, i) => V === "C"
+    ? { d: Math.abs(i - (n - 1) / 2) / n * .35 + Math.random() * .05, x: (Math.random() - .5) * 30, rot: (Math.random() - .5) * .25 }
+    : { d: (i / n) * .45 + Math.random() * .03, wob: i * .35 });
+  if (V === "C") document.getElementById("meter").style.opacity = 0;
+  if (V !== "B") {
+    const pick = recs.length <= 250 ? recs : Array.from({ length: 250 }, () => recs[Math.random() * recs.length | 0]);   // 250 petals tumble on their own; the rest move as one picture
+    loose = pick.map(r => V === "A"
+      ? { ...r, d: Math.random() * .12, vx: 1 + Math.random() * 2, vy: 0, ax: .45 + Math.random() * .5, av: (Math.random() - .5) * .25, fv: .08 + Math.random() * .12, life: 1, sw: true }
+      : { ...r, d: Math.random() * .06, vx: (r.x - W / 2) / W * 1.5 + (Math.random() - .5), vy: -Math.random() * 1.5, ax: 0, av: (Math.random() - .5) * .15, fv: .05 + Math.random() * .1, life: 1, sw: true });
+  }
+}
+function sweepLoose(x, y, vx, vy) { loose.push({ x, y, vx, vy, r: R(), cx: Math.random() * NPET | 0, cy: TONE(), a: Math.random() * 6.28, av: (Math.random() - .5) * .3, fl: Math.random() * 6.28, fv: .1 + Math.random() * .1, life: 1 }); }
+function showCard() {
+  state = "card";
+  document.getElementById("cardstat").textContent = "proto: " + doneAt.toFixed(1) + " s of shaking · " + stamped + " petals";
+  document.getElementById("card").classList.add("show");
+}
+document.getElementById("again").onclick = () => reset();
+document.getElementById("close").onclick = () => reset();
+document.getElementById("reset").onclick = () => reset();
+
+/* ------------ the frame ------------ */
+let last = 0, fpsFrames = 0, fpsT = 0, fps = 0, worst = 0, worstShow = 0, workAvg = 0, workSum = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const t0 = performance.now();
+  const dtms = last ? Math.min(100, now - last) : 16.7; last = now;
+  const dt = Math.min(2.5, dtms / 16.7), sec = dtms / 1000;
+  fpsFrames++; fpsT += dtms; worst = Math.max(worst, dtms);
+  simTick(now);
+
+  // shaking → petals
+  const shaking = shakingNow(now);
+  if (shaking && (state === "idle" || state === "fill")) {
+    if (state === "idle") { state = "fill"; document.getElementById("hint").classList.add("gone"); }
+    shakeTime += sec;
+    acc += rate() * sec * Math.min(1.15, .85 + jolts.length * .03);   // harder shaking is a little faster (8 jolts/s ≈ 1.09×)
+  }
+  if (state === "fill") { let k = 0; while (acc >= 1 && k++ < 40) { acc -= 1; spawn(); } } else acc = Math.min(acc, 2);
+
+  // falling petals
+  for (let i = air.length - 1; i >= 0; i--) {
+    const p = air[i];
+    if (V === "B") {
+      p.t += sec;
+      if (p.t >= p.dur) { stick(p); air.splice(i, 1); }
+    } else {
+      p.vy = Math.min(7, p.vy + .16 * dt); p.vx += Math.sin(now * .003 + p.ph) * .05 * dt; p.vx *= Math.pow(.98, dt);
+      p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.av * dt; p.fl += p.fv * dt;
+      if (p.x < p.r) p.x = p.r; if (p.x > W - p.r) p.x = W - p.r;
+      if (p.y + p.r * .3 >= H - cols[colAt(p.x)]) { land(p); air.splice(i, 1); }
+    }
+  }
+  if (V !== "B") relax();
+
+  // how full
+  if (state === "fill") {
+    if (V === "B") { fill = covered / (gw * gh); if (fill >= .975) startSweep(); }
+    else {
+      const f = pileFill(); fill = Math.min(1, f.mean);
+      if (V === "C") { const m = document.getElementById("meter"); m.style.top = (H - f.mean * H) + "px"; m.firstChild.textContent = Math.floor(fill * 100) + "%"; }
+      if (f.mean >= .995 || f.low >= H - 8) startSweep();
+    }
+  }
+
+  // draw
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, cv.width, cv.height);
+  if (state === "sweep") drawSweep(sec); else if (state !== "card") {
+    if (V !== "B" && stamped) {   // a soft blush under the pile so gaps between petals don't show the page through
+      ctx.fillStyle = "rgba(246,226,214,.55)"; ctx.beginPath(); ctx.moveTo(0, cv.height);
+      for (let i = 0; i < cols.length; i++) ctx.lineTo(i * COLW * DPR, (H - cols[i] + R() * 1.2) * DPR);
+      ctx.lineTo(cv.width, cv.height); ctx.fill();
+    }
+    ctx.drawImage(bake, 0, 0);
+  }
+  if (SHEET.complete && SHEET.naturalWidth) {
+    for (const p of air) {
+      if (V === "B") { const u = p.t / p.dur, s = .25 + .75 * (1 - Math.pow(1 - u, 3)) + Math.sin(u * Math.PI) * .25; drawPetal(p, Math.min(1, u * 2.5), s); }
+      else drawPetal(p, 1);
+    }
+    for (let i = loose.length - 1; i >= 0; i--) {
+      const p = loose[i];
+      if (p.sw) {
+        if (p.d > 0) { p.d -= sec; drawPetal(p, 1); continue; }
+        if (V === "A") { p.vx += p.ax * dt; p.vy += (-.12 + Math.sin(p.x * .02) * .1) * dt; p.life -= .006 * dt; } else { p.vy += .55 * dt; }
+        p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.av * dt; p.fl += p.fv * dt;
+        if (p.x > W + 40 || p.y > H + 40 || p.y < -60 || p.life <= 0) { loose.splice(i, 1); continue; }
+        drawPetal(p, 1); continue;
+      }
+      p.vy += .25 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.av * dt; p.fl += p.fv * dt; p.life -= .012 * dt;
+      if (p.life <= 0 || p.y > H + 40 || p.x > W + 40) { loose.splice(i, 1); continue; }
+      drawPetal(p, Math.min(1, p.life * 2));
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // numbers
+  workSum += performance.now() - t0;
+  if (fpsT >= 500) { fps = fpsFrames * 1000 / fpsT; workAvg = workSum / fpsFrames; worstShow = worst; fpsFrames = 0; fpsT = 0; worst = 0; workSum = 0; }
+  if (!hudEl.hidden) hudEl.textContent =
+    "variant " + V + "  " + state + (reduced ? "  (reduced motion)" : "") +
+    "\nfps " + fps.toFixed(0) + "  worst " + worstShow.toFixed(0) + " ms  work " + workAvg.toFixed(1) + " ms" +
+    "\nfalling " + air.length + "  landed " + stamped + "  loose " + loose.length +
+    "\nfill " + (fill * 100).toFixed(1) + "%  shaking " + shakeTime.toFixed(1) + " / " + SECS + " s" +
+    "\nrate " + rate().toFixed(0) + "/s  jolts/s " + jolts.length + "  motion ev " + motionEvents +
+    "\n" + W + "×" + H + " @" + DPR + "x  petal ×" + SCALE + "  dens " + DENS;
+}
+
+function drawTint() {   // a soft blush under the pile so gaps between petals don't show the page through
+  if (V === "B" || !stamped) return;
+  ctx.fillStyle = "rgba(246,226,214,.55)"; ctx.beginPath(); ctx.moveTo(0, cv.height);
+  for (let i = 0; i < cols.length; i++) ctx.lineTo(i * COLW * DPR, (H - cols[i] + R() * 1.2) * DPR);
+  ctx.lineTo(cv.width, cv.height); ctx.fill();
+}
+function drawSweep(sec) {
+  sweepT += sec;
+  const bw = bake.width, bh = bake.height;
+  if (V === "A") {   // wind: the whole pile slides off to the right, the top first (a shear), while 250 petals tumble off it
+    const t = Math.max(0, sweepT - .08), sh = bw * 1.9 * t * t;
+    ctx.globalAlpha = Math.max(0, 1 - sh / bw * 1.1);
+    ctx.setTransform(1, 0, -.45 * sh / bh, 1, sh, 0); drawTint(); ctx.drawImage(bake, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+    if (sweepT > 1.3) showCard();
+  } else if (V === "B") {   // wiper: a slanted edge crosses left to right, what it passes is gone, petals spill off its edge
+    const u = sweepT / .95, lean = W * .35, edge = y => -lean + (W + lean * 2) * u - (y / H) * lean;
+    ctx.save(); ctx.beginPath();
+    ctx.moveTo(Math.max(0, edge(0)) * DPR, 0); ctx.lineTo(bw, 0); ctx.lineTo(bw, bh); ctx.lineTo(Math.max(0, edge(H)) * DPR, bh); ctx.closePath(); ctx.clip();
+    ctx.drawImage(bake, 0, 0); ctx.restore();
+    for (let k = 0; k < 4; k++) { const y = Math.random() * H, x = edge(y); if (x > 0 && x < W) sweepLoose(x, y, 4 + Math.random() * 5, -1 + Math.random() * 2); }
+    if (u >= 1) { showCard(); }
+  } else {           // floor opens: the whole pile drops off the bottom, 250 petals tumble apart from it
+    const t = Math.max(0, sweepT - .05), dy = .5 * 2600 * t * t * DPR;
+    ctx.setTransform(1, 0, 0, 1, 0, dy); drawTint(); ctx.drawImage(bake, 0, 0); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (sweepT > 1.1) showCard();
+  }
+  // the blush under the pile leaves with it
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+if (reduced) {
+  const n = document.createElement("div"); n.className = "note";
+  n.innerHTML = "Reduced motion is on: the petal game is off.<br><small>(prototype: add <code>?rm=ignore</code> to run it anyway)</small>";
+  document.body.appendChild(n); document.getElementById("hint").hidden = true;
+} else { size(); requestAnimationFrame(frame); }
+if (reduced) size();
+</script>
+</body>
+</html>
