@@ -17,6 +17,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
 <link rel="preload" href="images/art/monogram-gold.webp" as="image">
+<!-- the 3D curtain: its files start downloading as the page opens, not after the page's own script has run -->
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+<link rel="modulepreload" href="vendor/three/three.core.js">
+<link rel="modulepreload" href="vendor/three/three.module.js">
+<link rel="modulepreload" href="vendor/three/addons/RoomEnvironment.js">
+<link rel="modulepreload" href="curtain3d.js">
+<!-- while it gets ready, a loading screen covers the gate (not with ?static=1, not with reduced motion) -->
+<script>(function () { let skip = false; try { skip = !!sessionStorage.getItem("aj-no-gate"); } catch (e) {}
+  if (!skip && !/[?&]static=1/.test(location.search) && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("c3d-wait"); })();</script>
 <link rel="preload" href="images/chapel-portrait-720.webp" as="image" media="(max-width:720px)">
 <link rel="preload" href="images/chapel-portrait-1200.webp" as="image" media="(min-width:721px)">
 <link rel="preload" href="assets/fonts/pinyon-script-400-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -1246,6 +1255,17 @@
   .gate.pulling { cursor:grab; }
   .gate { cursor:grab; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; } .gate.grab { cursor:grabbing; } .gate .seal { cursor:pointer; }
   /* the 3D curtain (curtain3d.js): once it draws, the flat silk, rod and rings step aside; they stay as the fallback */
+  /* the loading screen over the gate while the 3D curtain gets ready; it fades away to show the curtain */
+  .gate-load { position:absolute; inset:0; z-index:8; display:none; place-content:center; justify-items:center; gap:14px;
+    background:#f6f1e4 url("images/art/paper.webp") 0 0 / 256px; transition:opacity .7s ease, visibility 0s .7s; }
+  html.c3d-wait .gate-load, .gate-load.out { display:grid; }
+  .gate-load.out { opacity:0; visibility:hidden; }
+  .gate-load img { width:64px; height:auto; animation:loadGlow 1.8s ease-in-out infinite; }
+  .gate-load p { margin:0; font:400 clamp(2rem,7vw,2.8rem)/1.1 var(--script); color:var(--gold-ink); }
+  .gate-load i { position:relative; width:120px; height:1px; background:rgba(184,149,90,.3); overflow:hidden; }
+  .gate-load i::after { content:""; position:absolute; inset:0 auto 0 0; width:40%; background:linear-gradient(90deg, transparent, var(--gold), transparent); animation:loadLine 1.4s ease-in-out infinite; }
+  @keyframes loadGlow { 0%,100% { opacity:.55; transform:scale(.96); } 50% { opacity:1; transform:scale(1); } }
+  @keyframes loadLine { from { transform:translateX(-100%); } to { transform:translateX(250%); } }
   .gate .c3d { position:absolute; inset:0; width:100%; height:100%; display:block; z-index:1; pointer-events:none; }
   .gate.g3d .cur, .gate.g3d .rod, .gate.g3d .rings, .gate.g3d .val { display:none; }
   .gate.pulling .cur { transition:none; }
@@ -1265,7 +1285,6 @@
   .seal text { display:none; }   /* a small seal: too small for the rim lettering, so only the wax and monogram */
   @media (min-width:700px) { .seal { width:70px; height:70px; } .seal img { height:26px; } }
 </style>
-<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1316,6 +1335,7 @@
 <!-- OPENING: an ivory silk curtain (olive with ?curtain=olive); tap the wax seal and it parts onto the invitation -->
 <div class="sun" id="sun" aria-hidden="true"></div>
 <div class="gate" id="gate">
+  <div class="gate-load" aria-hidden="true"><img src="images/art/monogram-gold.webp" alt="" width="526" height="614"><p>Joyce &amp; Albert</p><i></i></div>
   <div class="cur l" aria-hidden="true"><i class="sway"></i><i class="tie"></i></div>
   <div class="cur r" aria-hidden="true"><i class="sway"></i><i class="tie"></i></div>
   <div class="rod" aria-hidden="true"></div><div class="rings" id="rings" aria-hidden="true"></div>
@@ -1816,6 +1836,8 @@ const SCROLL = params.get("layout") === "scroll";
   m.lastElementChild.textContent = SCROLL ? "Page view" : "Scroll view";
   m.setAttribute("aria-label", SCROLL ? "Switch to page view: turn the pages one at a time" : "Switch to scroll view: the whole invitation on one long page");
   if (SCROLL) m.firstElementChild.innerHTML = '<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>';
+  // switching views: the guest has already opened the curtain, so the other view opens without it (this tab, this once)
+  m.addEventListener("click", () => { try { sessionStorage.setItem("aj-no-gate", "1"); } catch (e) {} });
 })();
 document.documentElement.classList.toggle("scroll", SCROLL);
 const ones = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
@@ -2061,10 +2083,10 @@ route();
 })();
 
 /* ================= OPENING CURTAIN ================= */
-const staticMode = params.has("static");
+const staticMode = params.has("static") || (() => { try { const v = sessionStorage.getItem("aj-no-gate"); sessionStorage.removeItem("aj-no-gate"); return !!v; } catch (e) { return false; } })();   // ?static=1, or just switched views
 (function () {
   const gate = $("gate");
-  if (staticMode) { gate.remove(); $("sun").remove(); return; }
+  if (staticMode) { gate.remove(); $("sun").remove(); document.documentElement.classList.remove("c3d-wait"); return; }
   if (params.get("curtain") === "olive") gate.classList.add("olive");
   if (guestName) { $("gateDear").textContent = "Dear " + guestName + ","; $("gateDear").hidden = false; }
   document.documentElement.classList.add("gated");
@@ -3298,12 +3320,18 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
    No WebGL or reduced motion: the CSS curtain below stays, with its own gentle sway. */
 (function () {
   const g = $("gate");
-  if (!g || reduced) return;
+  if (!g || reduced) { document.documentElement.classList.remove("c3d-wait"); return; }
   const sw = [...g.querySelectorAll(".sway")];
   // the real 3D curtain (curtain3d.js, Three.js): while it loads the flat silk below sways; if it cannot run, the WebGL flat cloth takes over
   // lite browsers (Messenger and the like, where most guests open the link) get it too, in a cheaper form: without it they saw flat stripes
-  import("./curtain3d.js").then(m => { if (g.isConnected && !m.start(g, { lite: LITE })) clothCurtain(g, sw); })
-    .catch(() => { if (g.isConnected) clothCurtain(g, sw); });
+  // the loading screen fades as soon as the first 3D frame is drawn; on a fallback at once; and after 6 seconds at most (the flat silk shows meanwhile)
+  const ready = () => { if (!document.documentElement.classList.contains("c3d-wait")) return;
+    const ld = g.querySelector(".gate-load"); if (ld) { ld.classList.add("out"); setTimeout(() => ld.remove(), 800); }
+    document.documentElement.classList.remove("c3d-wait"); };
+  g.addEventListener("c3dready", ready, { once: true });
+  setTimeout(ready, 6000);
+  import("./curtain3d.js").then(m => { if (g.isConnected && !m.start(g, { lite: LITE })) { clothCurtain(g, sw); ready(); } })
+    .catch(() => { if (g.isConnected) clothCurtain(g, sw); ready(); });
   // fallback: the plain CSS silk swings from the rod
   const st = sw.map(() => ({ x: 0, v: 0, b: 0, bv: 0 }));
   let lastX = null;

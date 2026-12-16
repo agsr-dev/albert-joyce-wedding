@@ -252,6 +252,7 @@ export function start(gate, opts = {}) {
 
   const gcs = getComputedStyle(gate);
   let acc = 0, prevT = 0;
+  let drawn = false;
   function frame(t) {
     if (!gate.isConnected) {   // the gate is gone: free the GPU
       panels.forEach(p => p.dispose()); rodGroup.traverse(o => o.geometry && o.geometry.dispose());
@@ -269,6 +270,7 @@ export function start(gate, opts = {}) {
     if (acc > STEP) acc = 0;
     panels.forEach(p => p.sync());
     renderer.render(scene, camera);
+    if (!drawn) { drawn = true; gate.dispatchEvent(new Event("c3dready")); }   // the first frame is on screen: the loading screen can go
     requestAnimationFrame(frame);
   }
   gate.classList.add("g3d");   // hides the flat CSS curtain, rod and rings
