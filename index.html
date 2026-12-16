@@ -945,6 +945,24 @@
   #wishes .wish-card .line-field { margin-bottom:14px; }
   #wishes .wish-card textarea { min-height:64px; }
   #wishes .wish-card::after { display:none; }   /* no lily watermark here: it needs extra room at the bottom */
+  /* under the name box: the name the envelope will carry, live as they type */
+  #wishes .wish-default { font:italic 400 .9375rem/1.35 var(--text); color:var(--ink-2); margin:6px 0 0; }
+  #wishes .wish-default b { font-weight:600; font-style:normal; }
+  /* Unlocked / Locked: two paper tiles, the chosen one ringed in gold */
+  #wishes .wish-lock { margin:0 0 12px; min-width:0; }
+  #wishes .wl-opts { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  #wishes .wl-o { position:relative; display:flex; align-items:center; gap:10px; min-height:58px; padding:8px 10px; border:1px solid rgba(184,150,90,.7); background:rgba(255,255,255,.35); cursor:pointer; }
+  #wishes .wl-o input { position:absolute; opacity:0; pointer-events:none; }
+  #wishes .wl-o svg { flex:none; width:26px; height:26px; fill:none; stroke:var(--green); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+  #wishes .wl-o span { display:grid; line-height:1.15; }
+  #wishes .wl-o b { font:600 .9375rem var(--caps); letter-spacing:.12em; color:var(--ink); }
+  #wishes .wl-o small { font:italic 400 .9375rem var(--text); color:var(--ink-2); }
+  #wishes .wl-o:has(input:checked) { border-color:var(--gold); background:rgba(255,255,255,.7); box-shadow:inset 0 0 0 1px var(--gold); }
+  #wishes .wl-o:has(input:focus-visible) { outline:1px solid var(--gold); outline-offset:3px; }
+  /* a locked envelope: a padlock on the wax seal */
+  #wishes .env.locked .seal::after { content:""; inset:16% 19% 15%; background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbf3df' stroke-width='2.8' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='1.5'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); }
+  .wish-dlg .wd-lock { margin:-6px 0 12px; font:italic 400 1rem var(--text); color:var(--ink-2); text-align:center; white-space:normal; }
+  .wish-dlg .wd-lock:empty { display:none; }
   #wishes .wish-fine { font:italic 400 .9375rem/1.35 var(--text); color:var(--ink-2); margin:0 0 12px; }
   /* "Seal my wish": the same green wax seal as the reply card, the words above it */
   #wishes .wish-send { margin:6px 0 0; padding:6px 0 4px; gap:8px; font-size:1.0625rem; }
@@ -970,9 +988,22 @@
   #wishes .wish-sub, #wishes .wish-empty { margin:12px 0 0; text-align:center; font:italic 400 1.0625rem var(--text); color:var(--on-green-2); }
   /* the board is a loose pile: envelopes lie where they fell (random, overlapping); hold one to drag it and it sweeps the others aside */
   #wishes .board { --ew:118px; position:relative; list-style:none; margin:20px 0 10px; padding:0; width:min(calc(100vw - 24px), 1240px); margin-left:50%; transform:translateX(-50%); height:300px; border-radius:8px;
-    background:radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.05), rgba(0,0,0,.18)); box-shadow:inset 0 2px 16px rgba(0,0,0,.38), inset 0 0 0 1px rgba(214,189,133,.18);
+    /* an emerald velvet board in a gilt frame: soft pile (SVG noise), a sheen across it, darker at the edges; the faint monogram, lilies
+       and gold fillet are ::after, the frame is ::before. Only images the page already loads: nothing new to download */
+    background:radial-gradient(ellipse at 50% 42%, transparent 35%, rgba(3,18,10,.5) 100%), linear-gradient(115deg, transparent 25%, rgba(220,255,235,.07) 45%, transparent 62%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .02 0 0 0 0 .1 0 0 0 0 .06 0 0 0 1.6 -.7'/%3E%3C/filter%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .7 0 0 0 0 .9 0 0 0 0 .78 0 0 0 1.5 -.92'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23v)'/%3E%3Crect width='100%' height='100%' filter='url(%23s)'/%3E%3C/svg%3E") 0 0/180px, radial-gradient(ellipse at 50% 40%, #22604a, #174a37 60%, #113a2a);
+    box-shadow:inset 0 0 0 1px rgba(50,34,8,.8), inset 0 0 0 3px rgba(232,206,140,.55), inset 0 0 0 4px rgba(50,34,8,.5), inset 0 10px 26px rgba(0,0,0,.5);
     touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
   @media (min-width:700px) { #wishes .board { --ew:172px; } }
+  /* the frame: a band of polished wood just outside the cork; masked so only the band shows (the envelopes stay on top) */
+  #wishes .board::before { content:""; position:absolute; inset:-12px; z-index:-1; border:12px solid transparent; border-radius:4px; pointer-events:none;
+    background:linear-gradient(180deg, rgba(255,250,225,.45), transparent 28%, transparent 72%, rgba(40,25,0,.35)) border-box,
+      repeating-linear-gradient(90deg, transparent 0 5px, rgba(120,88,30,.18) 5px 6px) border-box,
+      linear-gradient(135deg, #6e4f1c 0%, #c79f4c 14%, #f4e0a2 27%, #b48b3b 42%, #edd391 58%, #9a7632 76%, #dcbc6c 90%, #7d5c22 100%) border-box;
+    -webkit-mask:linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); }
+  /* the faint gold monogram in the middle, a gold lily sprig in two corners, and a fine gold line just inside the frame */
+  #wishes .board::after { content:""; position:absolute; inset:12px; z-index:-1; pointer-events:none; opacity:.38; border:1px solid #f0d999; border-radius:2px;
+    background:url("images/art/monogram-gold.webp") center / auto min(46%, 230px) no-repeat, url("images/art/lily-sprig.webp") left 14px bottom 12px / min(30%, 250px) auto no-repeat, url("images/art/lily-sprig.webp") right 14px top 12px / min(30%, 250px) auto no-repeat; }
+  @media (min-width:700px) { #wishes .board::before { inset:-16px; border-width:16px; border-radius:5px; } #wishes .board::after { inset:18px; } }
   /* under the board: tidy the pile into rows (newest first), or scatter it again */
   #wishes .board-bar { display:flex; justify-content:center; margin:4px 0 6px; }
   #wishes .board-bar[hidden] { display:none; }
@@ -1350,6 +1381,7 @@
   <symbol id="i-quill" viewBox="0 0 24 24"><path d="M20.5 3.5C12 4.5 7 10 5.5 19"/><path d="M20.5 3.5c-.6 6.5-5 11-11.8 11.6"/><path d="M12 9.5l-2.5 2.5"/><path d="M3.5 21l2-2"/></symbol>
   <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.4 4.2a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14.5 6l3.5 3.5"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-pile" viewBox="0 0 24 24"><path d="M6 4.5h12M5 8.5h14"/><rect x="4" y="12.5" width="16" height="8" rx=".6"/><path d="M4.3 12.8l7.7 4.4 7.7-4.4"/></symbol>
   <symbol id="i-rows" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="7" height="5" rx=".6"/><rect x="13.5" y="4.5" width="7" height="5" rx=".6"/><rect x="3.5" y="14.5" width="7" height="5" rx=".6"/><rect x="13.5" y="14.5" width="7" height="5" rx=".6"/></symbol>
   <symbol id="i-scatter" viewBox="0 0 24 24"><rect x="3" y="5" width="7" height="5" rx=".6" transform="rotate(-12 6.5 7.5)"/><rect x="13.5" y="3.5" width="7" height="5" rx=".6" transform="rotate(10 17 6)"/><rect x="7.5" y="14" width="7" height="5" rx=".6" transform="rotate(6 11 16.5)"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M7 11.5l5 5 5-5M5 20h14"/></symbol>
@@ -1752,8 +1784,8 @@
     <a class="wish-jump" id="wishJump" href="#wishCard" aria-expanded="false" aria-controls="wishCard"><svg class="bi" aria-hidden="true"><use href="#i-quill"/></svg>Write a wish</a>
     <p class="wish-sub">Tap an envelope to open it. Drag one to move it and dig through the pile</p>
     <ul class="board" id="wishBoard" aria-live="polite"></ul>
-    <div class="board-bar" id="wishSortBar" hidden><button class="wish-sort" id="wishSort" type="button" aria-pressed="false"><svg class="bi" aria-hidden="true"><use href="#i-rows"/></svg><span>Sort into rows</span></button></div>
-    <dialog class="wish-dlg" id="wishDlg" aria-labelledby="wishDlgFrom"><div class="letter"><div class="wd-media" id="wishDlgMedia"></div><p class="wd-count" id="wishDlgCount" aria-live="polite"></p><span id="wishDlgMsg"></span><cite id="wishDlgFrom"></cite></div><button type="button" class="wish-x" id="wishDlgX"><svg class="bi" aria-hidden="true"><use href="#i-close"/></svg>Close</button></dialog>
+    <div class="board-bar" id="wishSortBar" hidden><button class="wish-sort" id="wishSort" type="button" aria-pressed="false"><svg class="bi" aria-hidden="true"><use href="#i-pile"/></svg><span>Stack by name</span></button></div>
+    <dialog class="wish-dlg" id="wishDlg" aria-labelledby="wishDlgFrom"><div class="letter"><div class="wd-media" id="wishDlgMedia"></div><p class="wd-count" id="wishDlgCount" aria-live="polite"></p><p class="wd-lock" id="wishDlgLock"></p><span id="wishDlgMsg"></span><cite id="wishDlgFrom"></cite></div><button type="button" class="wish-x" id="wishDlgX"><svg class="bi" aria-hidden="true"><use href="#i-close"/></svg>Close</button></dialog>
     <p class="wish-empty" id="wishEmpty">No wishes yet. Be the first to leave one below.</p>
     <div class="ecard wish-card" id="wishCard" hidden>
       <form id="wishForm" novalidate>
@@ -1761,6 +1793,7 @@
           <label for="wishName">Your name</label>
           <input type="text" id="wishName" maxlength="80" autocomplete="name" placeholder="Input name (optional)">
           <p class="err" id="errWishName"></p>
+          <p class="wish-default" id="wishNameHint" aria-live="polite"></p>
         </div>
         <div class="line-field">
           <label for="wishMsg">Your wish</label>
@@ -1796,7 +1829,15 @@
           </div>
           <p class="err" id="errMedia" role="alert"></p>
         </div>
-        <p class="wish-fine">Your envelope goes on the board above right away, with your first name, for everyone to see.</p>
+        <!-- who may open the envelope: everyone (Unlocked) or only the couple (Locked: the words and media stay in the Sheet) -->
+        <fieldset class="wish-lock">
+          <legend>Who can open it?</legend>
+          <div class="wl-opts">
+            <label class="wl-o"><input type="radio" name="wishLock" value="open" checked><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/><path d="M12 15v2"/></svg><span><b>Unlocked</b><small>Everyone can read it</small></span></label>
+            <label class="wl-o"><input type="radio" name="wishLock" value="locked"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg><span><b>Locked</b><small>Only Albert &amp; Joyce</small></span></label>
+          </div>
+        </fieldset>
+        <p class="wish-fine" id="wishFine">Your envelope goes on the board above right away, for everyone to open.</p>
         <button type="submit" class="wax wish-send" id="wishSend"><span class="wax-in"><svg aria-hidden="true"><use href="#wax"/></svg><img src="images/art/monogram-gold.webp" alt="" width="526" height="614" loading="lazy"></span>Seal my wish</button>
         <progress class="wish-prog" id="wishProg" max="100" value="0" hidden></progress>
         <p class="wish-status" id="wishStatus" aria-live="polite"></p>
@@ -1842,6 +1883,11 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const params = new URLSearchParams(location.search);
 const guestName = (params.get("name") || "").trim().slice(0, 80);
 const inviteId = (params.get("id") || "").trim().slice(0, 40);
+/* one family member's own link: the family's link plus &me=<their name>. The page greets the family as usual;
+   their name fills the wish form, and a reply they send is marked as theirs ("Sent by" in the Sheet) */
+const me = (params.get("me") || "").trim().slice(0, 80);
+/* Albert & Joyce's own link: ?couple=<key>. The Sheet checks the key (kept only in the script's properties) and then sends locked wishes whole */
+const COUPLE = /^[a-f0-9]{32}$/.test(params.get("couple") || "") ? params.get("couple") : "";
 const seatsAsked = Math.min(20, Math.max(1, parseInt(params.get("seats") || "1", 10) || 1));
 /* two kinds of reply card: ?type=family (seats for a household: the guest says how many will come and names them)
    or ?type=single (one seat, for this guest alone). With no type, a link with more than one seat is a family card. */
@@ -1871,7 +1917,7 @@ function inWords(n) {
   return ones[Math.floor(n / 100)] + " hundred" + (n % 100 ? " and " + inWords(n % 100) : "");
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-if (guestName) { $("dear").textContent = "Dear " + guestName + ","; $("dear").hidden = false; }
+if (guestName) { $("dear").textContent = "Dear " + guestName.replace(/^The /, "") + ","; $("dear").hidden = false; }   // "The Bautista Family" → "Dear Bautista Family,"
 else $("nameField").hidden = false;
 $("seatsLine").textContent = FAMILY ? (seats === 1 ? "One (1) seat" : cap(inWords(seats)) + " (" + seats + ") seats") + " reserved for your family" : "One (1) seat reserved in your name";
 
@@ -2111,7 +2157,7 @@ const staticMode = params.has("static") || (() => { try { const v = sessionStora
   const gate = $("gate");
   if (staticMode) { gate.remove(); $("sun").remove(); document.documentElement.classList.remove("c3d-wait"); return; }
   if (params.get("curtain") === "olive") gate.classList.add("olive");
-  if (guestName) { $("gateDear").textContent = "Dear " + guestName + ","; $("gateDear").hidden = false; }
+  if (guestName) { $("gateDear").textContent = "Dear " + guestName.replace(/^The /, "") + ","; $("gateDear").hidden = false; }
   document.documentElement.classList.add("gated");
   const opened = () => document.dispatchEvent(new Event("gateopen"));
   const open = () => {
@@ -2665,6 +2711,10 @@ $("changeReply").addEventListener("click", () => { show($("done"), false); show(
    or, on another phone, from the Sheet (?reply=1 with the link's id and name; whichever was sent last wins) */
 const UNSURE_TAG = "[Not yet sure: call by 10 Jan] ";
 function summary(r) {
+  const who = r.sentBy && r.sentBy !== r.name ? " (sent by " + r.sentBy + ")" : "";   // a family member replied from their own link
+  return summaryText(r).replace(/^Your reply/, FAMILY && seats > 1 ? "Your family's reply" : "Your reply").replace(/\.$/, who + ".");
+}
+function summaryText(r) {
   const n = r.names && r.names.length ? ": " + r.names.join(", ") : "";
   if (r.response === "YES") return "Your reply: yes" + (FAMILY && seats > 1 ? ", " + r.count + " of " + seats + (seats === 1 ? " seat" : " seats") : "") + n + ".";
   if (r.response === "NO") return "Your reply: we cannot make it.";
@@ -2698,7 +2748,7 @@ if (SCRIPT_URL && inviteId) {
       const unsure = s.response === "OTHERS" && s.note.indexOf(UNSURE_TAG.trim()) === 0;
       const r = { response: s.response, other: s.response === "OTHERS" ? (unsure ? "UNSURE" : "NOTE") : "", count: s.response === "YES" ? s.total || seats : 0,
         names: s.names ? s.names.split(/\s*,\s*/).filter(Boolean) : [], note: unsure ? s.note.slice(UNSURE_TAG.trim().length).trim() : s.note,
-        proxyName: s.proxyName, proxyRel: s.proxyRel, name: s.name, at: s.at };
+        proxyName: s.proxyName, proxyRel: s.proxyRel, name: s.name, sentBy: s.sentBy, at: s.at };
       if (!$("formBody").hidden && choice) return;   // the guest is already filling in the form on this visit: leave it be
       try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {}
       fillReply(r);
@@ -2727,18 +2777,18 @@ form.addEventListener("submit", async e => {
     total_guests: choice === "YES" ? String(FAMILY ? count : 1) : response === "PROXY" ? "1" : "0",
     proxy_name: response === "PROXY" ? $("proxyName").value.trim() : "",
     proxy_relationship: response === "PROXY" ? $("proxyRel").value.trim() : "",
-    note: (unsure ? UNSURE_TAG : "") + $("note").value.trim(), page: location.href.split(/[?#]/)[0]
+    note: (unsure ? UNSURE_TAG : "") + $("note").value.trim(), page: location.href.split(/[?#]/)[0], sent_by: me || name
   });
   $("submit").disabled = true; $("status").textContent = "Sending…";
   try {
     if (SCRIPT_URL) {
       await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: data });
       const sent = { response, other: choice === "OTHERS" ? other : "", count: choice === "YES" ? (FAMILY ? count : 1) : 0, names: extras, note: $("note").value.trim(),
-        proxyName: $("proxyName").value.trim(), proxyRel: $("proxyRel").value.trim(), name, at: Date.now() };
+        proxyName: $("proxyName").value.trim(), proxyRel: $("proxyRel").value.trim(), name, sentBy: me || name, at: Date.now() };
       try { localStorage.setItem(KEY, JSON.stringify(sent)); } catch (err) {}
       $("doneSum").textContent = summary(sent); show($("doneSum"), true);
       const wish = $("rsvpWish").value.trim();
-      if (wish && window.sendWish) { await window.sendWish(name, wish); $("rsvpWish").value = ""; show($("rsvpWishWrap"), false); }
+      if (wish && window.sendWish) { await window.sendWish(me || name, wish); $("rsvpWish").value = ""; show($("rsvpWishWrap"), false); }
       $("status").textContent = ""; showDone(unsure ? "UNSURE" : response, false); if (response !== "NO") petals();
     } else {
       console.log("Preview mode, SCRIPT_URL is empty:", Object.fromEntries(data));
@@ -2755,12 +2805,24 @@ form.addEventListener("submit", async e => {
 (() => {
   const board = $("wishBoard"), WKEY = "aj-wishes";
   if (!board) return;
-  if (guestName) $("wishName").value = guestName;
+  // the name box starts empty ("Input name (optional)"); the Sheet still learns which invitation, and which family member, sent the wish
   const SENT = "aj-wish-sent";   // once a wish is sealed, the card goes away on this phone
   // jump down to the card (the hash would turn the page, so scroll instead)
   $("wishJump").addEventListener("click", e => { e.preventDefault(); $("wishCard").hidden = false; $("wishJump").setAttribute("aria-expanded", "true"); $("wishCard").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); setTimeout(() => $("wishName").value ? $("wishMsg").focus({ preventScroll: true }) : $("wishName").focus({ preventScroll: true }), reduced ? 0 : 500); });
+  if (COUPLE) document.querySelector("#wishes .wish-sub").textContent = "Your own view: locked envelopes open for you two. Guests see only the padlock";
   const mine = () => { try { return JSON.parse(localStorage.getItem(WKEY)) || []; } catch (e) { return []; } };
-  const short = n => { const w = n.trim().split(/\s+/); return w.length > 1 ? w[0] + " " + w[w.length - 1][0].toUpperCase() + "." : w[0]; };
+  // as the Sheet does it: "Bautista Family" stays whole; a person is first name + last initial, titles skipped ("Mrs. Elaine D. Bautista" -> "Elaine B.")
+  const TITLES = /^(mr|mrs|ms|miss|mx|dr|dra|engr|atty|arch|pastor|pastora|ptr|rev|fr|sr|hon|prof|sir|madam)\.?$/i;
+  const short = n => {
+    n = String(n || "").trim(); if (!n) return "";
+    if (/ Family$/i.test(n)) return n.replace(/^The /i, "");
+    let w = n.split(/\s+/); while (w.length > 1 && TITLES.test(w[0])) w = w.slice(1);
+    return w.length > 1 ? w[0] + " " + w[w.length - 1][0].toUpperCase() + "." : w[0];
+  };
+  // the line under the name box: what the envelope will say, from the typed name, else this link's member or family
+  const nameHint = () => { const b = document.createElement("b"); b.textContent = short($("wishName").value || me || guestName) || "A guest";
+    const h = $("wishNameHint"); h.textContent = "Your envelope will say \u201Cfrom "; h.append(b, "\u201D"); };
+  $("wishName").addEventListener("input", nameHint); nameHint();
   const hash = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
   let approved = [], items = [], zTop = 1, st = null, noClick = false, sorted = false;
   const OPENED = "aj-wish-opened";   // which envelopes this phone has opened, so they keep their opened look
@@ -2796,21 +2858,25 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
   };
   const env = (w, own) => {
     const ks = kindsOf(w), first = (w.items && w.items[0]) || {};
-    const h = hash(w.name + w.message + (first.file || w.file || "")), key = String(h), li = document.createElement("li");
-    const tilt = ((rnd(h, 3) - .5) * 34).toFixed(1) + "deg"; li.dataset.tilt = tilt; li.style.setProperty("--r", sorted ? "0deg" : tilt);
-    const b = document.createElement("button"); b.type = "button"; b.className = "env" + (opened.has(key) ? " opened" : "");
+    const h = hash((w.wid || "") + w.name + w.message + (first.file || w.file || "")), key = String(h), li = document.createElement("li");
+    const tilt = ((rnd(h, 3) - .5) * 34).toFixed(1) + "deg"; li.dataset.tilt = tilt; li.style.setProperty("--r", sorted ? (parseFloat(tilt) / 12).toFixed(1) + "deg" : tilt);
+    const b = document.createElement("button"); b.type = "button"; b.className = "env" + (opened.has(key) ? " opened" : "") + (w.locked ? " locked" : "");
     b.innerHTML = '<span class="peek" aria-hidden="true"></span><span class="seal" aria-hidden="true"></span><span class="seal2" aria-hidden="true"></span><span class="from">from<b></b></span>' + (KIND_ICON[ks[0]] ? '<span class="kind" aria-hidden="true"><svg viewBox="0 0 24 24">' + KIND_ICON[ks[0]] + "</svg>" + (ks.length > 1 ? "<i>" + ks.length + "</i>" : "") + "</span>" : "");
     b.querySelector("b").textContent = w.name || "A guest";   // a wish sent without a name
-    b.setAttribute("aria-label", "Wish from " + (w.name || "a guest") + (ks.length ? ", with " + kindsText(ks) : "") + ". Tap to open");
+    b.setAttribute("aria-label", (w.locked ? "Locked wish from " : "Wish from ") + (w.name || "a guest") + (ks.length ? ", with " + kindsText(ks) : "") + (w.locked && !own && !COUPLE ? ". Only Albert and Joyce can read it" : ". Tap to open"));
     b.addEventListener("click", () => {
       if (noClick) return;
-      $("wishDlgMsg").textContent = w.message; $("wishDlgFrom").textContent = w.name; fillMedia(w);
+      // a locked wish: others see only who sealed it; the writer, on their own phone, still sees what they wrote; the couple's link opens all
+      const shut = w.locked && !own && !COUPLE;
+      $("wishDlgMsg").textContent = shut ? "This wish is sealed for Albert & Joyce. Only they can open it." : w.message; $("wishDlgFrom").textContent = w.name || "A guest";
+      $("wishDlgLock").textContent = w.locked && COUPLE && !own ? "Locked: only you two can read this." : w.locked && own ? "Locked: only you and Albert & Joyce can read this." : "";
+      if (shut) $("wishDlgMedia").replaceChildren(), $("wishDlgCount").textContent = ""; else fillMedia(w);
       const d = $("wishDlg"); d.classList.toggle("wide", $("wishDlgMedia").children.length > 0); d.querySelector(".letter").scrollTop = 0; d.showModal ? d.showModal() : d.setAttribute("open", "");
       li.style.zIndex = ++zTop;
       if (!opened.has(key)) { opened.add(key); b.classList.add("opened"); try { localStorage.setItem(OPENED, JSON.stringify([...opened].slice(-400))); } catch (e) {} }
     });
     li.appendChild(b);
-    return { li, fx: rnd(h, 1), fy: rnd(h, 2), x: 0, y: 0 };
+    return { li, fx: rnd(h, 1), fy: rnd(h, 2), x: 0, y: 0, name: String(w.name || "A guest").toLowerCase(), own: own ? 1 : 0 };
   };
   const closeDlg = () => { const d = $("wishDlg"); d.close ? d.close() : d.removeAttribute("open"); };
   $("wishDlg").addEventListener("close", () => $("wishDlgMedia").replaceChildren());   // stops a playing video or voice
@@ -2822,12 +2888,16 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
     W = board.clientWidth; if (!W || !items.length) return;
     ew = items[0].li.offsetWidth; eh = ew * 2 / 3;
     const n = items.length, wide = W >= 600;
-    if (sorted) {   // neat rows, newest first, centred; the board grows to hold every row
-      const g = wide ? 26 : 14, pad = wide ? 30 : 14, cols = Math.max(1, Math.floor((W - pad * 2 + g) / (ew + g))), rows = Math.ceil(n / cols);
-      const x0 = (W - (Math.min(cols, n) * (ew + g) - g)) / 2;
-      H = Math.round(Math.max(wide ? 460 : 380, pad * 2 + rows * (eh + g) - g + 16));
+    if (sorted) {   // piles, A to Z down each pile (the guest's own envelopes first): each envelope lies over the top of the next, so every name strip shows
+      const g = wide ? 26 : 12, pad = wide ? 30 : 14, cols = Math.max(1, Math.min(n, Math.floor((W - pad * 2 + g) / (ew + g)))), per = Math.ceil(n / cols);
+      const step = Math.round(Math.max(eh * .42, wide ? 50 : 42));   // just enough to show "from" and the name below the envelope above
+      const used = Math.ceil(n / per), x0 = (W - (used * (ew + g) - g)) / 2;   // centre the piles actually used
+      H = Math.round(Math.max(wide ? 460 : 380, pad * 2 + eh + (per - 1) * step + 16));
       board.style.height = H + "px";
-      items.forEach((it, k) => { it.x = x0 + (k % cols) * (ew + g); it.y = pad + Math.floor(k / cols) * (eh + g); place(it); });
+      items.slice().sort((a, b) => (b.own - a.own) || a.name.localeCompare(b.name)).forEach((it, k) => {
+        it.x = x0 + Math.floor(k / per) * (ew + g) + (rnd(k + 1, 7) - .5) * 8; it.y = pad + (k % per) * step;
+        it.li.style.zIndex = n - k; place(it);
+      });
       return;
     }
     H = Math.round(Math.max(wide ? 460 : 380, Math.min(wide ? 820 : 680, (wide ? 300 : 240) + n * (wide ? 14 : 18))));
@@ -2836,12 +2906,16 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
   };
   const draw = () => {
     const same = w => w.message.trim() + "|" + kindsOf(w).join(",");
-    const seen = new Set(approved.map(same));
-    let own = mine(); const left = own.filter(w => !seen.has(same(w)));
-    if (left.length !== own.length) try { localStorage.setItem(WKEY, JSON.stringify(left)); } catch (e) {}
-    const mineItems = left.map(w => env({ name: short(w.name), message: w.message, media: kindsOf(w) }, true));
+    const seen = new Set(approved.filter(w => !w.locked).map(same)), seenIds = new Set(approved.map(w => w.wid).filter(Boolean));
+    let own = mine(); const left = own.filter(w => !(w.wid && seenIds.has(w.wid)) && !(!w.locked && seen.has(same(w))));
+    // forget the envelopes the Sheet now shows, except a locked one: this phone keeps its words for its writer
+    const keep = own.filter(w => left.includes(w) || (w.locked && w.wid && seenIds.has(w.wid)));
+    if (keep.length !== own.length) try { localStorage.setItem(WKEY, JSON.stringify(keep)); } catch (e) {}
+    const mineItems = left.map(w => env({ name: short(w.name), message: w.message, media: kindsOf(w), locked: !!w.locked, wid: w.wid }, true));
     mineItems.forEach((it, k) => { it.fx = .5 + (k ? (rnd(k, 5) - .5) * .3 : 0); it.fy = .45; });   // the guest's own envelope lands in the middle, on top
-    items = [...mineItems, ...approved.map(w => env(w, false))];
+    // the writer's own locked wish comes back from the Sheet without its words: this phone fills them in again, and only for its writer
+    const ownWords = {}; own.forEach(w => { if (w.wid) ownWords[w.wid] = w.message; });
+    items = [...mineItems, ...approved.map(w => w.locked && w.wid && ownWords[w.wid] != null ? env(Object.assign({}, w, { message: ownWords[w.wid] }), true) : env(w, false))];
     items.forEach(it => { it.f0x = it.fx; it.f0y = it.fy; });   // "Scatter again" goes back to this spread
     const n = items.length; zTop = n + 1;
     items.forEach((it, k) => { it.li.style.zIndex = n - k; });   // newest on top of the pile
@@ -2852,11 +2926,12 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
   $("wishSort").addEventListener("click", () => {
     sorted = !sorted;
     const btn = $("wishSort"); btn.setAttribute("aria-pressed", sorted);
-    btn.querySelector("use").setAttribute("href", sorted ? "#i-scatter" : "#i-rows");
-    btn.querySelector("span").textContent = sorted ? "Scatter again" : "Sort into rows";
-    items.forEach(it => {
-      it.li.style.setProperty("--r", sorted ? "0deg" : it.li.dataset.tilt);
-      if (!sorted) { it.fx = it.f0x; it.fy = it.f0y; }
+    btn.querySelector("use").setAttribute("href", sorted ? "#i-scatter" : "#i-pile");
+    btn.querySelector("span").textContent = sorted ? "Scatter again" : "Stack by name";
+    const n = items.length;
+    items.forEach((it, k) => {
+      it.li.style.setProperty("--r", sorted ? (parseFloat(it.li.dataset.tilt) / 12).toFixed(1) + "deg" : it.li.dataset.tilt);   // the pile keeps a hint of its tilt
+      if (!sorted) { it.fx = it.f0x; it.fy = it.f0y; it.li.style.zIndex = n - k; }
     });
     layout();
   });
@@ -2904,11 +2979,11 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
       loaded = true;
       const F = ["Maria", "Jose", "Ana", "Mark", "Grace", "Paolo", "Carla", "Ricky", "Bea", "Miguel", "Liza", "Ramon", "Joy", "Carlo", "Nina", "Leo", "Pia", "Tony", "Rhea", "Dan"], L = "SRCBGTMRFV";
       const M = ["Congratulations to you both!", "May your home be filled with laughter and grace.", "God bless your marriage.", "Cheers to forever!", "Wishing you a lifetime of love, patience and adventure together.", "So happy for you two!", "Praying for a marriage built on faith.", "Best wishes from all of us!"];
-      approved = Array.from({ length: Math.min(demo, 300) }, (_, i) => ({ name: F[i % F.length] + (i % 3 ? " " + L[i % L.length] + "." : ""), message: M[(i * 7) % M.length] + " (test " + (i + 1) + ")", at: -i, items: i % 5 !== 2 ? [] : Array.from({ length: i % 10 === 2 ? 3 : 1 }, (_, k) => ({ media: "photo", src: "images/thumbs/photo-" + ((i + k) % 2 + 1) + ".webp" })) }));
+      approved = Array.from({ length: Math.min(demo, 300) }, (_, i) => ({ name: F[i % F.length] + (i % 3 ? " " + L[i % L.length] + "." : ""), message: M[(i * 7) % M.length] + " (test " + (i + 1) + ")", at: -i, locked: i % 4 === 3, items: i % 5 !== 2 ? [] : Array.from({ length: i % 10 === 2 ? 3 : 1 }, (_, k) => ({ media: "photo", src: "images/thumbs/photo-" + ((i + k) % 2 + 1) + ".webp" })) }));
       return draw();
     }
     if (!SCRIPT_URL) return; loaded = true;
-    try { const j = await (await fetch(SCRIPT_URL + "?wishes=1")).json(); approved = Array.isArray(j.wishes) ? j.wishes.filter(w => w && w.name).map(w => ({ name: String(w.name), message: String(w.message || ""), at: w.at, items: (Array.isArray(w.items) ? w.items : w.media ? [{ media: w.media, file: w.file }] : []).filter(x => x && KIND_ICON[x.media] && /^[-\w]{20,}$/.test(x.file || "")).slice(0, 10).map(x => ({ media: x.media, file: x.file })) })) : []; } catch (e) { loaded = false; }
+    try { const j = await (await fetch(SCRIPT_URL + "?wishes=1" + (COUPLE ? "&key=" + COUPLE : ""))).json(); approved = Array.isArray(j.wishes) ? j.wishes.filter(w => w && w.name).map(w => ({ name: String(w.name), message: String(w.message || ""), at: w.at, locked: w.locked === true, wid: /^[a-z0-9]{6,16}$/.test(w.wid || "") ? w.wid : "", items: (Array.isArray(w.items) ? w.items : w.media ? [{ media: w.media, file: w.file }] : []).filter(x => x && KIND_ICON[x.media] && /^[-\w]{20,}$/.test(x.file || "")).slice(0, 10).map(x => ({ media: x.media, file: x.file })) })) : []; } catch (e) { loaded = false; }
     draw();
   };
   draw();
@@ -3162,11 +3237,15 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
     return m.token;
   };
   // onProgress(fraction of all the straight-to-Drive bytes, which file, how many files)
-  window.sendWish = async (name, message, list, onProgress) => {
+  window.sendWish = async (name, message, list, onProgress, locked) => {
     list = (Array.isArray(list) ? list : list ? [list] : []).slice(0, MAX_ITEMS);
-    const body = new URLSearchParams({ kind: "wish", id: inviteId, name, message });
+    // wish_id: lets this phone find its own envelope in the Sheet's list, even a locked one that comes back without its words
+    const wid = Math.random().toString(36).slice(2, 12).padEnd(10, "0");
+    const body = new URLSearchParams({ kind: "wish", id: inviteId, name, message, wish_id: wid });
+    if (locked) body.set("locked", "1");
     // the name is optional: the Sheet still shows which invitation (guest or family) the wish came from
     if (guestName || inviteId) { body.set("invite_name", guestName); body.set("invite_type", FAMILY ? "Family" : "Single"); body.set("invite_seats", String(seats)); }
+    if (me) body.set("invite_member", me);   // sent from one family member's own link
     // with the form: photos and voice messages while they fit in 20 MB together; straight to Drive: every video and the rest
     let inlineBytes = 0;
     list.forEach(m => { m.inline = false; if (!m.token && m.kind !== "video" && inlineBytes + m.blob.size <= MAX_BYTES) { m.inline = true; inlineBytes += m.blob.size; } });
@@ -3188,12 +3267,17 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
     let n = 0;
     for (const m of list) if (m.inline) { body.set("media_" + n, await toBase64(m.blob)); body.set("media_kind_" + n, m.kind); body.set("media_mime_" + n, m.mime.split(";")[0]); n++; }
     if (SCRIPT_URL) await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body });
-    const own = mine(); own.unshift({ name, message, media: list.map(m => m.kind), at: Date.now() }); try { localStorage.setItem(WKEY, JSON.stringify(own.slice(0, 10))); } catch (e) {}
+    // no name typed: the envelope shows the family member (their own link) or whom the invitation is for, as the Sheet will
+    const own = mine(); own.unshift({ name: name || me || guestName, message, media: list.map(m => m.kind), at: Date.now(), locked: !!locked, wid }); try { localStorage.setItem(WKEY, JSON.stringify(own.slice(0, 10))); } catch (e) {}
     try { localStorage.setItem(SENT, "1"); } catch (e) {}
     document.querySelector("#wishes .wish-sub").textContent = "Thank you! Your envelope is on the board";
     draw();
     setTimeout(() => load(true), 2500);   // it shows for everyone at once: fetch the board again so the envelope carries its photos and videos
   };
+  // Unlocked / Locked: the fine print follows the choice
+  const lockNow = () => (document.querySelector('input[name="wishLock"]:checked') || {}).value || "open";
+  const fine = () => { $("wishFine").textContent = lockNow() === "locked" ? "Your envelope goes on the board above with a padlock. Everyone sees your name; only Albert & Joyce can open it." : "Your envelope goes on the board above right away, for everyone to open."; };
+  document.querySelectorAll('input[name="wishLock"]').forEach(r => r.addEventListener("change", fine)); fine();
   $("wishForm").addEventListener("submit", async ev => {
     ev.preventDefault();
     const name = $("wishName").value.trim(), message = $("wishMsg").value.trim();
@@ -3201,6 +3285,7 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
     closeCam();
     $("errWishMsg").textContent = "";
     if (!name && !message && !media.length) { $("errWishMsg").textContent = "Please write a wish, or add a photo, video or voice message."; return $("wishMsg").focus(); }
+    const locked = lockNow() === "locked";   // the Unlocked / Locked tiles above the seal
     $("wishSend").disabled = true;
     const wx = $("wishSend").querySelector(".wax-in"); wx.classList.remove("press"); void wx.offsetWidth; wx.classList.add("press");
     const big = media.some(m => m.kind !== "photo") || media.reduce((a, m) => a + m.blob.size, 0) > MAX_BYTES;
@@ -3208,8 +3293,8 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
     const prog = $("wishProg"), leave = e => { e.preventDefault(); e.returnValue = ""; };
     if (big) { prog.hidden = false; prog.value = 0; addEventListener("beforeunload", leave); }
     try {
-      await window.sendWish(name, message, media, (f, k, n) => { prog.value = Math.round(f * 100); $("wishStatus").textContent = "Sending" + (n > 1 ? " " + k + " of " + n : "") + "… " + Math.round(f * 100) + "%. Please keep this page open"; });
-      $("wishMsg").value = ""; $("wishStatus").textContent = "Thank you! Your envelope is on the board. You can write another anytime."; media.forEach(m => URL.revokeObjectURL(m.url)); media.length = 0; drawPrev();
+      await window.sendWish(name, message, media, (f, k, n) => { prog.value = Math.round(f * 100); $("wishStatus").textContent = "Sending" + (n > 1 ? " " + k + " of " + n : "") + "… " + Math.round(f * 100) + "%. Please keep this page open"; }, locked);
+      $("wishMsg").value = ""; $("wishStatus").textContent = locked ? "Thank you! Your locked envelope is on the board. Only Albert & Joyce can open it." : "Thank you! Your envelope is on the board. You can write another anytime."; media.forEach(m => URL.revokeObjectURL(m.url)); media.length = 0; drawPrev();
       board.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
     } catch (e) { $("wishStatus").textContent = e.userMsg || "We couldn't send your wish. Check your connection and try again."; }
     finally { $("wishSend").disabled = false; prog.hidden = true; removeEventListener("beforeunload", leave); }
