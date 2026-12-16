@@ -19,10 +19,13 @@
 <link rel="preload" href="images/art/monogram-gold.webp" as="image">
 <!-- the 3D curtain: its files start downloading as the page opens, not after the page's own script has run -->
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
-<link rel="modulepreload" href="vendor/three/three.core.js">
-<link rel="modulepreload" href="vendor/three/three.module.js">
-<link rel="modulepreload" href="vendor/three/addons/RoomEnvironment.js">
-<link rel="modulepreload" href="curtain3d.js">
+<!-- progress for the loading screen: each file that arrives moves the gold line on and resets the "nothing is happening" clock -->
+<script>window.c3dP = { got: 0, last: performance.now(), set(f) { document.documentElement.style.setProperty("--c3dp", f.toFixed(2)); },
+  tick() { this.got++; this.last = performance.now(); this.set(this.got * .18); } };</script>
+<link rel="modulepreload" href="vendor/three/three.core.js" onload="c3dP.tick()" onerror="c3dP.tick()">
+<link rel="modulepreload" href="vendor/three/three.module.js" onload="c3dP.tick()" onerror="c3dP.tick()">
+<link rel="modulepreload" href="vendor/three/addons/RoomEnvironment.js" onload="c3dP.tick()" onerror="c3dP.tick()">
+<link rel="modulepreload" href="curtain3d.js?v=20261216b" onload="c3dP.tick()" onerror="c3dP.tick()">
 <!-- while it gets ready, a loading screen covers the gate (not with ?static=1, not with reduced motion) -->
 <script>(function () { let skip = false; try { skip = !!sessionStorage.getItem("aj-no-gate"); } catch (e) {}
   if (!skip && !/[?&]static=1/.test(location.search) && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("c3d-wait"); })();</script>
@@ -1262,7 +1265,8 @@
   .gate-load.out { opacity:0; visibility:hidden; }
   .gate-load img { width:64px; height:auto; animation:loadGlow 1.8s ease-in-out infinite; }
   .gate-load p { margin:0; font:400 clamp(2rem,7vw,2.8rem)/1.1 var(--script); color:var(--gold-ink); }
-  .gate-load i { position:relative; width:120px; height:1px; background:rgba(184,149,90,.3); overflow:hidden; }
+  .gate-load i { position:relative; width:140px; height:2px; background:rgba(184,149,90,.25); overflow:hidden; }
+  .gate-load i::before { content:""; position:absolute; inset:0; background:var(--gold); transform-origin:0 50%; transform:scaleX(var(--c3dp, .04)); transition:transform .45s ease; }
   .gate-load i::after { content:""; position:absolute; inset:0 auto 0 0; width:40%; background:linear-gradient(90deg, transparent, var(--gold), transparent); animation:loadLine 1.4s ease-in-out infinite; }
   @keyframes loadGlow { 0%,100% { opacity:.55; transform:scale(.96); } 50% { opacity:1; transform:scale(1); } }
   @keyframes loadLine { from { transform:translateX(-100%); } to { transform:translateX(250%); } }
@@ -3324,13 +3328,22 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
   const sw = [...g.querySelectorAll(".sway")];
   // the real 3D curtain (curtain3d.js, Three.js): while it loads the flat silk below sways; if it cannot run, the WebGL flat cloth takes over
   // lite browsers (Messenger and the like, where most guests open the link) get it too, in a cheaper form: without it they saw flat stripes
-  // the loading screen fades as soon as the first 3D frame is drawn; on a fallback at once; and after 6 seconds at most (the flat silk shows meanwhile)
+  // the loading screen fades as soon as the first 3D frame is drawn; on a fallback at once; and if loading stalls (see the watcher below; the flat silk shows meanwhile).
+  // curtain3d.js is loaded as curtain3d.js?v=…: change that tag here and in the modulepreload line in <head> whenever curtain3d.js changes
   const ready = () => { if (!document.documentElement.classList.contains("c3d-wait")) return;
     const ld = g.querySelector(".gate-load"); if (ld) { ld.classList.add("out"); setTimeout(() => ld.remove(), 800); }
-    document.documentElement.classList.remove("c3d-wait"); };
+    (window.c3dP || { set() {} }).set(1); document.documentElement.classList.remove("c3d-wait"); performance.mark("c3d-loader-off"); };
   g.addEventListener("c3dready", ready, { once: true });
-  setTimeout(ready, 6000);
-  import("./curtain3d.js").then(m => { if (g.isConnected && !m.start(g, { lite: LITE })) { clothCurtain(g, sw); ready(); } })
+  // also once the 3D canvas is in and marked (g3d), two frames later: so an older cached curtain3d.js that sends no "c3dready" cannot hold the screen
+  new MutationObserver((_, mo) => { if (g.classList.contains("g3d") || g.classList.contains("gl")) { mo.disconnect(); requestAnimationFrame(() => requestAnimationFrame(ready)); } }).observe(g, { attributes: true, attributeFilter: ["class"] });
+  // no fixed limit: it gives up only when nothing has moved for a while: 3 s while files are still coming, 6 s once all are in and the curtain is being set up
+  const P = window.c3dP || { got: 4, last: performance.now(), set() {} };
+  const watch = setInterval(() => {
+    if (!document.documentElement.classList.contains("c3d-wait")) return clearInterval(watch);
+    if (performance.now() - P.last > (P.got >= 4 ? 6000 : 3000)) { clearInterval(watch); ready(); }
+  }, 250);
+  performance.mark("c3d-import");
+  import("./curtain3d.js?v=20261216b").then(m => { performance.mark("c3d-loaded"); P.got = Math.max(P.got, 4); P.last = performance.now(); P.set(.85); if (g.isConnected && !m.start(g, { lite: LITE })) { clothCurtain(g, sw); ready(); } })
     .catch(() => { if (g.isConnected) clothCurtain(g, sw); ready(); });
   // fallback: the plain CSS silk swings from the rod
   const st = sw.map(() => ({ x: 0, v: 0, b: 0, bv: 0 }));

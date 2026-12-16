@@ -10,6 +10,7 @@ import { RoomEnvironment } from "./vendor/three/addons/RoomEnvironment.js";
 const GATHER = .76;   // the gate's fully drawn value of --pl / --pr
 
 export function start(gate, opts = {}) {
+  performance.mark("c3d-start");   // timing marks: see them with performance.getEntriesByType("mark")
   const LITE = !!opts.lite;   // in-app browsers (Messenger, Facebook, Instagram) and low-memory phones: no shadows, plainer silk, fewer pixels; the folds stay
   const olive = gate.classList.contains("olive");
   const canvas = document.createElement("canvas");
@@ -270,9 +271,10 @@ export function start(gate, opts = {}) {
     if (acc > STEP) acc = 0;
     panels.forEach(p => p.sync());
     renderer.render(scene, camera);
-    if (!drawn) { drawn = true; gate.dispatchEvent(new Event("c3dready")); }   // the first frame is on screen: the loading screen can go
+    if (!drawn) { drawn = true; performance.mark("c3d-first-frame"); gate.dispatchEvent(new Event("c3dready")); }   // the first frame is on screen: the loading screen can go
     requestAnimationFrame(frame);
   }
+  performance.mark("c3d-built");
   gate.classList.add("g3d");   // hides the flat CSS curtain, rod and rings
   requestAnimationFrame(frame);
   return true;
