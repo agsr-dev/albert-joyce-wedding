@@ -332,9 +332,13 @@
   .place { font:400 clamp(1.7rem,6vw,2.4rem)/1.15 var(--script); color:var(--ink); margin:16px 0 4px; text-wrap:balance; }
   .addr { color:var(--ink-2); margin:0 0 20px; }
   /* small venue pictures under the address; tapped, they open large in #zoom */
-  .vpics { display:flex; justify-content:center; gap:12px; margin:4px 0 6px; }
+  .vpics { display:grid; grid-template-columns:repeat(2, 112px); justify-content:center; gap:16px 14px; margin:8px 0 6px; }
+  @media (min-width:700px) { .vpics { grid-template-columns:repeat(4, 112px); } }
+  .vpics.three { grid-template-columns:repeat(3, 112px); }
+  @media (max-width:419px) { .vpics.three { grid-template-columns:repeat(3, 84px); gap:12px 10px; } .vpics.three .vpic { width:84px; height:66px; } }
   .vpic { position:relative; width:112px; height:84px; padding:0; border:0; background:none; cursor:zoom-in; transform:rotate(-2deg); box-shadow:0 8px 14px -8px rgba(40,30,10,.55), 0 0 0 4px #fff, 0 0 0 5px var(--line); transition:transform .35s var(--ease); }
-  .vpic + .vpic { transform:rotate(2.5deg); }
+  .vpic:nth-child(even) { transform:rotate(2.5deg); }
+  .vpic:nth-child(3) { transform:rotate(1.5deg); } .vpic:nth-child(4) { transform:rotate(-1.5deg); }
   .vpic:hover, .vpic:focus-visible { transform:rotate(0) scale(1.06); }
   .vpic img { display:block; width:100%; height:100%; object-fit:cover; }
   .vpic.tall img { object-position:50% 38%; }
@@ -1460,8 +1464,10 @@
           <p class="place">Don Bosco Chapel on the Hill</p>
           <p class="addr">Batulao Road, Nasugbu, Batangas</p>
           <div class="vpics">
-            <button type="button" class="vpic" data-full="images/church-1600.webp" data-cap="Don Bosco Chapel on the Hill"><img src="images/church-800.webp" alt="Don Bosco Chapel on the Hill, painted in watercolour" width="800" height="447" loading="lazy"></button>
-            <button type="button" class="vpic tall" data-full="images/chapel-portrait-1200.webp" data-cap="The walk up to the chapel"><img src="images/chapel-portrait-720.webp" alt="The walkway up to Don Bosco Chapel, painted in watercolour" width="720" height="1266" loading="lazy"></button>
+            <button type="button" class="vpic" data-full="images/chapel/outside-1.webp" data-cap="Don Bosco Chapel on the Hill"><img src="images/chapel/outside-1-t.webp" alt="Don Bosco Chapel on the Hill: a round chapel with a red roof among trees" width="360" height="201" loading="lazy"></button>
+            <button type="button" class="vpic" data-full="images/chapel/inside.webp" data-cap="Inside the chapel"><img src="images/chapel/inside-t.webp" alt="Inside the chapel: rows of chairs facing the altar, a wooden cross and stained glass" width="360" height="252" loading="lazy"></button>
+            <button type="button" class="vpic" data-full="images/chapel/outside-2.webp" data-cap="The chapel and its courtyard"><img src="images/chapel/outside-2-t.webp" alt="The chapel from its brick courtyard" width="360" height="197" loading="lazy"></button>
+            <button type="button" class="vpic" data-full="images/chapel/steps.webp" data-cap="The steps up to the chapel"><img src="images/chapel/steps-t.webp" alt="Stone steps up to the chapel beside a wooden Chapel on the Hill sign" width="275" height="183" loading="lazy"></button>
           </div>
           <p class="vpics-h">Tap a picture to enlarge</p>
         </div>
@@ -1484,6 +1490,12 @@
           <p class="span">1:00 – 6:30 in the afternoon</p>
           <p class="place">Serenescapes Bed and Breakfast</p>
           <p class="addr">Alfonso, Cavite</p>
+          <div class="vpics three">
+            <button type="button" class="vpic" data-full="images/venue/gate.webp" data-cap="The gate of Serenescapes"><img src="images/venue/gate-t.webp" alt="The open wooden gates of Serenescapes, with the house and gardens behind" width="360" height="240" loading="lazy"></button>
+            <button type="button" class="vpic" data-full="images/venue/pavilion.webp" data-cap="The pavilion"><img src="images/venue/pavilion-t.webp" alt="The Serenescapes pavilion: a tall pointed roof, glass front and stone wall" width="360" height="320" loading="lazy"></button>
+            <button type="button" class="vpic" data-full="images/venue/hall.webp" data-cap="Inside the hall"><img src="images/venue/hall-t.webp" alt="Inside the hall: high wooden beams, chandeliers and a tall arched window onto the garden" width="360" height="294" loading="lazy"></button>
+          </div>
+          <p class="vpics-h">Tap a picture to enlarge</p>
           <p class="tz" id="tz" aria-live="polite"></p>
         </div>
         <div class="vcard vmedia">
