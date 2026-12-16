@@ -2557,6 +2557,7 @@ const bloom = (() => {
   /* one step of the physics: slow fall with a sway, rest on the bottom or on other flowers, settle and sleep */
   const G = .028, VT = 1.15, CELL = 26;
   let t = 0, frame = 0, running = false, last = 0;
+  let TX = 0;   // sideways pull from tilting the phone (-1 left … 1 right, 0 when held level); set by the tilt code below
   const step = now => {
     const dt = Math.min(2.5, last ? (now - last) / 16.7 : 1); last = now; t += dt; frame++;
     while (queue.length && queue[0].at <= now) { const q = queue.shift(); add(q.x, q.y, q.vx, q.vy); }
@@ -2565,6 +2566,8 @@ const bloom = (() => {
       if (p.sleep) continue;
       const floor = H - p.r, air = p.y < floor - 1;
       if (air) { p.vy = Math.min(VT, p.vy + G * dt); p.vx += Math.sin(t * .045 + p.ph) * .014 * dt; p.av += Math.sin(t * .03 + p.ph) * .0008 * dt; p.fl += p.fv * dt; }
+      // tilted phone: falling petals drift to the low side; resting ones (on the floor or on another petal, as last frame found) slide and roll there
+      if (TX) { const rest = !air || p.held; p.vx += TX * (rest ? .45 : .07) * dt; p.av += TX * (rest ? .005 : .0008) * dt; }
       if (p.vy < 0) p.vy *= Math.pow(.96, dt);   // rising: air slows it quickly, so nothing jumps high
       p.vx *= Math.pow(air ? .985 : .94, dt); p.av *= Math.pow(air ? .995 : .92, dt);   // on the ground they slide further when pushed
       p.vx = Math.max(-6, Math.min(6, p.vx)); p.vy = Math.max(-2.2, Math.min(2.4, p.vy));
@@ -2662,6 +2665,32 @@ const bloom = (() => {
   addEventListener("pointerdown", e => { px = e.clientX; py = e.clientY; }, { passive: true });
   addEventListener("pointerleave", () => { px = null; });
   addEventListener("resize", size); size();
+  /* tilt (gyro): the sideways part of gravity, worked out from the phone's angles and turned to match the screen
+     (portrait or landscape). A small dead zone keeps petals still in a normally held phone. iPhones ask for permission
+     first, and only from a tap, so the first tap on the page asks; in-app browsers that can't ask simply get no tilt. */
+  const DEG = Math.PI / 180;
+  let tilt = 0, woke = 0, wokeAt = 0;
+  const onTilt = e => {
+    if (e.beta == null || e.gamma == null) return;
+    const b = e.beta * DEG, g = e.gamma * DEG;
+    const dx = Math.sin(g) * Math.cos(b), dy = -Math.sin(b);   // "down" in the phone's own x and y
+    const ang = ((screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0) % 360;
+    const sx = ang === 90 || ang === -270 ? -dy : ang === 180 || ang === -180 ? -dx : ang === 270 || ang === -90 ? dy : dx;
+    tilt += (sx - tilt) * .2;   // smooth out the sensor's jitter
+    const DZ = .07;   // about 4 degrees
+    TX = Math.abs(tilt) < DZ ? 0 : (tilt - Math.sign(tilt) * DZ) / (1 - DZ);
+    // the pile sleeps when nothing moves it: wake it when the tilt changes enough to matter
+    // (and again every half second while it stays tilted enough to slide them, for petals that dozed off while the phone was still turning)
+    const now = performance.now();
+    if (all.length && TX && (Math.abs(TX - woke) > .06 || (Math.abs(TX) > .1 && now - wokeAt > 500))) { woke = TX; wokeAt = now; all.forEach(p => { if (!p.fade) wake(p); }); go(); }
+    if (!TX) woke = 0;
+  };
+  // listen at once (Android sends tilt without asking); where the browser must ask, iPhones above all, ask on the first tap
+  if (window.DeviceOrientationEvent) {
+    addEventListener("deviceorientation", onTilt, { passive: true });
+    if (typeof DeviceOrientationEvent.requestPermission === "function")
+      addEventListener("click", () => { DeviceOrientationEvent.requestPermission().catch(() => {}); }, { once: true, capture: true });
+  }
   return {
     // from a tapped button: a handful flung out and up, then drifting down
     burst(x, y) {
