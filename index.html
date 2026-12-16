@@ -1676,8 +1676,8 @@
     <div class="ph"><h2 id="h-qa" tabindex="-1">FAQs</h2><p>Arrival, photos, seats and more</p></div>
     <div class="ecard faq">
       <div class="qa-i"><h3>What time should I arrive?</h3><p>We recommend arriving before 10:00 in the morning for the church ceremony.</p></div>
-      <div class="qa-i"><h3>What time will the event start and end?</h3><p>Our celebration will begin with the processional march, promptly at 10:00 in the morning, followed by the wedding ceremony. The reception ends at 6:30 in the afternoon.</p><p>The usual travel time from the Eton exit to the chapel is <span data-travel="eton"></span> on weekdays.</p></div>
-      <div class="qa-i"><h3>Can we take pictures during the ceremony?</h3><p>As much as we'd love to have your full attention, taking pictures during the processional march is allowed, but please stay away from the aisle.</p></div>
+      <div class="qa-i"><h3>What time will the event start and end?</h3><p>Our wedding will begin with the processional march, promptly at 10:30 in the morning (please be there by 10:00), followed by the wedding ceremony. The reception ends at 6:30 in the afternoon.</p><p>The usual travel time from the Eton exit to the chapel is <span data-travel="eton"></span> on weekdays.</p></div>
+      <div class="qa-i"><h3>Can we take pictures during the ceremony?</h3><p>We'd love to make our wedding as peaceful and solemn as possible. Taking pictures during the processional march is allowed, but please stay away from the aisle.</p></div>
       <div class="qa-i"><h3>What should I do if I can't attend?</h3><p>We'll surely miss you, but please choose <a href="#reply">“Regretfully declines”</a> on the RSVP card so we can plan accordingly.</p></div>
       <div class="qa-i"><h3>How many seats do I have?</h3><p>Seats are reserved by name. Your reply card shows how many are yours; please reply for everyone in your party.</p></div>
       <div class="qa-i"><h3>Is there parking?</h3><p>Parking is limited at both places. Please carpool when you can, and leave early.</p></div>
@@ -1748,13 +1748,6 @@
         <div class="line-field" id="noteWrap" hidden>
           <label for="note" id="noteLabel">A note for the couple</label>
           <textarea id="note" placeholder="Dietary needs or arriving late"></textarea>
-        </div>
-
-        <!-- a wish written here also goes on the Best Wishes board, like one written on that page -->
-        <div class="line-field" id="rsvpWishWrap" hidden>
-          <label for="rsvpWish">Write a wish</label>
-          <textarea id="rsvpWish" maxlength="500" placeholder="A prayer, a memory, or a few kind words (optional)"></textarea>
-          <p class="hint-line">It will appear on our wishes board as an envelope with your first name.</p>
         </div>
 
         <button class="wax" id="submit" type="submit"><span class="wax-in"><svg aria-hidden="true"><use href="#wax"/></svg><img src="images/art/monogram-gold.webp" alt="" width="526" height="614" loading="lazy"></span>Seal and send my reply</button>
@@ -2506,7 +2499,7 @@ if (FAMILY) {
 function syncChoice() {
   show($("yesWrap"), choice === "YES" && FAMILY && seats > 1); show($("othersWrap"), choice === "OTHERS");
   show($("proxyWrap"), choice === "OTHERS" && other === "PROXY"); show($("unsureNote"), choice === "OTHERS" && other === "UNSURE");
-  show($("noteWrap"), !!choice); show($("rsvpWishWrap"), !!choice && !window.wishSent?.());
+  show($("noteWrap"), !!choice);
   $("noteLabel").textContent = choice === "OTHERS" && other !== "PROXY" ? "Tell us more" : choice === "NO" ? "A message for the couple" : "A note for the couple";
   /* guests who decline won't eat or arrive, so they get a message prompt, not dietary needs */
   $("note").placeholder = choice === "NO" ? "A message for us (optional)"
@@ -2787,8 +2780,6 @@ form.addEventListener("submit", async e => {
         proxyName: $("proxyName").value.trim(), proxyRel: $("proxyRel").value.trim(), name, sentBy: me || name, at: Date.now() };
       try { localStorage.setItem(KEY, JSON.stringify(sent)); } catch (err) {}
       $("doneSum").textContent = summary(sent); show($("doneSum"), true);
-      const wish = $("rsvpWish").value.trim();
-      if (wish && window.sendWish) { await window.sendWish(me || name, wish); $("rsvpWish").value = ""; show($("rsvpWishWrap"), false); }
       $("status").textContent = ""; showDone(unsure ? "UNSURE" : response, false); if (response !== "NO") petals();
     } else {
       console.log("Preview mode, SCRIPT_URL is empty:", Object.fromEntries(data));
