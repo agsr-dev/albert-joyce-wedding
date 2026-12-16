@@ -1876,9 +1876,10 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const params = new URLSearchParams(location.search);
 const guestName = (params.get("name") || "").trim().slice(0, 80);
 const inviteId = (params.get("id") || "").trim().slice(0, 40);
-/* one family member's own link: the family's link plus &me=<their name>. The page greets the family as usual;
-   their name fills the wish form, and a reply they send is marked as theirs ("Sent by" in the Sheet) */
+/* one family member's own link (their Solo link): the family's link plus &me=<their name>. The page greets them by their own name;
+   their name fills the wish form, and a reply they send is still the family's, marked as theirs ("Sent by" in the Sheet) */
 const me = (params.get("me") || "").trim().slice(0, 80);
+const dearName = me || guestName.replace(/^The /, "");   // "Dear Maria," on a Solo link; "The Bautista Family" → "Dear Bautista Family," on the family's link
 /* Albert & Joyce's own link: ?couple=<key>. The Sheet checks the key (kept only in the script's properties) and then sends locked wishes whole */
 const COUPLE = /^[a-f0-9]{32}$/.test(params.get("couple") || "") ? params.get("couple") : "";
 const seatsAsked = Math.min(20, Math.max(1, parseInt(params.get("seats") || "1", 10) || 1));
@@ -1910,7 +1911,7 @@ function inWords(n) {
   return ones[Math.floor(n / 100)] + " hundred" + (n % 100 ? " and " + inWords(n % 100) : "");
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-if (guestName) { $("dear").textContent = "Dear " + guestName.replace(/^The /, "") + ","; $("dear").hidden = false; }   // "The Bautista Family" → "Dear Bautista Family,"
+if (dearName) { $("dear").textContent = "Dear " + dearName + ","; $("dear").hidden = false; }
 else $("nameField").hidden = false;
 $("seatsLine").textContent = FAMILY ? (seats === 1 ? "One (1) seat" : cap(inWords(seats)) + " (" + seats + ") seats") + " reserved for your family" : "One (1) seat reserved in your name";
 
@@ -2150,7 +2151,7 @@ const staticMode = params.has("static") || (() => { try { const v = sessionStora
   const gate = $("gate");
   if (staticMode) { gate.remove(); $("sun").remove(); document.documentElement.classList.remove("c3d-wait"); return; }
   if (params.get("curtain") === "olive") gate.classList.add("olive");
-  if (guestName) { $("gateDear").textContent = "Dear " + guestName.replace(/^The /, "") + ","; $("gateDear").hidden = false; }
+  if (dearName) { $("gateDear").textContent = "Dear " + dearName + ","; $("gateDear").hidden = false; }
   document.documentElement.classList.add("gated");
   const opened = () => document.dispatchEvent(new Event("gateopen"));
   const open = () => {
