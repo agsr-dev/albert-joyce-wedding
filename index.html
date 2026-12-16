@@ -1881,7 +1881,9 @@ const TRAVEL = { calax: "40 min to 1 hr 10 min", eton: "55 min to 1 hr 40 min" }
 const CHURCH_Q = "Don Bosco Chapel on the Hill, Batulao, Nasugbu, Batangas";
 const VENUE_Q  = "Serenescapes Bed and Breakfast, Alfonso, Cavite";
 const MAP_CHURCH = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(CHURCH_Q);
-const MAP_VENUE  = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(VENUE_Q);
+/* Serenescapes: Google's own place pin (from the owner's Google Maps link, 2026-12-16): 14.1157951, 120.8124846 */
+const VENUE_CID = "17672833266861526502", VENUE_LL = "14.1157951,120.8124846";
+const MAP_VENUE  = "https://maps.google.com/?cid=" + VENUE_CID;
 /* Highway exits for the chapel directions. ℹ️ Not checked on the ground: confirm with the couple which "Cavite exit" they mean. */
 const ETON_EXIT_Q   = "SLEX Eton Exit, Santa Rosa, Laguna";
 const CAVITE_EXIT_Q = "CALAX Silang (Aguinaldo) Exit, Silang, Cavite";
@@ -2400,10 +2402,10 @@ $("calBtn").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&
 $("map1").href = MAP_CHURCH; $("map2").href = MAP_VENUE; $("map3").href = MAP_ROUTE;
 /* Waze opens its app (or waze.com) searching for the place, ready to drive there */
 const waze = q => "https://waze.com/ul?q=" + encodeURIComponent(q) + "&navigate=yes";
-$("waze1").href = waze(CHURCH_Q); $("waze2").href = waze(VENUE_Q);
+$("waze1").href = waze(CHURCH_Q); $("waze2").href = "https://waze.com/ul?ll=" + VENUE_LL + "&navigate=yes";
 $("mapEton").href = dirTo(ETON_EXIT_Q, CHURCH_Q); $("mapCavite").href = dirTo(CAVITE_EXIT_Q, CHURCH_Q);
 const mapEmbed = q => "https://maps.google.com/maps?q=" + encodeURIComponent(q) + "&z=15&output=embed";
-$("mapEmbed1").src = mapEmbed(CHURCH_Q); $("mapEmbed2").src = mapEmbed(VENUE_Q);
+$("mapEmbed1").src = mapEmbed(CHURCH_Q); $("mapEmbed2").src = "https://maps.google.com/maps?cid=" + VENUE_CID + "&z=15&output=embed";
 
 /* ================= PHOTO STRIP ================= */
 (function () {
