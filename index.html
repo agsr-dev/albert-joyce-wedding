@@ -255,6 +255,14 @@
          box-shadow:inset 0 0 0 4px var(--green), inset 0 0 0 5px var(--gold-lt); transition:transform .15s var(--ease), background .25s; text-wrap:balance; }
   .btn:hover { background:var(--green-3); box-shadow:inset 0 0 0 4px var(--green-3), inset 0 0 0 5px var(--gold-lt); }
   .btn:active { transform:translateY(1px); }
+  /* button icons: thin gold line, a little larger than the letters */
+  .bi { width:1.3em; height:1.3em; flex:none; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+  .btn .bi { margin-left:-4px; }
+  .btn.line .bi, .cal-alt .bi { color:var(--gold-ink); }
+  .dirs .btn .bi { margin:0 0 4px; width:1.5em; height:1.5em; }
+  .cal-alt .bi { width:1.1em; height:1.1em; vertical-align:-.2em; margin-right:6px; }
+  .wish-dlg .wish-x { display:inline-flex; align-items:center; gap:8px; }
+  .wish-dlg .wish-x .bi { width:1.2em; height:1.2em; }
   .btn.line { background:transparent; color:var(--ink); box-shadow:inset 0 0 0 1px var(--gold); }
   .btn.line:hover { background:rgba(184,149,90,.1); }
   .btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
@@ -277,20 +285,29 @@
   html[data-page="home"] .foot { display:none; }
 
   /* STORY */
-  .show { position:relative; background:var(--mat); aspect-ratio:4/5; margin:30px 0 14px; overflow:hidden; box-shadow:0 0 0 1px var(--line); }
-  @media (min-width:700px) { .show { aspect-ratio:3/2; } }
-  .show img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity 1s var(--ease); }
-  .show img.on { opacity:1; }
-  .show-bar { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:26px; }
-  /* gallery under the slideshow: every photo as a small square; tap one to show it above */
-  .gallery { position:relative; display:grid; grid-auto-flow:column; grid-auto-columns:72px; gap:6px; margin:-8px 0 30px; padding:3px 3px 10px;
+  /* one strip of photos at their own shape, scrolled sideways. Wider than the text column on big screens, but never more
+     than 1240px, and a photo is never taller than 640px (the album photos are 960 x 640), so it stays sharp and in proportion */
+  .strip { --H:min(64vh, 640px); position:relative; container-type:inline-size; display:flex; align-items:center; gap:10px;
+    width:min(calc(100vw - 2 * var(--pad)), 1240px); margin:26px 0 14px; left:50%; transform:translateX(-50%);
+    overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:thin; scrollbar-color:var(--gold) transparent;
+    padding:2px 2px 12px; cursor:grab; outline:none; }
+  .strip.drag { cursor:grabbing; scroll-snap-type:none; }
+  .strip.drag img { pointer-events:none; }
+  .strip:focus-visible { box-shadow:0 0 0 2px var(--gold); }
+  .strip img { flex:none; aspect-ratio:var(--r); height:auto; width:min(calc(var(--H) * var(--r)), 88cqw); scroll-snap-align:center;
+    background:var(--mat); box-shadow:0 0 0 1px var(--line); user-select:none; -webkit-user-drag:none; }
+  @media (max-width:699px) { .strip { --H:min(58vh, 560px); gap:8px; width:100vw; padding-inline:4vw; scroll-padding-inline:4vw; } .strip img { width:min(calc(var(--H) * var(--r)), 92cqw); } }
+  .show-bar { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:22px; }
+  /* every photo small, in 3 rows that scroll sideways under the strip, as wide as the strip; tap one to show it above */
+  .gallery { position:relative; left:50%; transform:translateX(-50%); width:min(calc(100vw - 2 * var(--pad)), 1240px);
+    display:grid; grid-template-rows:repeat(3, auto); grid-auto-flow:column; grid-auto-columns:104px; gap:8px; margin:0 0 30px; padding:3px 3px 12px;
     overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scrollbar-width:thin; scrollbar-color:var(--gold) transparent; }
-  @media (min-width:700px) { .gallery { grid-auto-columns:96px; gap:8px; } }
+  @media (max-width:699px) { .gallery { grid-auto-columns:30vw; gap:6px; width:100vw; padding-inline:4vw; scroll-padding-inline:4vw; } }
   .gallery button { position:relative; aspect-ratio:1; padding:0; scroll-snap-align:start; border:0; background:var(--mat); cursor:pointer; overflow:hidden; box-shadow:0 0 0 1px var(--line); }
   .gallery img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .4s var(--ease), opacity .3s; }
   .gallery button:hover img { transform:scale(1.06); }
   .gallery button[aria-current="true"] { box-shadow:0 0 0 2px var(--gold); }
-  .gallery button[aria-current="true"] img { opacity:.75; }
+  .gallery button[aria-current="true"] img { opacity:.8; }
   .gallery button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
   .ctl { min-width:44px; min-height:44px; display:grid; place-items:center; border-radius:50%; background:transparent; border:1px solid var(--line); color:var(--ink); cursor:pointer; transition:background .2s, transform .15s var(--ease); }
   .ctl:hover { background:rgba(184,149,90,.1); } .ctl:active { transform:scale(.96); }
@@ -921,7 +938,9 @@
   #wishes .wish-prog[hidden] { display:none; }
   #wishes .wish-status { min-height:1.4em; margin:8px 0 0; text-align:center; font:italic 400 1.0625rem var(--text); color:var(--ink-2); }
   #wishes .wish-h { margin:30px 0 0; text-align:center; font:400 clamp(2.2rem,9vw,3rem)/1.1 var(--script); color:var(--gold-lt); }
-  #wishes .wish-jump { display:table; margin:14px auto 0; min-height:46px; padding:11px 24px; border:1px solid var(--gold); color:var(--gold-lt); text-decoration:none; font:600 .9375rem/1.4 var(--caps); letter-spacing:.16em; transition:background .25s, color .25s; }
+  #wishes .wish-jump { display:flex; align-items:center; justify-content:center; gap:14px; width:fit-content; margin:22px auto 0; min-height:60px; padding:14px 36px; border:1px solid var(--gold); color:var(--gold-lt); text-decoration:none; font:600 1.375rem/1.3 var(--caps); letter-spacing:.14em; transition:background .25s, color .25s; }
+  #wishes .wish-jump .bi { width:30px; height:30px; stroke-width:1.3; }
+  #wishes .wish-jump[aria-expanded="true"] { background:rgba(214,189,133,.12); }
   #wishes .wish-jump:hover, #wishes .wish-jump:focus-visible { background:rgba(214,189,133,.12); color:var(--on-green); }
   #wishes .wish-jump[hidden] { display:none; }
   #wishes .wish-sub, #wishes .wish-empty { margin:4px 0 0; text-align:center; font:italic 400 1.0625rem var(--text); color:var(--on-green-2); }
@@ -1274,6 +1293,16 @@
   <symbol id="e-faith" viewBox="0 0 48 48"><path d="M10 9h13c1 0 1 1 1 2v29c0-1-1-2-2-2H10z"/><path d="M38 9H25c-1 0-1 1-1 2v29c0-1 1-2 2-2h12z"/><path d="M31 16v12M27 20h8"/><path d="M14 16h6M14 21h6M14 26h6" opacity=".5"/></symbol>
   <symbol id="e-coins" viewBox="0 0 48 48"><path d="M8 25h32v15a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z"/><path d="M10 25l2.6-11.5h22.8L38 25"/><path d="M8 31h32"/><rect x="21.5" y="29" width="5" height="5.5" rx="1"/><path d="M13.5 25c.6-3.6 3.2-5.4 6-5.4M34.5 25c-.6-3.6-3.2-5.4-6-5.4"/><circle cx="19.6" cy="21.4" r="2.6"/><circle cx="24.6" cy="19.6" r="2.6"/><circle cx="29" cy="22" r="2.4"/><path d="M41 9v4M39 11h4M7 12v3M5.5 13.5h3M33 5.5v3M31.5 7h3"/></symbol>
   <symbol id="e-petals" viewBox="0 0 48 48"><path d="M12 24c0-9 5-15 12-15s12 6 12 15"/><path d="M8 24h32l-4 15H12z"/><path d="M11 30h26M14 36h20" opacity=".55"/><path d="M18 24v15M24 24v15M30 24v15" opacity=".4"/><circle cx="17" cy="20" r="3"/><circle cx="24" cy="18" r="3.4"/><circle cx="31" cy="20" r="3"/><path d="M6 10c2 0 3 1 3 3c-2 0-3-1-3-3zM41 8c-1 2-3 2-4 1c1-2 3-2 4-1zM40 42c-2 0-3 1-3 3c2 0 3-1 3-3z"/></symbol>
+  <!-- line icons for the buttons: one thin stroke, round ends, drawn in the button's colour -->
+  <symbol id="i-photos" viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="13" rx="1"/><path d="M7 4h14v13"/><path d="M3 17l4.5-4.5 3 3 2.5-2.5 4 4"/><circle cx="12.5" cy="10.5" r="1"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24"><path d="M12 3.5l6.5 17-6.5-3.8-6.5 3.8z"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h7.5a3.2 3.2 0 0 0 0-6.4h-7a3.2 3.2 0 0 1 0-6.4H16"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
+  <symbol id="i-quill" viewBox="0 0 24 24"><path d="M20.5 3.5C12 4.5 7 10 5.5 19"/><path d="M20.5 3.5c-.6 6.5-5 11-11.8 11.6"/><path d="M12 9.5l-2.5 2.5"/><path d="M3.5 21l2-2"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.4 4.2a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14.5 6l3.5 3.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M7 11.5l5 5 5-5M5 20h14"/></symbol>
 </defs></svg>
 <!-- OPENING: an ivory silk curtain (olive with ?curtain=olive); tap the wax seal and it parts onto the invitation -->
 <div class="sun" id="sun" aria-hidden="true"></div>
@@ -1390,18 +1419,18 @@
   <section class="page" id="story" aria-labelledby="h-story" hidden>
     <div class="ph"><h2 id="h-story" tabindex="-1">Our Story</h2><p>She said yes. Now we would love you there when we say it again, before God and everyone we love.</p></div>
     <h3 class="h3 center">Our Photos</h3>
-    <div class="show" id="show" aria-roledescription="slideshow" aria-label="Photos of Albert and Joyce">
-      <img class="on" src="images/photo-1.jpg" alt="Albert proposing to Joyce" width="2000" height="1344" decoding="async">
-      <img src="images/photo-2.jpg" alt="Albert and Joyce after she said yes" width="1314" height="2000" loading="lazy" decoding="async">
+    <!-- one strip of the photos at their own shape, scrolled sideways (swipe, drag, the arrows or the arrow keys) -->
+    <div class="strip" id="strip" role="region" aria-roledescription="photo strip" aria-label="Photos of Albert and Joyce: scroll sideways" tabindex="0">
+      <img src="images/photo-1.jpg" alt="Albert proposing to Joyce" width="2000" height="1344" style="--r:2000/1344" decoding="async">
+      <img src="images/photo-2.jpg" alt="Albert and Joyce after she said yes" width="1314" height="2000" style="--r:1314/2000" loading="lazy" decoding="async">
     </div>
     <div class="show-bar">
       <button class="ctl" id="prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <span class="count" id="count" aria-live="polite">1 / 52</span>
       <button class="ctl" id="next" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <button class="ctl" id="pause" type="button" aria-label="Pause the slideshow" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path id="pauseIcon" d="M9 5v14M15 5v14"/></svg></button>
     </div>
-    <div class="gallery" id="gallery" role="group" aria-label="All photos: tap one to show it above"></div>
-    <div class="btnrow" id="albumRow" hidden><a class="btn line" id="albumBtn" target="_blank" rel="noopener" href="#">See all our photos</a></div>
+    <div class="gallery" id="gallery" role="group" aria-label="All photos: tap one to show it in the strip above"></div>
+    <div class="btnrow" id="albumRow" hidden><a class="btn line" id="albumBtn" target="_blank" rel="noopener" href="#"><svg class="bi" aria-hidden="true"><use href="#i-photos"/></svg>See all our photos</a></div>
   </section>
 
   <!-- THE DAY: the road from the chapel to the reception; the car drives it as you scroll -->
@@ -1412,7 +1441,7 @@
         <span class="cal-ic" aria-hidden="true"><i class="ring a"></i><i class="ring b"></i><span class="cal-m">January</span><span class="cal-d">28</span><span class="cal-w">Thursday</span><span class="cal-y">2027</span></span>
         <span class="cal-t">Add to Google Calendar</span>
       </a>
-      <p class="cal-alt"><a href="albert-joyce-wedding.ics" download>Apple or Outlook calendar</a></p>
+      <p class="cal-alt"><a href="albert-joyce-wedding.ics" download><svg class="bi" aria-hidden="true"><use href="#i-down"/></svg>Apple or Outlook calendar</a></p>
     </div>
     <ol class="journey" id="journey">
       <li class="mark" id="s-1" aria-hidden="true"></li>
@@ -1432,10 +1461,10 @@
         <div class="vcard vmedia">
           <p class="dir-h">Directions to the chapel</p>
           <div class="btnrow dirs">
-            <a class="btn line" id="mapCavite" target="_blank" rel="noopener" href="#">From Cavite exit (CALAX)<small>From North Bound / Manila</small><small class="eta">Usual travel time: <span data-travel="calax"></span> on weekdays</small></a>
-            <a class="btn line" id="mapEton" target="_blank" rel="noopener" href="#">From Eton exit (SLEX)<small>From South Bound / Batangas</small><small class="eta">Usual travel time: <span data-travel="eton"></span> on weekdays</small></a>
+            <a class="btn line" id="mapCavite" target="_blank" rel="noopener" href="#"><svg class="bi" aria-hidden="true"><use href="#i-route"/></svg>From Cavite exit (CALAX)<small>From North Bound / Manila</small><small class="eta">Usual travel time: <span data-travel="calax"></span> on weekdays</small></a>
+            <a class="btn line" id="mapEton" target="_blank" rel="noopener" href="#"><svg class="bi" aria-hidden="true"><use href="#i-route"/></svg>From Eton exit (SLEX)<small>From South Bound / Batangas</small><small class="eta">Usual travel time: <span data-travel="eton"></span> on weekdays</small></a>
           </div>
-          <div class="btnrow"><a class="btn line" id="map1" target="_blank" rel="noopener" href="#">Open in Google Maps</a><a class="btn line" id="waze1" target="_blank" rel="noopener" href="#">Open in Waze</a></div>
+          <div class="btnrow"><a class="btn line" id="map1" target="_blank" rel="noopener" href="#"><svg class="bi" aria-hidden="true"><use href="#i-pin"/></svg>Open in Google Maps</a><a class="btn line" id="waze1" target="_blank" rel="noopener" href="#"><svg class="bi" aria-hidden="true"><use href="#i-nav"/></svg>Open in Waze</a></div>
           <div class="map"><iframe id="mapEmbed1" title="Map of Don Bosco Chapel on the Hill" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
         </div>
       </li>
@@ -1453,9 +1482,9 @@
         <div class="vcard vmedia">
           <p class="dir-h">Directions to the reception</p>
           <div class="btnrow dirs">
-            <a class="btn line" id="map3" target="_blank" rel="noopener" href="#">From the chapel<small>Don Bosco Chapel on the Hill</small><small class="eta">Usual travel time: 10 to 20 minutes</small></a>
+            <a class="btn line" id="map3" target="_blank" rel="noopener" href="#"><svg class="bi" aria-hidden="true"><use href="#i-route"/></svg>From the chapel<small>Don Bosco Chapel on the Hill</small><small class="eta">Usual travel time: 10 to 20 minutes</small></a>
           </div>
-          <div class="btnrow"><a class="btn line" id="map2" target="_blank" rel="noopener" href="#">Open in Google Maps</a><a class="btn line" id="waze2" target="_blank" rel="noopener" href="#">Open in Waze</a></div>
+          <div class="btnrow"><a class="btn line" id="map2" target="_blank" rel="noopener" href="#"><svg class="bi" aria-hidden="true"><use href="#i-pin"/></svg>Open in Google Maps</a><a class="btn line" id="waze2" target="_blank" rel="noopener" href="#"><svg class="bi" aria-hidden="true"><use href="#i-nav"/></svg>Open in Waze</a></div>
           <div class="map"><iframe id="mapEmbed2" title="Map of Serenescapes Bed and Breakfast" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
         </div>
       </li>
@@ -1545,7 +1574,7 @@
       <p>Formal outfit ideas in this colour</p>
       <div class="look-pics" id="lookPics"></div>
       <p class="look-more">More ideas on Google Images (opens a new tab)</p>
-      <div class="look-btns"><a class="btn" id="lookW" target="_blank" rel="noopener" href="#">Search Google: gowns</a><a class="btn line" id="lookM" target="_blank" rel="noopener" href="#">Search Google: suits</a></div>
+      <div class="look-btns"><a class="btn" id="lookW" target="_blank" rel="noopener" href="#"><svg class="bi" aria-hidden="true"><use href="#i-search"/></svg>Search Google: gowns</a><a class="btn line" id="lookM" target="_blank" rel="noopener" href="#"><svg class="bi" aria-hidden="true"><use href="#i-search"/></svg>Search Google: suits</a></div>
     </dialog>
   </section>
 
@@ -1648,8 +1677,8 @@
         <p class="thanks" id="doneTitle"></p>
         <p id="doneText"></p>
         <p class="done-sum" id="doneSum" hidden></p>
-        <a class="btn" id="toWishes" href="#wishes">Write a wish message to the couple</a>
-        <button type="button" class="btn line" id="changeReply">Change my reply</button>
+        <a class="btn" id="toWishes" href="#wishes"><svg class="bi" aria-hidden="true"><use href="#i-quill"/></svg>Write a wish message to the couple</a>
+        <button type="button" class="btn line" id="changeReply"><svg class="bi" aria-hidden="true"><use href="#i-pencil"/></svg>Change my reply</button>
       </div>
     </form>
     </div>
@@ -1660,11 +1689,11 @@
     <div class="ph"><h2 id="h-wishes" tabindex="-1">Best Wishes</h2><p>Leave a message for Albert &amp; Joyce</p></div>
     <h3 class="wish-h">The wishes board</h3>
     <p class="wish-sub">Tap an envelope to open it. Drag one to move it and dig through the pile</p>
-    <a class="wish-jump" id="wishJump" href="#wishCard">Write a wish <span aria-hidden="true">↓</span></a>
+    <a class="wish-jump" id="wishJump" href="#wishCard" aria-expanded="false" aria-controls="wishCard"><svg class="bi" aria-hidden="true"><use href="#i-quill"/></svg>Write a wish</a>
     <ul class="board" id="wishBoard" aria-live="polite"></ul>
-    <dialog class="wish-dlg" id="wishDlg" aria-labelledby="wishDlgFrom"><div class="letter"><div class="wd-media" id="wishDlgMedia"></div><p class="wd-count" id="wishDlgCount" aria-live="polite"></p><span id="wishDlgMsg"></span><cite id="wishDlgFrom"></cite></div><button type="button" class="wish-x" id="wishDlgX">Close</button></dialog>
+    <dialog class="wish-dlg" id="wishDlg" aria-labelledby="wishDlgFrom"><div class="letter"><div class="wd-media" id="wishDlgMedia"></div><p class="wd-count" id="wishDlgCount" aria-live="polite"></p><span id="wishDlgMsg"></span><cite id="wishDlgFrom"></cite></div><button type="button" class="wish-x" id="wishDlgX"><svg class="bi" aria-hidden="true"><use href="#i-close"/></svg>Close</button></dialog>
     <p class="wish-empty" id="wishEmpty">No wishes yet. Be the first to leave one below.</p>
-    <div class="ecard wish-card" id="wishCard">
+    <div class="ecard wish-card" id="wishCard" hidden>
       <form id="wishForm" novalidate>
         <div class="line-field">
           <label for="wishName">Your name</label>
@@ -2252,44 +2281,50 @@ $("mapEton").href = dirTo(ETON_EXIT_Q, CHURCH_Q); $("mapCavite").href = dirTo(CA
 const mapEmbed = q => "https://maps.google.com/maps?q=" + encodeURIComponent(q) + "&z=15&output=embed";
 $("mapEmbed1").src = mapEmbed(CHURCH_Q); $("mapEmbed2").src = mapEmbed(VENUE_Q);
 
-/* ================= SLIDESHOW ================= */
+/* ================= PHOTO STRIP ================= */
 (function () {
-  const box = $("show");
-  let slides = [...box.querySelectorAll("img")], i = 0, timer = null, paused = reduced, visible = false;
-  /* the prenup album after the two proposal photos (p01 is the header photo, so it is left out); each loads just before it shows */
+  const box = $("strip");
+  /* the prenup album after the two proposal photos (p01 is the header photo, so it is left out), each at its own shape */
+  const DIMS = { "06": "800/960", "20": "800/960" }, TALL = "08 11 13 18 21 23 24 32 35 41 44 46 47".split(" ");
   BOOK_PHOTOS.filter(src => !/p01\.webp$/.test(src)).forEach((src, k) => {
-    const img = document.createElement("img"); img.dataset.src = src; img.decoding = "async";
+    const n = src.match(/p(\d\d)\.webp$/)[1], r = DIMS[n] || (TALL.includes(n) ? "640/960" : n === "02" ? "960/960" : "960/640");
+    const img = document.createElement("img"); img.src = src; img.loading = "lazy"; img.decoding = "async"; img.style.setProperty("--r", r);
+    const [w, h] = r.split("/"); img.width = +w; img.height = +h; img.draggable = false;
     img.alt = "Albert and Joyce, prenup photo " + (k + 1);
-    box.appendChild(img); slides.push(img);
+    box.appendChild(img);
   });
-  const wake = k => { const s = slides[(k + slides.length) % slides.length]; if (s && s.dataset.src) { s.src = s.dataset.src; delete s.dataset.src; } };
-  const update = () => { wake(i); wake(i + 1); wake(i - 1); slides.forEach((s, k) => s.classList.toggle("on", k === i)); [...gal.children].forEach((b, k) => b.setAttribute("aria-current", String(k === i)));
-    const cur = gal.children[i]; if (cur) gal.scrollTo({ left: cur.offsetLeft - (gal.clientWidth - cur.offsetWidth) / 2, behavior: reduced ? "auto" : "smooth" }); $("count").textContent = (i + 1) + " / " + slides.length; };
-  const go = d => { i = (i + d + slides.length) % slides.length; update(); };
-  /* the gallery: small copies (images/book/t/ for the album, images/thumbs/ for the proposal photos) */
-  const gal = $("gallery"), thumbOf = s => { const src = s.dataset.src || s.getAttribute("src") || "";
-    return /images\/book\//.test(src) ? src.replace("images/book/", "images/book/t/") : /images\/photo-(\d)\.jpg/.test(src) ? src.replace(/images\/photo-(\d)\.jpg/, "images/thumbs/photo-$1.webp") : src; };
-  const addThumb = (s, k) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Show " + (s.alt || "photo " + (k + 1)));
-    const t = document.createElement("img"); t.src = thumbOf(s); t.alt = ""; t.loading = "lazy"; t.decoding = "async"; b.appendChild(t);
-    b.onclick = () => { i = k; update(); run(); box.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" }); };
+  const all = () => [...box.querySelectorAll("img")];
+  // the photo nearest the middle of the strip is the one counted
+  const nearest = () => { const mid = box.scrollLeft + box.clientWidth / 2; let best = 0, d = Infinity;
+    all().forEach((im, k) => { const c = im.offsetLeft + im.offsetWidth / 2, x = Math.abs(c - mid); if (x < d) { d = x; best = k; } }); return best; };
+  /* the gallery under the strip: small copies (images/book/t/ for the album, images/thumbs/ for the proposal photos) */
+  const gal = $("gallery");
+  const thumbOf = src => /images\/book\//.test(src) ? src.replace("images/book/", "images/book/t/") : /images\/photo-(\d)\.jpg/.test(src) ? src.replace(/images\/photo-(\d)\.jpg/, "images/thumbs/photo-$1.webp") : src;
+  const addThumb = im => { const k = gal.children.length, b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Show " + (im.alt || "photo " + (k + 1)));
+    const t = document.createElement("img"); t.src = thumbOf(im.getAttribute("src") || ""); t.alt = ""; t.loading = "lazy"; t.decoding = "async"; b.appendChild(t);
+    b.onclick = () => { goTo(k); box.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" }); };
     gal.appendChild(b); };
-  slides.forEach(addThumb);
-  const run = () => { clearInterval(timer); if (!paused && visible && slides.length > 1) timer = setInterval(() => go(1), 5000); };
-  $("prev").onclick = () => { go(-1); run(); };
-  $("next").onclick = () => { go(1); run(); };
-  const setPause = p => { paused = p; $("pause").setAttribute("aria-pressed", String(p)); $("pause").setAttribute("aria-label", p ? "Play the slideshow" : "Pause the slideshow");
-    $("pauseIcon").setAttribute("d", p ? "M8 5l11 7-11 7z" : "M9 5v14M15 5v14"); run(); };
-  $("pause").onclick = () => setPause(!paused);
-  setPause(paused);
-  update();
-  let x0 = null;
-  box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
-  box.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { go(dx < 0 ? 1 : -1); run(); } x0 = null; });
-  new IntersectionObserver(es => { visible = es[0].isIntersecting; run(); }, { threshold: .4 }).observe(box);
+  let shown = -1;
+  const count = () => { const k = nearest(); $("count").textContent = (k + 1) + " / " + all().length;
+    if (k !== shown) { shown = k; [...gal.children].forEach((b, j) => b.setAttribute("aria-current", String(j === k))); } };
+  const goTo = k => { const list = all(), im = list[(k + list.length) % list.length]; if (!im) return;
+    box.scrollTo({ left: im.offsetLeft - (box.clientWidth - im.offsetWidth) / 2, behavior: reduced ? "auto" : "smooth" }); };
+  $("prev").onclick = () => goTo(nearest() - 1);
+  $("next").onclick = () => goTo(nearest() + 1);
+  box.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); goTo(nearest() + 1); } else if (e.key === "ArrowLeft") { e.preventDefault(); goTo(nearest() - 1); } });
+  let raf = 0; box.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(count); }, { passive: true });
+  // a mouse can drag the strip too (fingers already swipe it)
+  let drag = null;
+  box.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button) return; drag = { x: e.clientX, left: box.scrollLeft, moved: false }; });
+  addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x; if (!drag.moved && Math.abs(dx) < 4) return;
+    if (!drag.moved) { drag.moved = true; box.classList.add("drag"); } box.scrollLeft = drag.left - dx; });
+  addEventListener("pointerup", () => { if (!drag) return; const moved = drag.moved; drag = null; if (moved) { box.classList.remove("drag"); goTo(nearest()); } });
+  all().forEach(addThumb);
+  count();
   /* extra photos: images/slides/slide-1.jpg, slide-2.jpg, … (stops at the first missing number) */
   (function probe(n) {
-    const img = new Image(); img.decoding = "async"; img.alt = "Albert and Joyce, photo " + (slides.length + 1);
-    img.onload = () => { box.appendChild(img); slides.push(img); addThumb(img, slides.length - 1); update(); run(); if (n < 60) probe(n + 1); };
+    const img = new Image(); img.decoding = "async"; img.draggable = false;
+    img.onload = () => { img.alt = "Albert and Joyce, photo " + (all().length + 1); img.style.setProperty("--r", img.naturalWidth + "/" + img.naturalHeight); box.appendChild(img); addThumb(img); count(); if (n < 60) probe(n + 1); };
     img.src = "images/slides/slide-" + n + ".jpg";
   })(1);
   if (ALBUM_URL) { $("albumBtn").href = ALBUM_URL; $("albumRow").hidden = false; }
@@ -2644,7 +2679,7 @@ form.addEventListener("submit", async e => {
   if (guestName) $("wishName").value = guestName;
   const SENT = "aj-wish-sent";   // once a wish is sealed, the card goes away on this phone
   // jump down to the card (the hash would turn the page, so scroll instead)
-  $("wishJump").addEventListener("click", e => { e.preventDefault(); $("wishCard").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); setTimeout(() => $("wishName").value ? $("wishMsg").focus({ preventScroll: true }) : $("wishName").focus({ preventScroll: true }), reduced ? 0 : 500); });
+  $("wishJump").addEventListener("click", e => { e.preventDefault(); $("wishCard").hidden = false; $("wishJump").setAttribute("aria-expanded", "true"); $("wishCard").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); setTimeout(() => $("wishName").value ? $("wishMsg").focus({ preventScroll: true }) : $("wishName").focus({ preventScroll: true }), reduced ? 0 : 500); });
   const mine = () => { try { return JSON.parse(localStorage.getItem(WKEY)) || []; } catch (e) { return []; } };
   const short = n => { const w = n.trim().split(/\s+/); return w.length > 1 ? w[0] + " " + w[w.length - 1][0].toUpperCase() + "." : w[0]; };
   const hash = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
