@@ -1086,6 +1086,11 @@
   .snav-road .e { stroke:var(--gold); stroke-width:10; } .snav-road .b { stroke:#4b514e; stroke-width:7; } .snav-road .d { stroke:#f8f4ea; stroke-width:1.2; stroke-dasharray:6 7; }
   .snav-road .se { stroke:var(--gold); stroke-width:6; } .snav-road .sb { stroke:#7b827d; stroke-width:3.5; }   /* the side road the open section's stops sit on */
   .snav ol { list-style:none; margin:0; padding:0; }
+  /* the close button, top right of the menu */
+  .snav-x { position:sticky; top:0; float:right; z-index:3; width:34px; height:34px; margin:-4px -8px 0 6px; display:grid; place-items:center; padding:0; border:0; border-radius:50%;
+    background:transparent; color:var(--gold-ink); cursor:pointer; box-shadow:inset 0 0 0 1px var(--gold); transition:background .2s, color .2s; }
+  .snav-x:hover, .snav-x:focus-visible { background:var(--green); color:var(--ivory); }
+  .snav-x .bi { width:18px; height:18px; stroke-width:1.6; }
   .snav a { position:relative; display:flex; flex-direction:row-reverse; justify-content:flex-end; align-items:center; min-height:clamp(40px, 6.6vh, 60px); text-decoration:none; color:var(--ink-2); }   /* the dot (after the name in the markup) sits on the road */
   .snav i { position:relative; z-index:1; width:34px; height:40px; display:grid; place-items:center; flex-shrink:0; }
   .snav i::before { content:""; width:11px; height:11px; border-radius:50%; background:var(--ivory); box-shadow:0 0 0 1.5px var(--gold); transform:translateX(var(--dx, 0px)); transition:transform .3s var(--ease), background .3s; }
@@ -1352,6 +1357,7 @@
 <!-- SCROLL LAYOUT only: the road on the left; the car shows where you are on the page -->
 <nav class="snav" id="snav" aria-label="Sections" hidden>
   <svg class="snav-road" id="snavRoad" aria-hidden="true"><path class="se"/><path class="sb"/><path class="e"/><path class="b"/><path class="d"/></svg>
+  <button type="button" class="snav-x" id="snavX" aria-label="Close menu"><svg class="bi" aria-hidden="true"><use href="#i-close"/></svg></button>
   <ol>
     <li><a href="#home"><span>Invitation</span><i></i></a></li>
     <li><a href="#story"><span>Our Story</span><i></i></a></li>
@@ -1428,6 +1434,7 @@
       <button class="ctl" id="prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <span class="count" id="count" aria-live="polite">1 / 52</span>
       <button class="ctl" id="next" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="ctl" id="pause" type="button" aria-label="Pause the photos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path id="pauseIcon" d="M9 5v14M15 5v14"/></svg></button>
     </div>
     <div class="gallery" id="gallery" role="group" aria-label="All photos: tap one to show it in the strip above"></div>
     <div class="btnrow" id="albumRow" hidden><a class="btn line" id="albumBtn" target="_blank" rel="noopener" href="#"><svg class="bi" aria-hidden="true"><use href="#i-photos"/></svg>See all our photos</a></div>
@@ -1515,7 +1522,7 @@
           <li><span>Atty. Engr. Harrison M. Paltongan</span><span>Mrs. Carmelita M. Cueto</span></li>
           <li><span>Capt. Gilbert A. Garcia</span><span>Mrs. Estelita J. Medalla</span></li>
           <li><span>Mr. John Andrew Keys</span><span>Dra. Elsa M. Roque</span></li>
-          <li><span>Pastor Johnie M. Manguiat</span><span>Mrs. Elizabeth C. Raymundo</span></li>
+          <li><span>Pastor Johnie M. Manguiat</span><span>Ms. Elizabeth C. Raymundo</span></li>
           <li><span>Engr. Ronald G. Matanguihan</span><span>Mrs. Felisa A. Torres</span></li>
           <li><span>Engr. Arthuro Narciso O. Fajardo</span><span>Mrs. Nenita B. Crispino</span></li>
           <li><span>Mr. Takehiko Shimotomai</span><span>Mrs. Mylene S. Agojo</span></li>
@@ -2321,6 +2328,21 @@ $("mapEmbed1").src = mapEmbed(CHURCH_Q); $("mapEmbed2").src = mapEmbed(VENUE_Q);
   addEventListener("pointerup", () => { if (!drag) return; const moved = drag.moved; drag = null; if (moved) { box.classList.remove("drag"); goTo(nearest()); } });
   all().forEach(addThumb);
   count();
+  /* it moves on by itself every 1.5 seconds and starts again at the end. It waits while someone is holding, dragging or hovering over it
+     (and for 3 seconds after), only runs while the strip is on screen, and never with reduced motion. The pause button stops it for good. */
+  let paused = reduced, onScreen = false, busyUntil = 0, timer = null;
+  const tick = () => { if (Date.now() < busyUntil || drag) return; const k = nearest(), last = all().length - 1; goTo(k >= last ? 0 : k + 1); };
+  const run = () => { clearInterval(timer); timer = null; if (!paused && onScreen && all().length > 1) timer = setInterval(tick, 1500); };
+  const busy = () => { busyUntil = Date.now() + 3000; };
+  ["pointerdown", "touchstart", "wheel", "keydown"].forEach(t => box.addEventListener(t, busy, { passive: true }));
+  box.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") busyUntil = Infinity; });
+  box.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") busy(); });
+  [$("prev"), $("next"), gal].forEach(el => el.addEventListener("click", busy));
+  const setPause = v => { paused = v; $("pause").setAttribute("aria-pressed", String(v)); $("pause").setAttribute("aria-label", v ? "Play the photos" : "Pause the photos");
+    $("pauseIcon").setAttribute("d", v ? "M8 5l11 7-11 7z" : "M9 5v14M15 5v14"); run(); };
+  $("pause").onclick = () => setPause(!paused);
+  setPause(paused);
+  new IntersectionObserver(es => { onScreen = es[0].isIntersecting; run(); }, { threshold: .4 }).observe(box);
   /* extra photos: images/slides/slide-1.jpg, slide-2.jpg, … (stops at the first missing number) */
   (function probe(n) {
     const img = new Image(); img.decoding = "async"; img.draggable = false;
@@ -3157,6 +3179,7 @@ const KIND_ICON = { photo: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" 
   addEventListener("resize", besideFab); document.addEventListener("gateopen", () => requestAnimationFrame(besideFab)); besideFab();
   const setOpen = on => { root.classList.toggle("snav-open", on); fab.setAttribute("aria-expanded", on); $("snavFabH").textContent = on ? "Close menu" : "Show menu"; };
   fab.addEventListener("click", e => { e.stopPropagation(); setOpen(!root.classList.contains("snav-open")); });
+  $("snavX").addEventListener("click", e => { e.stopPropagation(); setOpen(false); fab.focus({ preventScroll: true }); });
   document.addEventListener("click", e => { if (root.classList.contains("snav-open") && !nav.contains(e.target)) setOpen(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && root.classList.contains("snav-open")) { setOpen(false); fab.focus(); } });
   // each section's own stops: [where it is, title, a line under it]. They open under the section's name while you are in it.
