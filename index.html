@@ -12,6 +12,13 @@
 <meta property="og:image" content="https://agsr-dev.github.io/albert-joyce-wedding/images/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://agsr-dev.github.io/albert-joyce-wedding/">
+<meta property="og:site_name" content="Albert &amp; Joyce">
+<meta property="og:image:secure_url" content="https://agsr-dev.github.io/albert-joyce-wedding/images/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="Albert and Joyce sitting together on a sunny lawn under a blue sky, with their names in large white letters">
+<!-- the big photo card in apps that read these tags (Telegram, X, Slack and others) -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://agsr-dev.github.io/albert-joyce-wedding/images/og.jpg">
 <meta name="robots" content="noindex, nofollow"><!-- a private invitation: keep it out of search results -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23123829'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='serif' font-size='13' fill='%23d6bd85'%3EAJ%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
@@ -76,7 +83,24 @@
   @media (min-width:700px) { :root { --pad:40px; } }
 
   * { box-sizing:border-box; }
-  html { font-size:80%; -webkit-text-size-adjust:100%; background:var(--green); scrollbar-color:var(--gold) var(--green-2); }
+  html { font-size:80%; -webkit-text-size-adjust:100%; background:var(--green); scrollbar-width:none; }   /* the page's scrollbar is the airplane on the right (.flight) */
+  html::-webkit-scrollbar { display:none; }
+  /* THE FLIGHT: a small ivory airplane flies down a dashed gold flight path on the right edge as the page scrolls; the stretch
+     already flown is a solid gold line. Nose down while scrolling down, it turns nose up going back. Drag it to scroll.
+     Phones: it shows while you scroll and fades a moment after; computers: it stays, a little quiet. Drawn in JS (bloom's neighbour). */
+  .flight { position:fixed; right:max(2px, env(safe-area-inset-right)); top:12px; bottom:92px; width:34px; z-index:44; pointer-events:none; opacity:0; transition:opacity .6s; }
+  @media (min-width:700px) { .flight { right:6px; bottom:132px; } }   /* stops above the wax seal in the corner */
+  .flight.on, .flight.drag { opacity:1; transition-duration:.2s; }
+  @media (hover:hover) and (pointer:fine) { .flight { opacity:.8; } .flight.on, .flight.drag, .flight:has(.fl-plane:hover) { opacity:1; } }
+  .flight.none, html.gated .flight { display:none; }
+  .flight .fl-path { position:absolute; left:50%; top:0; bottom:0; margin-left:-.75px; border-left:1.5px dashed rgba(184,149,90,.85); }
+  .flight .fl-done { position:absolute; left:50%; top:0; width:2px; height:0; margin-left:-1px; border-radius:1px; background:var(--gold); }
+  .flight .fl-plane { position:absolute; left:0; top:0; width:34px; height:34px; display:grid; place-items:center; pointer-events:auto; cursor:grab; touch-action:none; }
+  @media (hover:none) { .flight:not(.on):not(.drag) .fl-plane { pointer-events:none; } }   /* hidden on a phone: never in the way of a tap */
+  .flight.drag .fl-plane { cursor:grabbing; }
+  .flight .fl-plane svg { width:26px; height:26px; overflow:visible; fill:var(--gold); stroke:var(--gold-ink); stroke-width:.9; stroke-linejoin:round; transform:rotate(180deg); transition:transform .45s var(--ease); filter:drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+  .flight.up .fl-plane svg { transform:rotate(0deg); }
+  @media (prefers-reduced-motion:reduce) { .flight, .flight .fl-plane svg { transition:none; } }
   body { margin:0; min-height:100vh; background:var(--ivory); color:var(--ink); font:500 1.3125rem/1.55 var(--text); font-variant-numeric:lining-nums proportional-nums; }
   html[data-page="home"] body { background:var(--green); }
   ::selection { background:var(--gold-lt); color:var(--green-2); }
@@ -233,7 +257,7 @@
   .psalm { font:italic 400 1.25rem/1.5 var(--text); color:var(--on-green-2); margin:18px auto 4px; max-width:28em; text-wrap:balance; }
   .psalm-ref { font:600 .875rem var(--caps); letter-spacing:.24em; color:var(--gold-lt); margin:0; }
 
-  /* home entrance after the doors */
+  /* home entrance after the curtain */
   .home .rise { opacity:1; transform:none; transition:opacity 2.2s var(--ease), transform 2.2s var(--ease); }
   html.gated .home .rise { opacity:0; transform:translateY(14px); }
   .home .rise:nth-child(2) { transition-delay:.08s; } .home .rise:nth-child(3) { transition-delay:.16s; } .home .rise:nth-child(4) { transition-delay:.24s; }
@@ -347,9 +371,6 @@
   .addr { color:var(--ink-2); margin:0 0 20px; }
   /* small venue pictures under the address; tapped, they open large in #zoom */
   .vpics { display:grid; grid-template-columns:repeat(2, 112px); justify-content:center; gap:16px 14px; margin:8px 0 6px; }
-  @media (min-width:700px) { .vpics { grid-template-columns:repeat(4, 112px); } }
-  .vpics.three { grid-template-columns:repeat(3, 112px); }
-  @media (max-width:419px) { .vpics.three { grid-template-columns:repeat(3, 84px); gap:12px 10px; } .vpics.three .vpic { width:84px; height:66px; } }
   .vpic { position:relative; width:112px; height:84px; padding:0; border:0; background:none; cursor:zoom-in; transform:rotate(-2deg); box-shadow:0 8px 14px -8px rgba(40,30,10,.55), 0 0 0 4px #fff, 0 0 0 5px var(--line); transition:transform .35s var(--ease); }
   .vpic:nth-child(even) { transform:rotate(2.5deg); }
   .vpic:nth-child(3) { transform:rotate(1.5deg); } .vpic:nth-child(4) { transform:rotate(-1.5deg); }
@@ -870,7 +891,7 @@
   .seal:focus-visible { outline:1px solid var(--gold); outline-offset:14px; }
   @media (min-width:700px) { .seal { width:240px; height:240px; } .seal img { height:84px; } }
   .gate.gone { opacity:0; transition:opacity .6s; }
-  /* waking up: the invitation comes out of a sunlit blur as the doors open */
+  /* waking up: the invitation comes out of a sunlit blur as the curtain opens */
   .sun { position:fixed; inset:0; z-index:95; pointer-events:none; opacity:0; transition:opacity 2.8s cubic-bezier(.35,0,.25,1) .3s;
          background:radial-gradient(ellipse 90% 70% at 50% 30%, rgba(255,250,232,.97) 0, rgba(255,238,196,.78) 38%, rgba(255,226,170,.3) 72%, rgba(255,226,170,0) 100%); }
   html.gated .sun { opacity:.45; transition:none; }   /* a light glow: the invitation shows faintly through the sheer silk */
@@ -1142,7 +1163,7 @@
   .snav { position:fixed; left:max(8px, env(safe-area-inset-left)); bottom:calc(max(14px, env(safe-area-inset-bottom)) + 112px); z-index:35; padding:12px 16px 12px 4px; border-radius:24px;
     max-width:var(--snav-w); background:rgba(248,244,234,.92); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); box-shadow:0 10px 26px -12px rgba(0,0,0,.5), inset 0 0 0 1px var(--line);
     transition:opacity .45s, transform .45s var(--ease); }
-  html, html.scroll { --snav-w:180px; }
+  html, html.scroll { --snav-w:200px; }
   /* the road: a wave drawn in the script from the panel's height; dots and car ride it */
   .snav-road { position:absolute; left:0; top:0; width:60px; height:100%; overflow:visible; pointer-events:none; }
   .snav-road path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
@@ -1154,26 +1175,26 @@
     background:transparent; color:var(--gold-ink); cursor:pointer; box-shadow:inset 0 0 0 1px var(--gold); transition:background .2s, color .2s; }
   .snav-x:hover, .snav-x:focus-visible { background:var(--green); color:var(--ivory); }
   .snav-x .bi { width:18px; height:18px; stroke-width:1.6; }
-  .snav a { position:relative; display:flex; flex-direction:row-reverse; justify-content:flex-end; align-items:center; min-height:clamp(40px, 6.6vh, 60px); text-decoration:none; color:var(--ink-2); }   /* the dot (after the name in the markup) sits on the road */
-  .snav i { position:relative; z-index:1; width:34px; height:40px; display:grid; place-items:center; flex-shrink:0; }
+  .snav a { position:relative; display:flex; flex-direction:row-reverse; justify-content:flex-end; align-items:center; min-height:clamp(34px, 4.4vh, 42px); text-decoration:none; color:var(--ink-2); }   /* the dot (after the name in the markup) sits on the road */
+  .snav i { position:relative; z-index:1; width:34px; height:34px; display:grid; place-items:center; flex-shrink:0; }
   .snav i::before { content:""; width:11px; height:11px; border-radius:50%; background:var(--ivory); box-shadow:0 0 0 1.5px var(--gold); transform:translateX(var(--dx, 0px)); transition:transform .3s var(--ease), background .3s; }
   .snav a.on i::before { background:var(--gold); transform:translateX(var(--dx, 0px)) scale(1.35); }
-  .snav span { font:600 .9375rem var(--caps); letter-spacing:.07em; white-space:nowrap; padding:0 0 0 6px; color:var(--ink); -webkit-text-stroke:.35px currentColor; }   /* the main stops: a little heavier than the side road's (600 is the heaviest small-caps weight loaded) */
+  .snav span { font:600 1.0625rem var(--caps); letter-spacing:.07em; white-space:nowrap; padding:0 0 0 6px; color:var(--ink); -webkit-text-stroke:.35px currentColor; }   /* the main stops: a little heavier than the side road's (600 is the heaviest small-caps weight loaded) */
   .snav a.on span, .snav a:hover span { color:var(--ink); }
   /* each section's own stops, opened under its name while you are in it */
   .snav .snav-sub { list-style:none; margin:0; padding:0 0 0 56px; max-height:0; overflow:hidden; transition:max-height .55s var(--ease), margin .55s var(--ease); }
-  .snav li.open > .snav-sub { max-height:460px; margin:-12px 0 -8px; }   /* pull the stops up to their section's name and the next name up to the last stop */
-  .snav-sub button { position:relative; display:block; width:100%; min-height:clamp(22px, 3vh, 28px); padding:2px 0; border:0; background:none; cursor:pointer; text-align:left; color:var(--ink-2); line-height:1.05; }
+  .snav li.open > .snav-sub { max-height:460px; margin:-8px 0 -4px; }   /* pull the stops up to their section's name and the next name up to the last stop */
+  .snav-sub button { position:relative; display:block; width:100%; min-height:24px; padding:1px 0; border:0; background:none; cursor:pointer; text-align:left; color:var(--ink-2); line-height:1.05; }
   .snav-sub button::before { content:""; position:absolute; left:var(--base, -23px); top:50%; width:6px; height:6px; margin-top:-3px; border-radius:50%; background:var(--ivory); box-shadow:0 0 0 1px var(--gold); z-index:1; }
   .snav-sub button.on::before { background:var(--gold); }
-  .snav-sub b { font:600 .8125rem/1.1 var(--caps); letter-spacing:.04em; font-variant-numeric:lining-nums; margin-right:4px; }
-  .snav-sub small { font:italic 400 .875rem/1.1 var(--text); }   /* on the same line as the time where it fits */
+  .snav-sub b { font:600 .9375rem/1.1 var(--caps); letter-spacing:.04em; font-variant-numeric:lining-nums; margin-right:4px; }
+  .snav-sub small { font:italic 400 1rem/1.1 var(--text); }   /* on the same line as the time where it fits */
   .snav-sub button.on b, .snav-sub button:hover b { color:var(--ink); }
   /* the car: The Day's own car, driving the road */
   .snav-car { position:absolute; left:0; top:0; width:23px; height:41px; z-index:2; pointer-events:none; transition:transform .12s linear; }
   .snav-car svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
   .snav .snav-dog { width:20px; height:36px; z-index:2; }   /* the corgi, after the car on the menu's road */
-  @media (min-width:1540px) { html, html.scroll { --snav-w:200px; } .snav span { font-size:1.0625rem; } .snav-sub b { font-size:.9375rem; } .snav-sub small { font-size:1rem; } }
+  @media (min-width:1540px) { html, html.scroll { --snav-w:224px; } .snav span { font-size:1.1875rem; } .snav-sub b { font-size:1.0625rem; } .snav-sub small { font-size:1.125rem; } }
   html.gated .snav { opacity:0; }
   /* the road stays out of the way at the top, so the invitation shows whole; it slides in once you scroll down */
   html.scroll:not(.snav-on) .snav { opacity:0; visibility:hidden; transform:translateX(-24px); pointer-events:none; transition:opacity .45s, transform .45s var(--ease), visibility 0s .45s; }
@@ -1184,17 +1205,17 @@
   @media (max-width:699px) {
     html.scroll { --snav-w:132px; }
     .snav { padding:8px 8px 8px 2px; }
-    .snav span { font-size:.75rem; letter-spacing:.04em; white-space:normal; line-height:1.15; -webkit-text-stroke:.25px currentColor; }
-    .snav .snav-sub { padding-left:50px; } .snav-sub b { font-size:.6875rem; } .snav-sub small { font-size:.75rem; }   /* The Day's descriptions stay, at every size */
+    .snav span { font-size:1.0625rem; letter-spacing:.04em; white-space:normal; line-height:1.15; -webkit-text-stroke:.25px currentColor; }
+    .snav .snav-sub { padding-left:50px; } .snav-sub b { font-size:.875rem; } .snav-sub small { font-size:.9375rem; }   /* The Day's descriptions stay, at every size */
     /* phones: the road folds away into a small floating button (lower left, above the music) and opens over the page when tapped */
-    html, html.scroll { --snav-w:min(156px, 44vw); }   /* narrow: 156 px on a 375 px phone, 141 px on a 320 px one */
+    html, html.scroll { --snav-w:min(196px, 56vw); }   /* 196 px on a 375 px phone, 179 px on a 320 px one: room for the larger names on one line */
   }
   .snav-fab { display:none; position:fixed; left:max(12px, env(safe-area-inset-left)); bottom:max(14px, env(safe-area-inset-bottom)); z-index:47; align-items:center; gap:12px; height:70px; padding:0 26px 0 18px; border:0; border-radius:35px; cursor:pointer;
               background:rgba(248,244,234,.95); color:var(--ink); box-shadow:0 8px 18px -8px rgba(0,0,0,.55), inset 0 0 0 1px var(--gold); font:600 1.1875rem var(--caps); letter-spacing:.1em; transition:background .3s, color .3s; }
   /* EVERY SCREEN: the road folds away into a floating button (lower left, above the music) and opens over the page when tapped, in both views */
   html:not(.snav-open) .snav { opacity:0; visibility:hidden; transform:translateX(-24px); pointer-events:none; transition:opacity .35s, transform .35s var(--ease), visibility 0s .35s; }
   html.snav-open .snav[id] { opacity:1; visibility:visible; transform:none; pointer-events:auto; transition:opacity .35s, transform .35s var(--ease); }   /* opened by the button: shows even at the top of the page */
-  .snav { z-index:46; max-height:calc(100dvh - 142px); overflow-y:auto; overscroll-behavior:contain; }
+  .snav { z-index:46; max-height:calc(100dvh - 142px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--gold) transparent; }
   html .snav-fab { display:inline-flex; }   /* always there, at the top of the page too */
   html.gated .snav-fab { display:none; }
   html.snav-open .snav-fab { background:var(--green); color:var(--ivory); }
@@ -1503,10 +1524,12 @@
   <section class="page" id="story" aria-labelledby="h-story" hidden>
     <div class="ph"><h2 id="h-story" tabindex="-1">Our Story</h2><p>She said yes. Now we would love you there when we say it again, before God and everyone we love.</p></div>
     <h3 class="h3 center">Our Photos</h3>
-    <!-- one strip of the photos at their own shape, scrolled sideways (swipe, drag, the arrows or the arrow keys) -->
+    <!-- one strip of the photos at their own shape, scrolled sideways (swipe, drag, the arrows or the arrow keys). The two proposal
+         photos come in three WebP sizes each (made from images/photo-1.jpg and photo-2.jpg); the browser picks the one the screen needs.
+         The first one is not lazy: the page turn copies this page while it flips, and a photo still loading would show blank there. -->
     <div class="strip" id="strip" role="region" aria-roledescription="photo strip" aria-label="Photos of Albert and Joyce: scroll sideways" tabindex="0">
-      <img src="images/photo-1.jpg" alt="Albert proposing to Joyce" width="2000" height="1344" style="--r:2000/1344" decoding="async">
-      <img src="images/photo-2.jpg" alt="Albert and Joyce after she said yes" width="1314" height="2000" style="--r:1314/2000" loading="lazy" decoding="async">
+      <img src="images/photo-1-960.webp" srcset="images/photo-1-640.webp 640w, images/photo-1-960.webp 960w, images/photo-1-1440.webp 1440w" sizes="(max-width: 699px) 92vw, min(952px, 88vw)" alt="Albert proposing to Joyce" width="2000" height="1344" style="--r:2000/1344" decoding="async" fetchpriority="low">
+      <img src="images/photo-2-640.webp" srcset="images/photo-2-420.webp 420w, images/photo-2-640.webp 640w, images/photo-2-960.webp 960w" sizes="(max-width: 699px) 82vw, 420px" alt="Albert and Joyce after she said yes" width="1314" height="2000" style="--r:1314/2000" loading="lazy" decoding="async">
     </div>
     <div class="show-bar">
       <button class="ctl" id="prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -1539,8 +1562,6 @@
           <p class="addr">Batulao Road, Nasugbu, Batangas</p>
           <div class="vpics">
             <button type="button" class="vpic" data-full="images/chapel/outside-1.webp" data-cap="Don Bosco Chapel on the Hill"><img src="images/chapel/outside-1-t.webp" alt="Don Bosco Chapel on the Hill: a round chapel with a red roof among trees" width="360" height="201" loading="lazy"></button>
-            <button type="button" class="vpic" data-full="images/chapel/inside.webp" data-cap="Inside the chapel"><img src="images/chapel/inside-t.webp" alt="Inside the chapel: rows of chairs facing the altar, a wooden cross and stained glass" width="360" height="252" loading="lazy"></button>
-            <button type="button" class="vpic" data-full="images/chapel/outside-2.webp" data-cap="The chapel and its courtyard"><img src="images/chapel/outside-2-t.webp" alt="The chapel from its brick courtyard" width="360" height="197" loading="lazy"></button>
             <button type="button" class="vpic" data-full="images/chapel/steps.webp" data-cap="The steps up to the chapel"><img src="images/chapel/steps-t.webp" alt="Stone steps up to the chapel beside a wooden Chapel on the Hill sign" width="275" height="183" loading="lazy"></button>
           </div>
           <p class="vpics-h">Tap a picture to enlarge</p>
@@ -1564,10 +1585,9 @@
           <p class="span">1:00 – 6:30 in the afternoon</p>
           <p class="place">Serenescapes Bed and Breakfast</p>
           <p class="addr">Alfonso, Cavite</p>
-          <div class="vpics three">
+          <div class="vpics">
             <button type="button" class="vpic" data-full="images/venue/gate.webp" data-cap="The gate of Serenescapes"><img src="images/venue/gate-t.webp" alt="The open wooden gates of Serenescapes, with the house and gardens behind" width="360" height="240" loading="lazy"></button>
             <button type="button" class="vpic" data-full="images/venue/pavilion.webp" data-cap="The pavilion"><img src="images/venue/pavilion-t.webp" alt="The Serenescapes pavilion: a tall pointed roof, glass front and stone wall" width="360" height="320" loading="lazy"></button>
-            <button type="button" class="vpic" data-full="images/venue/hall.webp" data-cap="Inside the hall"><img src="images/venue/hall-t.webp" alt="Inside the hall: high wooden beams, chandeliers and a tall arched window onto the garden" width="360" height="294" loading="lazy"></button>
           </div>
           <p class="vpics-h">Tap a picture to enlarge</p>
           <p class="tz" id="tz" aria-live="polite"></p>
@@ -2403,7 +2423,7 @@ $("mapEmbed1").src = mapEmbed(CHURCH_Q); $("mapEmbed2").src = mapEmbed(VENUE_Q);
     all().forEach((im, k) => { const c = im.offsetLeft + im.offsetWidth / 2, x = Math.abs(c - mid); if (x < d) { d = x; best = k; } }); return best; };
   /* the gallery under the strip: small copies (images/book/t/ for the album, images/thumbs/ for the proposal photos) */
   const gal = $("gallery");
-  const thumbOf = src => /images\/book\//.test(src) ? src.replace("images/book/", "images/book/t/") : /images\/photo-(\d)\.jpg/.test(src) ? src.replace(/images\/photo-(\d)\.jpg/, "images/thumbs/photo-$1.webp") : src;
+  const thumbOf = src => /images\/book\//.test(src) ? src.replace("images/book/", "images/book/t/") : /images\/photo-(\d)(-\d+)?\.(jpg|webp)/.test(src) ? src.replace(/images\/photo-(\d)(-\d+)?\.(jpg|webp)/, "images/thumbs/photo-$1.webp") : src;   // photo-1-960.webp → thumbs/photo-1.webp
   const addThumb = im => { const k = gal.children.length, b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Show " + (im.alt || "photo " + (k + 1)));
     const t = document.createElement("img"); t.src = thumbOf(im.getAttribute("src") || ""); t.alt = ""; t.loading = "lazy"; t.decoding = "async"; b.appendChild(t);
     b.onclick = () => { goTo(k); box.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" }); };
@@ -2468,7 +2488,7 @@ function mountVideo(box, url, label, poster) {
   box.appendChild(btn);
   return true;
 }
-if (VIDEO_URL && $("videoBox")) { $("videoLink").href = VIDEO_URL; $("videoRow").hidden = false; mountVideo($("videoBox"), VIDEO_URL, "Albert and Joyce's video", "images/photo-2.jpg"); }
+if (VIDEO_URL && $("videoBox")) { $("videoLink").href = VIDEO_URL; $("videoRow").hidden = false; mountVideo($("videoBox"), VIDEO_URL, "Albert and Joyce's video", "images/photo-2-960.webp"); }
 /* travel times on The Day and in the FAQs */
 document.querySelectorAll("[data-travel]").forEach(el => { const t = TRAVEL[el.dataset.travel]; el.textContent = t || "##"; el.classList.toggle("todo", !t); });
 
@@ -2739,11 +2759,43 @@ const bloom = (() => {
 })();
 // every click or tap, anywhere on the page, lets a few petals fall from that spot (not on the wishes board, where envelopes are dragged)
 document.addEventListener("click", e => {
-  if (!e.isTrusted || (e.target.closest && e.target.closest("#wishBoard"))) return;
+  if (!e.isTrusted || (e.target.closest && e.target.closest("#wishBoard, .flight"))) return;
   let x = e.clientX, y = e.clientY;
   if (!x && !y) { const b = e.target.getBoundingClientRect ? e.target.getBoundingClientRect() : null; if (!b) return; x = b.left + b.width / 2; y = b.top + b.height / 2; }   // keyboard: from the middle of what was pressed
   bloom.burst(x, y);
 }, true);
+/* ================= THE FLIGHT: the page's scrollbar as an airplane on a gold flight path (CSS: .flight) ================= */
+(() => {
+  const fl = document.createElement("div"); fl.className = "flight none"; fl.setAttribute("aria-hidden", "true");
+  fl.innerHTML = '<i class="fl-path"></i><i class="fl-done"></i><b class="fl-plane"><svg viewBox="0 0 24 24">'
+    + '<path d="M12 1.5c.9 0 1.5 1.1 1.5 2.4V9l8 4.6v2.1l-8-2.4v5l2.6 2v1.7L12 21l-4.1 1v-1.7l2.6-2v-5l-8 2.4v-2.1l8-4.6V3.9c0-1.3.6-2.4 1.5-2.4z"/></svg></b>';
+  document.body.appendChild(fl);
+  const plane = fl.querySelector(".fl-plane"), done = fl.querySelector(".fl-done"), root = document.documentElement;
+  const maxY = () => Math.max(0, root.scrollHeight - innerHeight);
+  const room = () => fl.clientHeight - plane.offsetHeight;
+  let lastY = scrollY, down = true, hideT = 0, raf = 0, drag = null;
+  const place = () => {
+    raf = 0;
+    const max = maxY(); fl.classList.toggle("none", max < 8); if (max < 8) return;   // a page that doesn't scroll: no flight
+    const y = Math.min(1, Math.max(0, scrollY / max)) * room();
+    plane.style.transform = "translateY(" + y.toFixed(1) + "px)"; done.style.height = (y + plane.offsetHeight / 2).toFixed(1) + "px";
+  };
+  const later = () => { if (!raf) raf = requestAnimationFrame(place); };
+  addEventListener("scroll", () => {
+    const y = scrollY;
+    if (Math.abs(y - lastY) > 3 || y < 4) { const d = y < 4 || y > lastY; if (d !== down) { down = d; fl.classList.toggle("up", !down); } lastY = y; }   // nose the way it is going (down, ready to go, at the very top)
+    fl.classList.add("on"); clearTimeout(hideT); hideT = setTimeout(() => fl.classList.remove("on"), 1400);
+    later();
+  }, { passive: true });
+  addEventListener("resize", later); addEventListener("hashchange", () => setTimeout(later, 60));
+  if ("ResizeObserver" in window) new ResizeObserver(later).observe(document.body);   // a page turn or a photo loading changes the length
+  // drag the plane to scroll
+  plane.addEventListener("pointerdown", e => { drag = { y0: e.clientY, s0: scrollY }; plane.setPointerCapture(e.pointerId); fl.classList.add("drag", "on"); e.preventDefault(); });
+  plane.addEventListener("pointermove", e => { if (drag) scrollTo({ top: drag.s0 + (e.clientY - drag.y0) / Math.max(1, room()) * maxY(), behavior: "instant" }); });
+  const end = () => { if (!drag) return; drag = null; fl.classList.remove("drag"); clearTimeout(hideT); hideT = setTimeout(() => fl.classList.remove("on"), 1400); };
+  plane.addEventListener("pointerup", end); plane.addEventListener("pointercancel", end);
+  place();
+})();
 function confirmText(c) {
   return { YES: ["Thank you", "We can't wait to celebrate with you on the twenty-eighth."],
     NO: ["You'll be missed", "Thank you for letting us know."],
