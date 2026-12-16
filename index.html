@@ -2558,30 +2558,52 @@ const bloom = (() => {
   /* one step of the physics: slow fall with a sway, rest on the bottom or on other flowers, settle and sleep */
   const G = .028, VT = 1.15, CELL = 26;
   let t = 0, frame = 0, running = false, last = 0;
-  let TX = 0;   // sideways pull from tilting the phone (-1 left … 1 right, 0 when held level); set by the tilt code below
+  /* gravity on the screen, from the phone's tilt (the tilt code below sets it). Until a phone sends its tilt (computers never do):
+     straight down, and the petals behave exactly as they always did. GX, GY: the pull, about -1 … 1 each, 0 when that way is level;
+     UX, UY: the way falling petals float (the pull, or straight down while the phone lies flat, so they never hang in the air). */
+  let GX = 0, GY = 1, UX = 0, UY = 1, tiltOn = false;
+  // touching the wall the petals fall towards (the bottom, unless the phone is tipped)
+  const lowWall = (p, e) => (UY > .25 && p.y >= H - p.r - e) || (tiltOn && UY < -.25 && p.y <= p.r + e) || (UX < -.25 && p.x <= p.r + e) || (UX > .25 && p.x >= W - p.r - e);
   const step = now => {
     const dt = Math.min(2.5, last ? (now - last) / 16.7 : 1); last = now; t += dt; frame++;
     while (queue.length && queue[0].at <= now) { const q = queue.shift(); add(q.x, q.y, q.vx, q.vy); }
     for (const p of all) {
       if (p.fade) { p.alpha -= .02 * dt; if (p.alpha <= 0) p.dead = true; }
       if (p.sleep) continue;
-      const floor = H - p.r, air = p.y < floor - 1;
-      if (air) { p.vy = Math.min(VT, p.vy + G * dt); p.vx += Math.sin(t * .045 + p.ph) * .014 * dt; p.av += Math.sin(t * .03 + p.ph) * .0008 * dt; p.fl += p.fv * dt; }
-      // tilted phone: falling petals drift to the low side; resting ones (on the floor or on another petal, as last frame found) slide and roll there
-      if (TX) { const rest = !air || p.held; p.vx += TX * (rest ? .45 : .07) * dt; p.av += TX * (rest ? .005 : .0008) * dt; }
-      if (p.vy < 0) p.vy *= Math.pow(.96, dt);   // rising: air slows it quickly, so nothing jumps high
-      p.vx *= Math.pow(air ? .985 : .94, dt); p.av *= Math.pow(air ? .995 : .92, dt);   // on the ground they slide further when pushed
-      p.vx = Math.max(-6, Math.min(6, p.vx)); p.vy = Math.max(-2.2, Math.min(2.4, p.vy));
+      const floor = H - p.r, air = !lowWall(p, 1);
+      /* a petal that has landed, on a phone that sends its tilt, is a ball: it slides and falls wherever the phone is tipped,
+         turns gently as it goes and bounces only a little off a hard hit on an edge. Petals still falling from a tap or a reply float down as before. */
+      const B = tiltOn && p.ball;
+      if (B) {
+        p.vx += GX * .13 * dt; p.vy += GY * .13 * dt;
+        if (!air || p.held) p.av += ((p.vx * UY - p.vy * UX) / p.r * .15 - p.av) * .08 * dt;   // rolling: it turns gently as it slides along
+        if (air) p.fl += p.fv * .25 * dt;
+        const k = Math.pow(air ? .99 : .975, dt); p.vx *= k; p.vy *= k; p.av *= Math.pow(.97, dt);
+        p.vx = Math.max(-7, Math.min(7, p.vx)); p.vy = Math.max(-7, Math.min(7, p.vy));
+      } else {
+        if (air) {
+          const vu = p.vx * UX + p.vy * UY, nv = Math.min(VT, vu + G * dt), sw = Math.sin(t * .045 + p.ph) * .014 * dt;
+          p.vx += (nv - vu) * UX + UY * sw; p.vy += (nv - vu) * UY - UX * sw;   // slow fall, with a sway across it
+          p.av += Math.sin(t * .03 + p.ph) * .0008 * dt; p.fl += p.fv * dt;
+        }
+        const back = p.vx * UX + p.vy * UY;
+        if (back < 0) { const k = 1 - Math.pow(.96, dt); p.vx -= back * UX * k; p.vy -= back * UY * k; }   // rising: air slows it quickly, so nothing jumps high
+        p.vx *= Math.pow(air ? .985 : .94, dt); p.av *= Math.pow(air ? .995 : .92, dt);   // on the ground they slide further when pushed
+        p.vx = Math.max(-6, Math.min(6, p.vx)); p.vy = Math.max(-2.2, Math.min(2.4, p.vy));
+      }
       p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.av * dt;
-      if (p.y < -40) { p.y = -40; p.vy = Math.max(0, p.vy); }
-      if (p.y > floor) { p.y = floor; p.vy *= -.12; p.vx *= .75; p.av *= .6; }
+      const hit = v => B ? (Math.abs(v) > 3 ? .15 : 0) : .12;   // how much it bounces off an edge: a ball only from a real hit, so a pile lies still
+      if (tiltOn) { if (p.y < p.r) { p.y = p.r; if (p.vy < 0) p.vy *= -hit(p.vy); } }
+      else if (p.y < -40) { p.y = -40; p.vy = Math.max(0, p.vy); }
+      if (p.y > floor) { p.y = floor; p.vy *= -hit(p.vy); if (!B) { p.vx *= .75; p.av *= .6; } }
       if (!air) p.fl += (Math.round(p.fl / Math.PI) * Math.PI - p.fl) * .15 * dt;   // resting: it lies flat
-      if (p.x < p.r) { p.x = p.r; p.vx = Math.abs(p.vx) * .4; } else if (p.x > W - p.r) { p.x = W - p.r; p.vx = -Math.abs(p.vx) * .4; }
+      if (p.x < p.r) { p.x = p.r; p.vx = Math.abs(p.vx) * (B ? hit(p.vx) : .4); } else if (p.x > W - p.r) { p.x = W - p.r; p.vx = -Math.abs(p.vx) * (B ? hit(p.vx) : .4); }
+      if (!p.ball && (!air || (p.held && p.still > 4))) p.ball = true;   // it has landed (on the edge, or come to rest on the pile; not just brushing another petal in the air)
     }
     for (let i = all.length - 1; i >= 0; i--) if (all[i].dead) all.splice(i, 1);
     // flowers push each other apart (a grid keeps it quick)
     const grid = new Map(), cell = p => (Math.floor(p.x / CELL) << 16) + Math.floor(p.y / CELL);
-    for (const p of all) { if (p.fade) continue; const k = cell(p); (grid.get(k) || grid.set(k, []).get(k)).push(p); p.held = p.y >= H - p.r - .6; }
+    for (const p of all) { if (p.fade) continue; const k = cell(p); (grid.get(k) || grid.set(k, []).get(k)).push(p); p.held = lowWall(p, .6); }
     for (const p of all) {
       if (p.sleep || p.fade) continue;
       const cx = Math.floor(p.x / CELL), cy = Math.floor(p.y / CELL);
@@ -2595,10 +2617,12 @@ const bloom = (() => {
           if (q.sleep) { p.x += nx * over; p.y += ny * over; }
           else { p.x += nx * over / 2; p.y += ny * over / 2; q.x -= nx * over / 2; q.y -= ny * over / 2; }
           const vn = (p.vx - q.vx) * nx + (p.vy - q.vy) * ny;
+          const B = tiltOn && p.ball;
           if (vn < 0) { const k = q.sleep ? 1 : .5; p.vx -= vn * nx * k; p.vy -= vn * ny * k; if (!q.sleep) { q.vx += vn * nx * k; q.vy += vn * ny * k; } }
-          p.vx *= .97; p.av *= .9;
-          if (ny < -.35) { p.held = true; p.vx += nx * .22 * dt; }   // resting on the petal below: slide off its slope, so heaps spread out flat
-          if (ny > .35 && !q.sleep) q.held = true;
+          if (B) { p.vx *= .995; p.vy *= .995; } else { p.vx *= .97; p.av *= .9; }
+          const dn = nx * UX + ny * UY;   // below the other (towards the pull) or above it
+          if (dn < -.35) { p.held = true; p.vx += (nx - dn * UX) * .22 * dt; p.vy += (ny - dn * UY) * .22 * dt; }   // resting on the petal below: slide off its slope, so heaps spread out flat
+          if (dn > .35 && !q.sleep) q.held = true;
         }
       }
     }
@@ -2606,13 +2630,16 @@ const bloom = (() => {
     for (const p of all) {
       if (p.fade) { moving = true; continue; }
       if (p.sleep) continue;
-      if (p.held) { const k = Math.pow(.9, dt); p.vx *= k; p.vy *= k; p.av *= k; }   // resting on something: no bouncing about
+      if (p.held && tiltOn && p.ball) {   // a ball resting on something: it stops bouncing at once but keeps rolling along
+        const vu = p.vx * UX + p.vy * UY, ku = 1 - Math.pow(.75, dt); p.vx -= vu * UX * ku; p.vy -= vu * UY * ku;
+        const k = Math.pow(.985, dt); p.vx *= k; p.vy *= k;
+      } else if (p.held) { const k = Math.pow(.9, dt); p.vx *= k; p.vy *= k; p.av *= k; }   // resting on something: no bouncing about
       const slow = p.vx * p.vx + p.vy * p.vy < .03;
       p.still = slow && p.held ? p.still + dt : 0;
       if (p.still > 16) { p.sleep = true; p.vx = p.vy = p.av = 0; } else moving = true;
     }
     // the pile too high: under each petal resting above the limit, the lowest petal fades, so the heap sinks instead of growing
-    if (frame % 20 === 10) {
+    if (frame % 20 === 10 && UY > .8) {
       const top = H - pileMax(); let n = 0;
       for (const p of all) {
         if (n >= 6) break;
@@ -2624,9 +2651,9 @@ const bloom = (() => {
     }
     // now and then, a sleeping flower that lost what held it up (pushed away) falls again
     if (frame % 20 === 0) for (const p of all) {
-      if (!p.sleep || p.y >= H - p.r - 1) continue;
+      if (!p.sleep || lowWall(p, 1)) continue;
       let held = false; const cx = Math.floor(p.x / CELL), cy = Math.floor(p.y / CELL);
-      for (let i = -1; i <= 1 && !held; i++) for (let j = 0; j <= 1 && !held; j++) for (const q of grid.get(((cx + i) << 16) + cy + j) || []) if (q !== p && q.y > p.y && Math.hypot(p.x - q.x, p.y - q.y) < (p.r + q.r) * .75) { held = true; break; }
+      for (let i = -1; i <= 1 && !held; i++) for (let j = -1; j <= 1 && !held; j++) for (const q of grid.get(((cx + i) << 16) + cy + j) || []) if (q !== p && (q.x - p.x) * UX + (q.y - p.y) * UY > 0 && Math.hypot(p.x - q.x, p.y - q.y) < (p.r + q.r) * .75) { held = true; break; }
       if (!held) { wake(p); moving = true; }
     }
     draw();
@@ -2666,25 +2693,29 @@ const bloom = (() => {
   addEventListener("pointerdown", e => { px = e.clientX; py = e.clientY; }, { passive: true });
   addEventListener("pointerleave", () => { px = null; });
   addEventListener("resize", size); size();
-  /* tilt (gyro): the sideways part of gravity, worked out from the phone's angles and turned to match the screen
-     (portrait or landscape). A small dead zone keeps petals still in a normally held phone. iPhones ask for permission
-     first, and only from a tap, so the first tap on the page asks; in-app browsers that can't ask simply get no tilt. */
-  const DEG = Math.PI / 180;
-  let tilt = 0, woke = 0, wokeAt = 0;
+  /* tilt (gyro): gravity on the screen, worked out from the phone's angles and turned to match the screen (portrait or
+     landscape). The phone counts as tipped 25° further forward than it is: held at a normal reading angle the petals
+     still fall down the screen, and tipping its top away from you sends them up to the top. A small dead zone keeps
+     them from creeping sideways in a hand that is a little crooked. iPhones ask for permission first, and only from a
+     tap, so the first tap on the page asks; in-app browsers that can't ask simply get no tilt. */
+  const DEG = Math.PI / 180, LEAN = 25, DZ = .07;
+  let sgx = 0, sgy = 1, wx = 0, wy = 1;
   const onTilt = e => {
     if (e.beta == null || e.gamma == null) return;
-    const b = e.beta * DEG, g = e.gamma * DEG;
+    const ang = (((screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0) % 360 + 360) % 360;
+    let bd = e.beta, gd = e.gamma;
+    if (ang === 0) bd -= LEAN; else if (ang === 180) bd += LEAN; else if (ang === 90) gd += LEAN; else gd -= LEAN;
+    const b = bd * DEG, g = gd * DEG;
     const dx = Math.sin(g) * Math.cos(b), dy = -Math.sin(b);   // "down" in the phone's own x and y
-    const ang = ((screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0) % 360;
-    const sx = ang === 90 || ang === -270 ? -dy : ang === 180 || ang === -180 ? -dx : ang === 270 || ang === -90 ? dy : dx;
-    tilt += (sx - tilt) * .2;   // smooth out the sensor's jitter
-    const DZ = .07;   // about 4 degrees
-    TX = Math.abs(tilt) < DZ ? 0 : (tilt - Math.sign(tilt) * DZ) / (1 - DZ);
-    // the pile sleeps when nothing moves it: wake it when the tilt changes enough to matter
-    // (and again every half second while it stays tilted enough to slide them, for petals that dozed off while the phone was still turning)
-    const now = performance.now();
-    if (all.length && TX && (Math.abs(TX - woke) > .06 || (Math.abs(TX) > .1 && now - wokeAt > 500))) { woke = TX; wokeAt = now; all.forEach(p => { if (!p.fade) wake(p); }); go(); }
-    if (!TX) woke = 0;
+    const sx = ang === 90 ? -dy : ang === 180 ? -dx : ang === 270 ? dy : dx;
+    const sy = ang === 90 ? -dx : ang === 180 ? dy : ang === 270 ? dx : -dy;
+    sgx += (sx - sgx) * .2; sgy += (sy - sgy) * .2;   // smooth out the sensor's jitter
+    tiltOn = true;
+    GX = Math.abs(sgx) < DZ ? 0 : (sgx - Math.sign(sgx) * DZ) / (1 - DZ); GY = sgy;
+    const m = Math.hypot(GX, GY), fy = GY + Math.max(0, .25 - m) * 4, fm = Math.hypot(GX, fy) || 1;   // nearly flat: lean the way back to straight down
+    UX = GX / fm; UY = fy / fm;
+    // the pile sleeps when nothing moves it: wake it when the pull changes enough to matter
+    if (all.length && Math.abs(GX - wx) + Math.abs(GY - wy) > .05) { wx = GX; wy = GY; all.forEach(p => { if (!p.fade) wake(p); }); go(); }
   };
   // listen at once (Android sends tilt without asking); where the browser must ask, iPhones above all, ask on the first tap
   if (window.DeviceOrientationEvent) {
