@@ -9,7 +9,8 @@
   PROTOTYPE, THROWAWAY. Ticket .scratch/wedding-extras/issues/06-petal-fill-prototype.md
   Question: how a petal fill looks and feels, and whether phones keep up.
   Three variants of the petal game, switchable with ?variant=A|B|C (bar at the bottom, or the arrow keys):
-    A  Pile + wind      petals rain in, pile up from the bottom, a gust blows the pile away
+    A  Pile + plane     petals rain in (shakes) or burst from taps, pile up from the bottom; "You filled it!" first,
+                        then the gold airplane flies across and its gust blows the pile away
     B  Glass + wiper    petals fly at the screen and stick to the glass, a wiper clears them
     C  Pile + meter     like A with a gold fill line and percent, the floor opens and the pile drops
   Speed trick (the thing being tested): a petal that has landed is painted once into a still layer, so only
@@ -88,8 +89,9 @@
 "use strict";
 /* ------------ knobs ------------ */
 const Q = new URLSearchParams(location.search);
-const VARIANTS = { A: "Pile + wind", B: "Glass + wiper", C: "Pile + meter + floor drop" };
+const VARIANTS = { A: "Pile + plane gust", B: "Glass + wiper", C: "Pile + meter + floor drop" };
 const V = VARIANTS[Q.get("variant")] ? Q.get("variant") : "A";
+const TAP = Q.has("tap") ? +Q.get("tap") : 9;   // petals one tap throws onto the pile (the site already throws 9 per tap)
 const SECS = +Q.get("secs") || 30, SCALE = +Q.get("scale") || 1.2, DENS = +Q.get("dens") || 150, JOLT = +Q.get("jolt") || 12;
 document.body.classList.add("v-" + V);
 document.getElementById("lab").textContent = V + " · " + VARIANTS[V];
@@ -114,7 +116,8 @@ const TONE = () => { const r = Math.random(); return r < .3 ? 0 : r < .55 ? 1 : 
 /* ------------ game state ------------ */
 let state = "idle";            // idle → fill → sweep → card
 let air = [], loose = [];      // falling petals; loose petals thrown about by the sweep
-let recs = [], tintA = 1;
+let gust = 0, gustA = 1;
+let recs = [], tintA = 1, taps = 0, fullT = 0, streaks = [];
 let stamped = 0, shakeTime = 0, acc = 0, fill = 0, sweepT = 0, sweepBands = null, doneAt = 0;
 const COLW = 3; let cols = null;            // A/C: pile height per 3 px column
 const GCELL = 12; let grid = null, gw = 0, gh = 0, covered = 0, newPer = 3;   // B: which 12 px cells of the glass are covered
@@ -126,7 +129,7 @@ const size = () => {
   reset();
 };
 function reset() {
-  air = []; loose = []; recs = []; tintA = 1; stamped = 0; shakeTime = 0; acc = 0; fill = 0; state = "idle"; sweepBands = null;
+  gust = 0; gustA = 1; air = []; loose = []; recs = []; taps = 0; fullT = 0; streaks = []; tintA = 1; stamped = 0; shakeTime = 0; acc = 0; fill = 0; state = "idle"; sweepBands = null;
   bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, bake.width, bake.height);
   cols = new Float32Array(Math.ceil(W / COLW) + 1);
   gw = Math.ceil(W / GCELL); gh = Math.ceil(H / GCELL); grid = new Uint8Array(gw * gh); covered = 0; newPer = 3;
@@ -177,6 +180,19 @@ holdBtn.addEventListener("pointerdown", e => { e.preventDefault(); holdBtn.setPo
 addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); simSet(true); } });
 addEventListener("keyup", e => { if (e.code === "Space") simSet(false); });
 window.__sim = on => { const st = document.querySelector(".start"); if (st) st.remove(); simSet(on); };   // for automated tests
+
+/* ------------ taps: each tap throws a few petals from where it happened; they pile up and count towards the fill ------------ */
+document.addEventListener("pointerdown", e => {
+  if (V === "B" || e.target.closest(".bar, .holdbtn, .card, .start")) return;
+  if (state !== "idle" && state !== "fill") return;
+  if (state === "idle") { state = "fill"; document.getElementById("hint").classList.add("gone"); }
+  taps++;
+  for (let k = 0; k < TAP; k++) {
+    const a = -Math.PI / 2 + (Math.random() - .5) * 2.8, v = 2 + Math.random() * 3;
+    air.push({ cx: Math.random() * NPET | 0, cy: TONE(), a: Math.random() * 6.28, av: (Math.random() - .5) * .1, fl: Math.random() * 6.28, fv: .05 + Math.random() * .08, r: R(),
+               x: e.clientX + (Math.random() - .5) * 24, y: e.clientY + (Math.random() - .5) * 12, vx: Math.cos(a) * v * 1.2, vy: Math.sin(a) * v, ph: Math.random() * 6.28 });
+  }
+});
 
 /* ------------ how fast petals come ------------ */
 const R = () => 8.5 * SCALE;
@@ -239,7 +255,7 @@ function stick(p) {
 
 /* ------------ the sweep ------------ */
 function startSweep() {
-  state = "sweep"; sweepT = 0; doneAt = shakeTime;
+  state = "sweep"; sweepT = 0; if (V === "B") doneAt = shakeTime;
   try { navigator.vibrate && navigator.vibrate(40); } catch (_) {}   // Android only; never on iPhone (ticket 03)
   const n = V === "C" ? 12 : 64;
   sweepBands = Array.from({ length: n }, (_, i) => V === "C"
@@ -249,16 +265,16 @@ function startSweep() {
   if (V !== "B") {
     const pick = recs.length <= 250 ? recs : Array.from({ length: 250 }, () => recs[Math.random() * recs.length | 0]);   // 250 petals tumble on their own; the rest move as one picture
     loose = pick.map(r => V === "A"
-      ? { ...r, d: Math.random() * .12, vx: 1 + Math.random() * 2, vy: 0, ax: .45 + Math.random() * .5, av: (Math.random() - .5) * .25, fv: .08 + Math.random() * .12, life: 1, sw: true }
+      ? { ...r, d: .25 + (r.x + 70) / (W + 140) * PLANE + Math.random() * .1, vx: 3 + Math.random() * 3, vy: -1.5 - Math.random() * 2, ax: .35 + Math.random() * .45, av: (Math.random() - .5) * .25, fv: .08 + Math.random() * .12, life: 1, sw: true }
       : { ...r, d: Math.random() * .06, vx: (r.x - W / 2) / W * 1.5 + (Math.random() - .5), vy: -Math.random() * 1.5, ax: 0, av: (Math.random() - .5) * .15, fv: .05 + Math.random() * .1, life: 1, sw: true });
   }
 }
 function sweepLoose(x, y, vx, vy) { loose.push({ x, y, vx, vy, r: R(), cx: Math.random() * NPET | 0, cy: TONE(), a: Math.random() * 6.28, av: (Math.random() - .5) * .3, fl: Math.random() * 6.28, fv: .1 + Math.random() * .1, life: 1 }); }
-function showCard() {
-  state = "card";
-  document.getElementById("cardstat").textContent = "proto: " + doneAt.toFixed(1) + " s of shaking · " + stamped + " petals";
+function cardEl() {
+  document.getElementById("cardstat").textContent = "proto: " + doneAt.toFixed(1) + " s shaking · " + taps + " taps · " + stamped + " petals";
   document.getElementById("card").classList.add("show");
 }
+function showCard() { state = "card"; cardEl(); }
 document.getElementById("again").onclick = () => reset();
 document.getElementById("close").onclick = () => reset();
 document.getElementById("reset").onclick = () => reset();
@@ -303,9 +319,11 @@ function frame(now) {
     else {
       const f = pileFill(); fill = Math.min(1, f.mean);
       if (V === "C") { const m = document.getElementById("meter"); m.style.top = (H - f.mean * H) + "px"; m.firstChild.textContent = Math.floor(fill * 100) + "%"; }
-      if (f.mean >= .995 || f.low >= H - 8) startSweep();
+      if (f.mean >= .995 || f.low >= H - 8) { state = "full"; fullT = 0; doneAt = shakeTime; cardEl(); try { navigator.vibrate && navigator.vibrate(40); } catch (_) {} }
     }
   }
+
+  if (state === "full") { fullT += sec; if (fullT > 1.6) startSweep(); }   // "You filled it!" first, over the full screen; then the clearing
 
   // draw
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, cv.width, cv.height);
@@ -325,7 +343,9 @@ function frame(now) {
     for (let i = loose.length - 1; i >= 0; i--) {
       const p = loose[i];
       if (p.sw) {
-        if (p.d > 0) { p.d -= sec; drawPetal(p, 1); continue; }
+        const off = V === "A" ? gust * (1 - .45 * p.y / H) / DPR : 0;   // until the plane passes, it rides along with the sliding pile
+        if (p.d > 0) { p.d -= sec; if (V === "A") { const x0 = p.x; p.x += off; drawPetal(p, gustA); p.x = x0; } else drawPetal(p, 1); continue; }
+        if (off && !p.gone) { p.x += off; p.gone = true; }
         if (V === "A") { p.vx += p.ax * dt; p.vy += (-.12 + Math.sin(p.x * .02) * .1) * dt; p.life -= .006 * dt; } else { p.vy += .55 * dt; }
         p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.av * dt; p.fl += p.fv * dt;
         if (p.x > W + 40 || p.y > H + 40 || p.y < -60 || p.life <= 0) { loose.splice(i, 1); continue; }
@@ -345,11 +365,13 @@ function frame(now) {
     "variant " + V + "  " + state + (reduced ? "  (reduced motion)" : "") +
     "\nfps " + fps.toFixed(0) + "  worst " + worstShow.toFixed(0) + " ms  work " + workAvg.toFixed(1) + " ms" +
     "\nfalling " + air.length + "  landed " + stamped + "  loose " + loose.length +
-    "\nfill " + (fill * 100).toFixed(1) + "%  shaking " + shakeTime.toFixed(1) + " / " + SECS + " s" +
+    "\nfill " + (fill * 100).toFixed(1) + "%  taps " + taps + "  shaking " + shakeTime.toFixed(1) + " / " + SECS + " s" +
     "\nrate " + rate().toFixed(0) + "/s  jolts/s " + jolts.length + "  motion ev " + motionEvents +
     "\n" + W + "×" + H + " @" + DPR + "x  petal ×" + SCALE + "  dens " + DENS;
 }
 
+const PLANE = 1.5;   // seconds the plane takes to cross
+const PLANE_PATH = new Path2D("M12 1.5c.9 0 1.5 1.1 1.5 2.4V9l8 4.6v2.1l-8-2.4v5l2.6 2v1.7L12 21l-4.1 1v-1.7l2.6-2v-5l-8 2.4v-2.1l8-4.6V3.9c0-1.3.6-2.4 1.5-2.4z");   // the site's airplane, nose up
 function drawTint() {   // a soft blush under the pile so gaps between petals don't show the page through
   if (V === "B" || !stamped) return;
   ctx.fillStyle = "rgba(246,226,214,.55)"; ctx.beginPath(); ctx.moveTo(0, cv.height);
@@ -359,12 +381,27 @@ function drawTint() {   // a soft blush under the pile so gaps between petals do
 function drawSweep(sec) {
   sweepT += sec;
   const bw = bake.width, bh = bake.height;
-  if (V === "A") {   // wind: the whole pile slides off to the right, the top first (a shear), while 250 petals tumble off it
-    const t = Math.max(0, sweepT - .08), sh = bw * 1.9 * t * t;
-    ctx.globalAlpha = Math.max(0, 1 - sh / bw * 1.1);
+  if (V === "A") {   // the gold airplane (the site's scrollbar plane) flies across; its gust blows the pile off to the right behind it
+    const u = sweepT / PLANE, px = -70 + (W + 140) * u, py = H * (.84 - .16 * u);   // low, under the card
+    const t = Math.max(0, sweepT - .35), sh = bw * .9 * t * t; gust = sh; gustA = Math.max(0, 1 - sh / bw * 1.1);
+    ctx.globalAlpha = gustA;
     ctx.setTransform(1, 0, -.45 * sh / bh, 1, sh, 0); drawTint(); ctx.drawImage(bake, 0, 0);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
-    if (sweepT > 1.3) showCard();
+    if (u < 1.1) for (let k = 0; k < 3; k++) streaks.push({ x: px - 34, y: py + (Math.random() - .5) * 160, len: 10, vx: 12 + Math.random() * 10, life: 1 });
+    ctx.lineCap = "round";
+    for (let i = streaks.length - 1; i >= 0; i--) {
+      const w = streaks[i]; w.x += w.vx * sec * 60; w.len = Math.min(140, w.len + 6 * sec * 60); w.life -= 1.6 * sec;
+      if (w.life <= 0) { streaks.splice(i, 1); continue; }
+      ctx.strokeStyle = "rgba(255,255,255," + (.55 * w.life).toFixed(3) + ")"; ctx.lineWidth = 1.6 * DPR;
+      ctx.beginPath(); ctx.moveTo((w.x - w.len) * DPR, w.y * DPR); ctx.quadraticCurveTo((w.x - w.len / 2) * DPR, (w.y - 5) * DPR, w.x * DPR, w.y * DPR); ctx.stroke();
+    }
+    if (u < 1.2) {
+      ctx.save(); ctx.translate(px * DPR, (py + Math.sin(sweepT * 9) * 3) * DPR); ctx.rotate(Math.PI / 2 - .18); ctx.scale(3.4 * DPR, 3.4 * DPR); ctx.translate(-12, -12);
+      ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 6 * DPR; ctx.shadowOffsetY = 3 * DPR;
+      ctx.fillStyle = "#b8955a"; ctx.fill(PLANE_PATH); ctx.shadowColor = "transparent"; ctx.strokeStyle = "#7a5b22"; ctx.lineWidth = .9; ctx.lineJoin = "round"; ctx.stroke(PLANE_PATH);
+      ctx.restore();
+    }
+    if (sweepT > PLANE + .9) state = "card";
   } else if (V === "B") {   // wiper: a slanted edge crosses left to right, what it passes is gone, petals spill off its edge
     const u = sweepT / .95, lean = W * .35, edge = y => -lean + (W + lean * 2) * u - (y / H) * lean;
     ctx.save(); ctx.beginPath();
@@ -375,7 +412,7 @@ function drawSweep(sec) {
   } else {           // floor opens: the whole pile drops off the bottom, 250 petals tumble apart from it
     const t = Math.max(0, sweepT - .05), dy = .5 * 2600 * t * t * DPR;
     ctx.setTransform(1, 0, 0, 1, 0, dy); drawTint(); ctx.drawImage(bake, 0, 0); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    if (sweepT > 1.1) showCard();
+    if (sweepT > 1.1) state = "card";
   }
   // the blush under the pile leaves with it
   ctx.setTransform(1, 0, 0, 1, 0, 0);
