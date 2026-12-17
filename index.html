@@ -2951,7 +2951,7 @@ form.addEventListener("submit", async e => {
      so this link shows the empty form instead of the thank-you page */
   const hadReply = (() => { try { return !!localStorage.getItem(KEY); } catch (err) { return false; } })();
   if (!choice && hadReply && name) {
-    if (!confirm("Clear your reply? We will keep a copy, and you can send a new reply any time.")) return;
+    if (!confirm("Clear your reply?")) return;
     $("submit").disabled = true; $("status").textContent = "Clearing…";
     try {
       if (SCRIPT_URL) await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: new URLSearchParams({ kind: "clear", id: inviteId, name, sent_by: me || name }) });
