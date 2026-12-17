@@ -936,6 +936,75 @@
   .home .mode:hover, .home .mode:focus-visible { opacity:1; text-decoration:underline; text-underline-offset:4px; }
   @media (max-width:699px) { .home .mode { margin-bottom:56px; } }   /* phones: clear of the floating seal at the foot of the page */
   .home .mode svg { width:30px; height:30px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  /* THE HASHTAG GAME (spec B12): an ivory paper card at the foot of home, framed like the hero (a gold line, a green gap, a second gold line)
+     so the light card belongs to the dark panel. Tabs Suggest / Vote / Winner follow the poll's phase from the Sheet, never the phone's clock. */
+  .hg { margin:34px -4px 0; padding:22px 16px 18px; text-align:center; color:var(--ink); position:relative;
+        background:url("images/art/paper.webp") 0 0 / 256px #f8f3e6;
+        box-shadow:inset 0 0 0 5px #f8f3e6, inset 0 0 0 6px rgba(184,149,90,.55), inset 0 0 46px rgba(122,91,34,.14),
+                   0 0 0 1px var(--gold-lt), 0 0 0 6px rgba(10,36,26,.55), 0 0 0 7px var(--line-g), 0 26px 40px -22px rgba(0,0,0,.75); }
+  .hg[hidden] { display:none; }
+  .hg-k { margin:0; font:600 .8125rem/1.5 var(--caps); letter-spacing:.2em; color:var(--gold-ink); text-wrap:balance; }
+  .hg h2 { margin:4px 0 0; font:400 2.5rem/1.15 var(--script); color:var(--green); -webkit-text-stroke:.3px currentColor; }
+  .hg-orn { display:flex; align-items:center; justify-content:center; gap:10px; margin:6px auto 0; width:150px; color:var(--gold); }
+  .hg-orn::before, .hg-orn::after { content:""; flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--gold)); }
+  .hg-orn::after { transform:scaleX(-1); }
+  .hg-orn b { font:500 1.125rem/1 var(--text); }
+  .hg-intro { margin:10px 4px 0; font:italic 400 1.1875rem/1.4 var(--text); color:var(--ink-2); text-wrap:balance; }
+  .hg-tabs { display:flex; margin:14px 0 0; border-bottom:1px solid rgba(122,91,34,.28); }
+  .hg-tabs button { flex:1; min-height:44px; padding:8px 0 6px; background:none; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; cursor:pointer;
+                    font:600 .9375rem var(--caps); letter-spacing:.16em; color:var(--ink-2); transition:color .25s, border-color .25s; }
+  .hg-tabs button[aria-selected="true"] { color:var(--gold-ink); border-bottom-color:var(--gold); }
+  .hg-tabs button:disabled { opacity:.38; cursor:default; }
+  .hg-tabs button:focus-visible { outline-offset:-4px; }
+  .hg-panel { padding-top:12px; }
+  .hg-panel[hidden] { display:none; }
+  .hg-sub { margin:12px 0 6px; font:600 .8125rem var(--caps); letter-spacing:.2em; color:var(--gold-ink); }
+  .hg-note, .hg-msg { margin:6px 0 0; font:italic 400 1.0625rem/1.35 var(--text); color:var(--ink-2); text-wrap:balance; }
+  .hg-msg:empty { display:none; }
+  .hg-msg.bad { color:#8a3b2a; }
+  .hg-msg.good { color:var(--green); }
+  /* who is suggesting or voting: one chip per seat of the household */
+  .hg-chips { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:4px 0 0; padding:0; list-style:none; }
+  .hg-chip { min-height:40px; padding:4px 14px; border-radius:20px; border:1px solid rgba(122,91,34,.4); background:rgba(255,255,255,.45); color:var(--ink);
+             font:500 1.0625rem/1.2 var(--text); cursor:pointer; transition:background .2s, color .2s, border-color .2s; }
+  .hg-chip small { font:italic 400 .875rem var(--text); color:var(--ink-2); margin-left:4px; }
+  .hg-chip[aria-pressed="true"] { background:var(--green); border-color:var(--green); color:var(--ivory); box-shadow:inset 0 0 0 2px var(--green), inset 0 0 0 3px var(--gold-lt); }
+  .hg-chip[aria-pressed="true"] small { color:var(--gold-lt); }
+  .hg-add { display:flex; align-items:stretch; margin:10px 0 0; border:1px solid var(--gold); background:rgba(255,255,255,.55); }
+  .hg-add > span { display:grid; place-items:center; padding:0 2px 0 12px; font:500 1.375rem var(--text); color:var(--gold-ink); }
+  .hg-add input { flex:1; min-width:0; min-height:46px; padding:0 6px; border:0; background:transparent; color:var(--ink); font:500 1.25rem var(--text); outline:none; }
+  .hg-add:focus-within { box-shadow:0 0 0 1px var(--gold); }
+  .hg-add button { min-width:76px; padding:0 14px; border:0; cursor:pointer; background:var(--green); color:var(--ivory); font:600 .9375rem var(--caps); letter-spacing:.14em;
+                   box-shadow:inset 0 0 0 3px var(--green), inset 0 0 0 4px var(--gold-lt); }
+  .hg-add button:disabled, .hg-add input:disabled { opacity:.5; cursor:default; }
+  .hg-cloud { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 8px; margin:0; padding:0; list-style:none; }
+  .hg-cloud li { padding:2px 10px; border:1px solid rgba(122,91,34,.25); font:500 1.0625rem/1.4 var(--text); color:var(--ink); overflow-wrap:anywhere; }
+  .hg-cloud li.new { border-color:var(--gold); background:rgba(214,189,133,.22); }
+  .hg-more { margin:10px auto 0; min-height:40px; padding:0 12px; background:none; border:0; cursor:pointer; font:600 .875rem var(--caps); letter-spacing:.16em; color:var(--gold-ink); text-decoration:underline; text-decoration-color:var(--gold); text-underline-offset:.3em; }
+  /* the hashtags with their counts; on a guest link each one is a button that casts the chosen seat's vote */
+  .hg-list { margin:8px 0 0; padding:0; list-style:none; text-align:left; }
+  .hg-list li { border-bottom:1px solid rgba(122,91,34,.2); }
+  .hg-opt { display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:10px; width:100%; min-height:52px; padding:9px 4px 8px; background:none; border:0; color:var(--ink); font:inherit; text-align:left; }
+  button.hg-opt { cursor:pointer; }
+  button.hg-opt:hover { background:rgba(214,189,133,.14); }
+  .hg-opt .t { font:500 1.25rem/1.25 var(--text); overflow-wrap:anywhere; }
+  .hg-opt .n { font:600 1rem var(--caps); letter-spacing:.06em; color:var(--gold-ink); font-variant-numeric:tabular-nums; }
+  .hg-opt .hg-bar { grid-column:1 / -1; height:3px; margin-top:6px; background:rgba(122,91,34,.12); }
+  .hg-opt .hg-bar i { display:block; height:100%; width:var(--w, 0%); background:var(--gold); transition:width .6s var(--ease); }
+  .hg-opt .who { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+  .hg-opt .who:empty { display:none; }
+  .hg-opt .who i { display:grid; place-items:center; min-width:26px; height:26px; padding:0 4px; border-radius:13px; background:var(--green); color:var(--gold-lt); font:600 .75rem/1 var(--caps); font-style:normal; letter-spacing:.04em; }
+  .hg-opt[aria-pressed="true"] { background:rgba(214,189,133,.24); box-shadow:inset 3px 0 0 var(--gold); }
+  .hg-opt[aria-pressed="true"] .t::after { content:" ✓"; color:var(--gold-ink); }
+  .hg-opt.wait { opacity:.6; }
+  .hg-busy .hg-opt, .hg-busy .hg-chip, .hg-busy .hg-add button { pointer-events:none; }
+  .hg-win { margin:12px 0 0; padding:14px 10px 12px; border:1px solid var(--gold); box-shadow:inset 0 0 0 4px rgba(214,189,133,.18); }
+  .hg-win + .hg-win { margin-top:8px; }
+  .hg-win b { display:block; font:500 1.875rem/1.2 var(--text); color:var(--green); overflow-wrap:anywhere; }
+  .hg-win p { margin:4px 0 0; font:italic 400 1.0625rem var(--text); color:var(--ink-2); }
+  .hg-winline { margin:0; font:italic 400 1.1875rem/1.4 var(--text); color:var(--ink); text-wrap:balance; }
+  .hg .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  @media (prefers-reduced-motion:reduce) { .hg-opt .hg-bar i, .hg-tabs button, .hg-chip { transition:none; } }
   @media (max-width:479px) { .home .hero { margin:20px -12px 0; } .hvid { margin:16px -12px 0; } .inv-k { font-size:1.25rem; } }
 
   /* THE DAY: larger time ranges, travel times on the direction buttons, a larger timeline on the left */
@@ -1520,6 +1589,55 @@
         <a class="ex" href="#wishes"><svg class="mi" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="14" width="34" height="24" rx="1.5"/><path d="M7 15l17 12 17-12"/><path d="M24 9.5c-1.3-1.8-4.4-.9-3.7 1.2.5 1.4 3.7 3.4 3.7 3.4s3.2-2 3.7-3.4c.7-2.1-2.4-3-3.7-1.2z"/></svg><b>Best Wishes</b><small>Leave us a message</small></a>
       </div>
       <p class="ex-note" id="exNote" aria-live="polite"></p>
+      <!-- THE HASHTAG GAME (spec B12): filled by the script from the web app (GET ?game=1). Hidden until the first state arrives. -->
+      <section class="hg rise" id="hashtag" aria-labelledby="h-hg" hidden>
+        <p class="hg-k" id="hgWhen"></p>
+        <h2 id="h-hg">The Hashtag Game</h2>
+        <div class="hg-orn" aria-hidden="true"><b>#</b></div>
+        <!-- TODO couple: the card's intro, in the couple's words (one or two lines inviting guests to suggest and vote) -->
+        <p class="hg-intro" id="hgIntro" hidden>TODO couple: the card's intro</p>
+        <div class="hg-tabs" role="tablist" aria-label="The hashtag game">
+          <button type="button" role="tab" id="hgT-suggest" aria-controls="hgP-suggest" aria-selected="false" data-tab="suggest">Suggest</button>
+          <button type="button" role="tab" id="hgT-vote" aria-controls="hgP-vote" aria-selected="false" data-tab="vote">Vote</button>
+          <button type="button" role="tab" id="hgT-winner" aria-controls="hgP-winner" aria-selected="false" data-tab="winner">Winner</button>
+        </div>
+        <div class="hg-panel" role="tabpanel" id="hgP-suggest" aria-labelledby="hgT-suggest" hidden>
+          <div class="hg-mine" id="hgSugMine">
+            <p class="hg-sub" id="hgSugWhoK">Who is suggesting?</p>
+            <div class="hg-chips" id="hgSugWho" role="group" aria-labelledby="hgSugWhoK"></div>
+            <form class="hg-add" id="hgAdd" novalidate>
+              <span aria-hidden="true">#</span>
+              <input id="hgTag" name="tag" maxlength="31" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="YourHashtagIdea" aria-label="Your hashtag idea: letters and numbers only, up to 30" aria-describedby="hgSugNote">
+              <button type="submit" id="hgAddBtn">Add</button>
+            </form>
+            <p class="hg-note" id="hgSugNote"></p>
+            <p class="hg-msg" id="hgSugMsg" role="status" aria-live="polite"></p>
+          </div>
+          <p class="hg-note" id="hgSugGuest" hidden>To suggest a hashtag, open the invitation link sent to you.</p>
+          <p class="hg-sub">Everyone’s ideas so far</p>
+          <ul class="hg-cloud" id="hgCloud"></ul>
+          <p class="hg-note" id="hgCloudNone" hidden>No hashtags yet. Be the first!</p>
+          <button type="button" class="hg-more" id="hgCloudMore" hidden></button>
+        </div>
+        <div class="hg-panel" role="tabpanel" id="hgP-vote" aria-labelledby="hgT-vote" hidden>
+          <div id="hgVoteMine">
+            <p class="hg-sub" id="hgVoteWhoK">Who is voting?</p>
+            <div class="hg-chips" id="hgVoteWho" role="group" aria-labelledby="hgVoteWhoK"></div>
+          </div>
+          <p class="hg-note" id="hgVoteNote"></p>
+          <p class="hg-msg" id="hgVoteMsg" role="status" aria-live="polite"></p>
+          <ul class="hg-list" id="hgList"></ul>
+          <button type="button" class="hg-more" id="hgListMore" hidden></button>
+        </div>
+        <div class="hg-panel" role="tabpanel" id="hgP-winner" aria-labelledby="hgT-winner" hidden>
+          <!-- TODO couple: the Winner tab's line, in the couple's words; one version for one winner and one for a tie (see HG_WIN_LINE in the script) -->
+          <p class="hg-winline" id="hgWinLine" hidden></p>
+          <div id="hgWins"></div>
+          <p class="hg-sub" id="hgFinalK">The final count</p>
+          <ul class="hg-list" id="hgFinal"></ul>
+          <button type="button" class="hg-more" id="hgFinalMore" hidden></button>
+        </div>
+      </section>
       <a class="mode" id="modeLink" href="index.html?layout=scroll"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h4"/></svg><span>Scroll view</span></a>
     </div>
   </section>
@@ -3883,6 +4001,260 @@ function clothCurtain(g, sw) {
   requestAnimationFrame(frame);
   return true;
 }
+
+/* THE HASHTAG GAME (spec 2.8, ticket B12). The web app (apps-script/Code.gs, HASHTAG GAME) decides everything:
+   GET ?game=1&id=&name=(&p= on a solo link) -> { phase: before|open|closed, opens, closes, hashtags, seats?, solo?, winners? }.
+   POST kind=suggest / kind=vote reply with fresh state. The tabs follow the Sheet's phase, never the phone's clock.
+   State is asked for on page open, when the card comes into view, and every 15 s while the poll is open, the card is on screen and the tab is visible. */
+(function () {
+  const card = $("hashtag");
+  if (!card || !SCRIPT_URL) return;
+  /* TODO couple: the Winner tab's line, in the couple's words: one for a single winner, one for a tie (several winners) */
+  const HG_WIN_LINE = { one: "TODO couple: the Winner tab's line for one winner", many: "TODO couple: the Winner tab's line for several winners" };
+  const TODO = /^TODO couple/;
+  const intro = $("hgIntro"); intro.hidden = TODO.test(intro.textContent.trim());   // shows once the couple's words replace the placeholder
+  const SHOW = 12;   // hashtags shown before "Show all"
+  const esc = t => String(t).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  const solo = !!meP;
+  let st = null, tab = "", seq = 0, busy = false, onScreen = false, order = [], seen = null;
+  let sugBy = "", voteBy = "", showAll = { cloud: false, list: false, final: false };
+  const tabs = [...card.querySelectorAll('[role="tab"]')];
+
+  const when = ms => {
+    const d = new Date(ms), o = { timeZone: VENUE_TZ };
+    try {
+      const t = new Intl.DateTimeFormat("en-US", { ...o, hour: "numeric", minute: "2-digit", hour12: true }).format(d);
+      const day = new Intl.DateTimeFormat("en-GB", { ...o, day: "numeric", month: "long" }).format(d);
+      return t + " on " + day;
+    } catch (e) { return d.toLocaleString(); }
+  };
+  const TITLE = /^(mr|mrs|ms|miss|dr|dra|engr|atty|arch|pastor|ptr|rev|fr|hon|prof)\.?$/i;
+  const words = s => { let w = String(s || "").trim().split(/\s+/).filter(Boolean); while (w.length > 1 && TITLE.test(w[0])) w = w.slice(1); return w; };
+  // "Maria L. Santos" -> "MS"; an unnamed seat ("Santos family guest 2") -> "G2"
+  const initials = s => {
+    if (s.unnamed) return "G" + ((String(s.name).match(/(\d+)$/) || [])[1] || "");
+    const w = words(s.name);
+    return ((w[0] || "?")[0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase();
+  };
+  // a chip's label: the first name, or the whole name when two seats share it; an unnamed seat keeps its whole line
+  const chipName = s => {
+    if (s.unnamed) return s.name;
+    const f = words(s.name)[0] || s.name;
+    return st.seats.filter(x => !x.unnamed && (words(x.name)[0] || x.name) === f).length > 1 ? s.name : f;
+  };
+  const seat = p => (st.seats || []).find(s => s.p === p);
+  const guest = () => !!(st && st.seats && st.seats.length);
+
+  async function load() {
+    const my = ++seq;
+    let q = "?game=1";
+    if (inviteId && guestName) q += "&id=" + encodeURIComponent(inviteId) + "&name=" + encodeURIComponent(guestName) + (solo ? "&p=" + encodeURIComponent(meP) : "");
+    try {
+      const j = await (await fetch(SCRIPT_URL + q)).json();
+      if (my !== seq) return;   // a vote's reply (or a later request) came first: it is fresher
+      if (j && j.ok && j.game) apply(j.game);
+    } catch (e) { if (!st) return; }
+  }
+
+  async function post(body) {
+    const my = ++seq;
+    busy = true; card.classList.add("hg-busy"); card.setAttribute("aria-busy", "true");
+    try {
+      const j = await (await fetch(SCRIPT_URL, { method: "POST", body: new URLSearchParams(body) })).json();
+      if (j && j.game && my === seq) apply(j.game);
+      else if (j && !j.game) load();   // e.g. "The poll has closed": ask again so the tabs follow
+      return j || { ok: false };
+    } catch (e) { return { ok: false, error: "network" }; }
+    finally { busy = false; card.classList.remove("hg-busy"); card.removeAttribute("aria-busy"); }
+  }
+
+  const phaseTab = ph => ph === "closed" ? "winner" : ph === "open" ? "vote" : "suggest";
+  const allowed = (t, ph) => t === "winner" ? ph === "closed" : t === "vote" ? ph === "open" : ph !== "closed";
+
+  function apply(g) {
+    const before = st && st.phase;
+    st = { phase: ["before", "open", "closed"].includes(g.phase) ? g.phase : "before", opens: +g.opens || 0, closes: +g.closes || 0,
+      perSeat: +g.perSeat || 3, solo: !!g.solo,
+      hashtags: (Array.isArray(g.hashtags) ? g.hashtags : []).filter(h => h && h.key).map(h => ({ tag: String(h.tag || h.key), key: String(h.key), votes: +h.votes || 0 })),
+      seats: Array.isArray(g.seats) ? g.seats.filter(s => s && s.p).map(s => ({ p: String(s.p), name: String(s.name || ""), unnamed: !!s.unnamed, vote: String(s.vote || ""), left: Math.max(0, +s.left || 0) })) : null,
+      winners: Array.isArray(g.winners) ? g.winners.map(w => ({ tag: String(w.tag || w.key), key: String(w.key), votes: +w.votes || 0, by: String(w.by || "") })) : [] };
+    if (st.seats && !st.seats.length) st.seats = null;
+    // the list keeps its order while the page is open (most votes first when first seen; new hashtags go to the end), so nothing jumps under a finger
+    const keys = st.hashtags.map(h => h.key);
+    if (!order.length || before !== st.phase) order = st.hashtags.slice().sort((a, b) => b.votes - a.votes).map(h => h.key);
+    else order = order.filter(k => keys.includes(k)).concat(keys.filter(k => !order.includes(k)));
+    if (seen) st.hashtags.forEach(h => { if (!seen.has(h.key)) h.fresh = true; });
+    seen = new Set(keys);
+    if (!tab || !allowed(tab, st.phase) || before !== st.phase) tab = phaseTab(st.phase);
+    if (st.seats) {
+      if (!seat(sugBy)) sugBy = (st.seats.find(s => s.left > 0) || st.seats[0]).p;
+      if (!seat(voteBy)) voteBy = (st.seats.find(s => !s.vote) || st.seats[0]).p;
+    }
+    card.hidden = false;
+    render();
+    if (st.phase === "open") tick();
+  }
+
+  function render() {
+    const ph = st.phase;
+    $("hgWhen").textContent = ph === "closed" ? "The poll has closed"
+      : ph === "open" ? (st.closes ? "Voting closes at " + when(st.closes) : "Voting is open")
+      : (st.opens ? "Voting opens at " + when(st.opens) : "Suggestions are open");
+    tabs.forEach(b => {
+      const t = b.dataset.tab, on = t === tab, ok = allowed(t, ph);
+      b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; b.disabled = !ok;
+      $(b.getAttribute("aria-controls")).hidden = !on;
+    });
+    renderSuggest(); renderVote(); renderWinner();
+  }
+
+  function chips(box, by, kind) {
+    const many = st.seats.length > 1 && !st.solo;
+    box.parentElement.querySelector(".hg-sub").hidden = !many;
+    box.hidden = !many;
+    if (!many) { box.innerHTML = ""; return; }
+    box.innerHTML = st.seats.map(s => {
+      const extra = kind === "suggest" ? (s.left ? s.left + " left" : "none left") : (s.vote ? "✓" : "");
+      return `<button type="button" class="hg-chip" data-p="${esc(s.p)}" aria-pressed="${s.p === by}">${esc(chipName(s))}${extra ? `<small>${esc(extra)}</small>` : ""}</button>`;
+    }).join("");
+  }
+
+  function more(btn, key, n) {
+    btn.hidden = n <= SHOW;
+    btn.textContent = showAll[key] ? "Show fewer" : "Show all " + n + " hashtags";
+    btn.onclick = () => { showAll[key] = !showAll[key]; render(); };
+  }
+
+  function renderSuggest() {
+    const g = guest() && st.phase !== "closed";
+    $("hgSugMine").hidden = !g; $("hgSugGuest").hidden = g || st.phase === "closed";
+    if (g) {
+      chips($("hgSugWho"), sugBy, "suggest");
+      const s = seat(sugBy), name = st.seats.length > 1 && !st.solo ? chipName(s) : "You";
+      $("hgSugNote").textContent = s.left
+        ? (name === "You" ? "You can suggest " : name + " can suggest ") + (s.left === 1 ? "1 more" : s.left + " more") + ". Letters and numbers only, up to 30."
+        : (name === "You" ? "You have" : name + " has") + " used all " + st.perSeat + " suggestions.";
+      $("hgTag").disabled = $("hgAddBtn").disabled = !s.left;
+    }
+    const list = order.map(k => st.hashtags.find(h => h.key === k)).filter(Boolean);
+    const newest = list.slice().reverse();   // newest first
+    $("hgCloud").innerHTML = (showAll.cloud ? newest : newest.slice(0, SHOW)).map(h => `<li${h.fresh ? ' class="new"' : ""}>#${esc(h.tag)}</li>`).join("");
+    $("hgCloudNone").hidden = list.length > 0;
+    more($("hgCloudMore"), "cloud", list.length);
+  }
+
+  function row(h, top, mine, live) {
+    const who = st.seats && st.seats.length > 1 && !st.solo ? st.seats.filter(s => s.vote === h.key).map(s => `<i title="${esc(s.name)}">${esc(initials(s))}</i>`).join("") : "";
+    const n = `<span class="n">${h.votes}<span class="sr-only"> ${h.votes === 1 ? "vote" : "votes"}</span></span>`;
+    const inner = `<span class="t">#${esc(h.tag)}</span>${n}<span class="hg-bar" aria-hidden="true"><i style="--w:${top ? Math.round(h.votes / top * 100) : 0}%"></i></span><span class="who" aria-hidden="true">${who}</span>`;
+    return live ? `<li><button type="button" class="hg-opt" data-key="${esc(h.key)}" aria-pressed="${mine === h.key}">${inner}</button></li>` : `<li><div class="hg-opt">${inner}</div></li>`;
+  }
+
+  function renderVote() {
+    const g = guest() && st.phase === "open";
+    $("hgVoteMine").hidden = !g;
+    let note = "";
+    if (g) {
+      chips($("hgVoteWho"), voteBy, "vote");
+      const s = seat(voteBy), many = st.seats.length > 1 && !st.solo, name = many ? chipName(s) : "";
+      note = s.vote ? (many ? name + "’s vote is in. Tap another hashtag to change it." : "Your vote is in. Tap another hashtag to change it.")
+        : (many ? "Tap a hashtag to vote for " + name + ". One vote each." : "Tap a hashtag to vote. You can change it until the poll closes.");
+    } else if (st.phase === "open") note = "To vote, open the invitation link sent to you.";
+    $("hgVoteNote").textContent = note;
+    const list = order.map(k => st.hashtags.find(h => h.key === k)).filter(Boolean);
+    const top = list.reduce((m, h) => Math.max(m, h.votes), 0), mine = g ? seat(voteBy).vote : "";
+    $("hgList").innerHTML = (showAll.list ? list : list.slice(0, SHOW)).map(h => row(h, top, mine, g)).join("") || `<li><p class="hg-note">No hashtags yet.</p></li>`;
+    more($("hgListMore"), "list", list.length);
+  }
+
+  function renderWinner() {
+    const w = st.winners, line = $("hgWinLine");
+    line.textContent = w.length > 1 ? HG_WIN_LINE.many : w.length ? HG_WIN_LINE.one : "";
+    line.hidden = !w.length || TODO.test(line.textContent);   // a placeholder never shows to guests
+    $("hgWins").innerHTML = w.length ? w.map(x => `<div class="hg-win"><b>#${esc(x.tag)}</b><p>${x.by ? "First suggested by " + esc(x.by) + " · " : ""}${x.votes} ${x.votes === 1 ? "vote" : "votes"}</p></div>`).join("")
+      : `<p class="hg-note">No votes were cast.</p>`;
+    const list = st.hashtags.slice().sort((a, b) => b.votes - a.votes), top = list.length ? list[0].votes : 0;
+    $("hgFinalK").hidden = !list.length;
+    $("hgFinal").innerHTML = (showAll.final ? list : list.slice(0, SHOW)).map(h => row(h, top, "", false)).join("");
+    more($("hgFinalMore"), "final", list.length);
+  }
+
+  // tabs: click, and arrow keys move between the ones that are open
+  tabs.forEach(b => {
+    b.addEventListener("click", () => { if (b.disabled) return; tab = b.dataset.tab; render(); });
+    b.addEventListener("keydown", e => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+      const ok = tabs.filter(x => !x.disabled); if (ok.length < 2) return;
+      e.preventDefault();
+      let i = ok.indexOf(b);
+      i = e.key === "Home" ? 0 : e.key === "End" ? ok.length - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + ok.length) % ok.length;
+      tab = ok[i].dataset.tab; render(); ok[i].focus();
+    });
+  });
+  $("hgSugWho").addEventListener("click", e => { const c = e.target.closest(".hg-chip"); if (!c) return; sugBy = c.dataset.p; $("hgSugMsg").textContent = ""; render(); });
+  $("hgVoteWho").addEventListener("click", e => { const c = e.target.closest(".hg-chip"); if (!c) return; voteBy = c.dataset.p; $("hgVoteMsg").textContent = ""; render(); });
+
+  const say = (el, text, kind) => { el.textContent = text; el.className = "hg-msg" + (kind ? " " + kind : ""); };
+  const ERR = {
+    "The poll has closed": "The poll has closed.",
+    "The poll is not open yet": "The poll is not open yet.",
+    "letters and numbers only, up to 30": "Letters and numbers only, up to 30.",
+    "not a guest of this invitation": "This link doesn’t match the guest list. Please ask Albert or Joyce.",
+    "no such hashtag": "That hashtag isn’t in the list any more.",
+    network: "That didn’t go through. Please check your connection and try again."
+  };
+
+  $("hgAdd").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (busy || !guest()) return;
+    const input = $("hgTag"), msg = $("hgSugMsg"), tag = input.value.trim().replace(/^#/, "");
+    if (!/^[A-Za-z0-9]{1,30}$/.test(tag)) { say(msg, tag ? ERR["letters and numbers only, up to 30"] : "Type a hashtag first.", "bad"); input.focus(); return; }
+    const s = seat(sugBy), who = s.p;
+    say(msg, "Sending #" + tag + "…");
+    const j = await post({ kind: "suggest", id: inviteId, name: guestName, p: who, from: solo ? "solo" : "family", tag });
+    if (j.ok && j.exists) say(msg, "#" + tag + " is already in. It didn’t use up a suggestion.", "good");
+    else if (j.ok && j.saved) { say(msg, "Thank you! #" + tag + " is in.", "good"); input.value = ""; }
+    else if (j.error === "no suggestions left") say(msg, (st.seats.length > 1 && !st.solo ? chipName(seat(who) || s) + " has" : "You have") + " used all " + st.perSeat + " suggestions.", "bad");
+    else say(msg, ERR[j.error] || ERR.network, "bad");
+  });
+
+  $("hgList").addEventListener("click", async e => {
+    const b = e.target.closest("button.hg-opt");
+    if (!b || busy || !guest() || st.phase !== "open") return;
+    const key = b.dataset.key, s = seat(voteBy), msg = $("hgVoteMsg");
+    if (!s || s.vote === key) return;
+    const h = st.hashtags.find(x => x.key === key), old = s.vote;
+    // shown at once; the reply's fresh counts replace it (or undo it on an error)
+    const undo = JSON.stringify(st);
+    if (old) { const o = st.hashtags.find(x => x.key === old); if (o) o.votes = Math.max(0, o.votes - 1); }
+    if (h) h.votes++;
+    s.vote = key; render();
+    const many = st.seats.length > 1 && !st.solo, name = many ? chipName(s) : "";
+    say(msg, "Saving…");
+    const j = await post({ kind: "vote", id: inviteId, name: guestName, p: s.p, from: solo ? "solo" : "family", key });
+    if (j.ok) {
+      say(msg, (many ? name + " voted for" : "You voted for") + " #" + (h ? h.tag : key) + ".", "good");
+      if (many) { const nx = st.seats.find(x => !x.vote); if (nx) { voteBy = nx.p; render(); } }
+    } else {
+      if (!j.game) { st = JSON.parse(undo); render(); }
+      say(msg, ERR[j.error] || ERR.network, "bad");
+    }
+  });
+
+  // refresh: on open, when the card comes into view, and every 15 s while the poll is open, the card is on screen and the tab is visible
+  let timer = 0;
+  function tick() {
+    clearTimeout(timer);
+    if (!st || st.phase !== "open") return;
+    timer = setTimeout(() => { if (onScreen && !document.hidden && !busy) load(); else tick(); }, 15000);
+  }
+  new IntersectionObserver(es => {
+    const was = onScreen; onScreen = es.some(x => x.isIntersecting);
+    if (onScreen && !was && st) load();
+  }).observe(card);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && onScreen && st && st.phase === "open") load(); });
+  load();
+})();
 </script>
 </body>
 </html>
