@@ -935,6 +935,7 @@
   .home .mode { display:flex; width:max-content; margin:4px -8px -12px auto; align-items:center; gap:12px; min-height:60px; padding:0 8px; font:600 1.3125rem var(--caps); letter-spacing:.1em; color:var(--gold-lt); text-decoration:none; opacity:.9; transition:opacity .3s; }
   .home .mode:hover, .home .mode:focus-visible { opacity:1; text-decoration:underline; text-underline-offset:4px; }
   @media (max-width:699px) { .home .hg { margin-bottom:56px; } }   /* phones: the last thing on home clears the floating seal at the foot of the page */
+  #wishes .hg { max-width:520px; margin:56px auto 0; }   /* scroll view: the card closes the long page, under Best Wishes */
   .home .mode svg { width:30px; height:30px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
   /* THE HASHTAG GAME (spec B12): an ivory paper card at the foot of home, framed like the hero (a gold line, a green gap, a second gold line)
      so the light card belongs to the dark panel. Tabs Suggest / Vote / Winner follow the poll's phase from the Sheet, never the phone's clock. */
@@ -4010,6 +4011,7 @@ function clothCurtain(g, sw) {
 (function () {
   const card = $("hashtag");
   if (!card || !SCRIPT_URL) return;
+  if (SCROLL && $("wishes")) $("wishes").appendChild(card);   // scroll view: the game comes after Best Wishes; page view keeps it on home
   /* TODO couple: the Winner tab's line, in the couple's words: one for a single winner, one for a tie (several winners) */
   const HG_WIN_LINE = { one: "TODO couple: the Winner tab's line for one winner", many: "TODO couple: the Winner tab's line for several winners" };
   const TODO = /^TODO couple/;
