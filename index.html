@@ -2895,12 +2895,26 @@ function fillReply(r) {
   $("doneSum").textContent = summary(r); show($("doneSum"), true);
   showDone(sub === "UNSURE" ? "UNSURE" : r.response, false);
 }
+function clearReply() {
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  if (!$("formBody").hidden && choice) return;   // the guest is already filling in the form: leave it be
+  form.querySelectorAll('input[type="radio"]').forEach(r => { r.checked = false; });
+  choice = ""; other = ""; count = seats; houseWant = null;
+  ["note", "proxyName", "proxyRel"].forEach(id => { $(id).value = ""; });
+  if (house) { renderHouse(null); if (meP) count = Math.max(1, ticks()); } else [...document.querySelectorAll(".gname")].forEach(i => { i.value = ""; });
+  syncChoice(); syncCount();
+  show($("doneSum"), false); show($("done"), false); show($("formBody"), true); $("status").textContent = "";
+}
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } })();
 fillReply(saved);
 if (SCRIPT_URL && inviteId) {
   fetch(SCRIPT_URL + "?reply=1&id=" + encodeURIComponent(inviteId) + "&name=" + encodeURIComponent(guestName))
     .then(res => res.json()).then(j => {
-      const s = j && j.ok && j.reply; if (!s || !s.response) return;
+      const s = j && j.ok && j.reply;
+      /* the Sheet has no reply for this link (the couple deleted it): forget this phone's copy and show the empty form again.
+         A reply sent in the last 2 minutes is kept, in case the Sheet hasn't written it yet. */
+      if (j && j.ok && !s && saved && Date.now() - (saved.at || 0) > 120000) { clearReply(); return; }
+      if (!s || !s.response) return;
       if (saved && saved.at && saved.at >= s.at - 60000) return;   // this phone already has the newest reply
       const unsure = s.response === "OTHERS" && s.note.indexOf(UNSURE_TAG.trim()) === 0;
       const r = { response: s.response, other: s.response === "OTHERS" ? (unsure ? "UNSURE" : "NOTE") : "", count: s.response === "YES" ? s.total || seats : 0,
