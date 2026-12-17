@@ -2578,6 +2578,18 @@ function syncChoice() {
 }
 form.querySelectorAll('input[name="resp"]').forEach(r => r.addEventListener("change", () => { choice = r.value; $("errResp").textContent = ""; syncChoice(); }));
 form.querySelectorAll('input[name="other"]').forEach(r => r.addEventListener("change", () => { other = r.value; $("errOther").textContent = ""; syncChoice(); }));
+/* tapping the chosen answer again clears it (radios can't be unticked on their own). A click comes before "change",
+   so choice/other still hold the earlier answer here: the same value means this tap is on the one already chosen */
+form.querySelectorAll('input[name="resp"]').forEach(r => r.addEventListener("click", () => {
+  if (r.value !== choice) return;
+  r.checked = false; choice = "";
+  form.querySelectorAll('input[name="other"]').forEach(o => { o.checked = false; }); other = "";
+  syncChoice();
+}));
+form.querySelectorAll('input[name="other"]').forEach(r => r.addEventListener("click", () => {
+  if (r.value !== other) return;
+  r.checked = false; other = ""; syncChoice();
+}));
 syncCount();
 
 /* L3: petals in the five wedding colours fall once a reply is sent (none for reduced motion) */
@@ -2935,6 +2947,21 @@ form.addEventListener("submit", async e => {
   e.preventDefault();
   ["errName", "errResp", "errOther", "errGuests", "errProxy"].forEach(id => $(id).textContent = "");
   const name = guestName || $("guestName").value.trim();
+  /* the seal with no answer ticked, on a link that already replied: take the reply back (the Sheet keeps a copy in "Cleared replies"),
+     so this link shows the empty form instead of the thank-you page */
+  const hadReply = (() => { try { return !!localStorage.getItem(KEY); } catch (err) { return false; } })();
+  if (!choice && hadReply && name) {
+    if (!confirm("Clear your reply? We will keep a copy, and you can send a new reply any time.")) return;
+    $("submit").disabled = true; $("status").textContent = "Clearing…";
+    try {
+      if (SCRIPT_URL) await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: new URLSearchParams({ kind: "clear", id: inviteId, name, sent_by: me || name }) });
+      clearReply();
+      $("status").textContent = "Your reply was cleared. You can send a new one any time.";
+    } catch (err) {
+      $("status").textContent = "We couldn't clear your reply. Check your connection and try again.";
+    } finally { $("submit").disabled = false; }
+    return;
+  }
   /* with the household rows: people = every seat (person ID, the name in its box, ticked or not); the names list = the ticked names */
   const people = choice === "YES" && house ? [...$("guestList").querySelectorAll(".hrow")].map(row => {
     const h = house.find(x => x.p === row.dataset.p), typed = row.querySelector(".gname").value.trim().slice(0, 80);
