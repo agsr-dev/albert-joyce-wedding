@@ -1148,6 +1148,10 @@
   .stepper output { min-width:2ch; text-align:center; font:300 2.5rem/1 var(--text); color:var(--ink); font-variant-numeric:lining-nums; }
   .stepper .of { font:italic 400 1.1875rem var(--text); color:var(--ink-2); }
   #guestList .gname { margin-bottom:8px; }
+  /* a family card with the household's names (from the Households tab): a tick and an editable name per seat */
+  #guestList .hrow { display:flex; align-items:center; gap:12px; margin-bottom:6px; }
+  #guestList .hrow input[type=checkbox] { flex:none; width:24px; height:24px; margin:0; accent-color:var(--green); cursor:pointer; }
+  #guestList .hrow .gname { flex:1; min-width:0; margin-bottom:0; }
 
   /* ================= SCROLL LAYOUT (?layout=scroll, or scroll.html): every section on one long page; a road on the right shows where you are ================= */
   html.scroll { scroll-behavior:smooth; }
@@ -1747,7 +1751,7 @@
             <div class="stepper"><button type="button" id="cMinus" aria-label="One fewer">&minus;</button><output id="cOut" aria-labelledby="countLbl">1</output><button type="button" id="cPlus" aria-label="One more">+</button><span class="of" id="cOf"></span></div>
           </div>
           <div class="line-field" id="namesField">
-            <label>Names of everyone attending <span class="hint">(optional)</span></label>
+            <label id="namesLbl">Names of everyone attending <span class="hint">(optional)</span></label>
             <div id="guestList"></div>
             <p class="err" id="errGuests"></p>
           </div>
@@ -1901,6 +1905,7 @@ const inviteId = (params.get("id") || "").trim().slice(0, 40);
 /* one family member's own link (their Solo link): the family's link plus &me=<their name>. The page greets them by their own name;
    their name fills the wish form, and a reply they send is still the family's, marked as theirs ("Sent by" in the Sheet) */
 const me = (params.get("me") || "").trim().slice(0, 80);
+const meP = /^[A-Z]\d+-\d+$/.test(params.get("p") || "") ? params.get("p") : "";   // that member's person ID (&p=B12-2): their row comes first on the reply card
 const dearName = me || guestName.replace(/^The /, "");   // "Dear Maria," on a Solo link; "The Bautista Family" → "Dear Bautista Family," on the family's link
 /* Albert & Joyce's own link: ?couple=<key>. The Sheet checks the key (kept only in the script's properties) and then sends locked wishes whole */
 const COUPLE = /^[a-f0-9]{32}$/.test(params.get("couple") || "") ? params.get("couple") : "";
@@ -2499,10 +2504,17 @@ const form = $("form"), KEY = "aj-rsvp-" + (inviteId || guestName || "guest");
 let choice = "", other = "", count = seats;
 const show = (el, on) => { el.hidden = !on; };
 /* family cards: the stepper says how many will come (all seats to start); one name box for each guest, guest 1 included */
+/* With the household's names (house, from ?household=1): every seat is a row with a tick and a name. Ticking moves the
+   stepper up and unticking moves it down; the stepper can go above the ticks (someone not ticked) but never below them.
+   Without them (an old link, offline, or the list not in the Households tab yet) the free-text name boxes stay. */
+let house = null, houseWant = null, typedOld = false;
+const ticks = () => house ? [...$("guestList").querySelectorAll(".htick")].filter(c => c.checked).length : 0;
 function syncCount() {
-  count = Math.min(seats, Math.max(1, count));
-  $("cOut").textContent = count; $("cMinus").disabled = count <= 1; $("cPlus").disabled = count >= seats;
+  const low = Math.max(1, ticks());
+  count = Math.min(seats, Math.max(low, count));
+  $("cOut").textContent = count; $("cMinus").disabled = count <= low; $("cPlus").disabled = count >= seats;
   $("cOf").textContent = "of " + seats + (seats === 1 ? " seat" : " seats");
+  if (house) return;
   const list = $("guestList");
   while (list.children.length < count) {
     const k = list.children.length + 1, input = document.createElement("input");
@@ -2510,6 +2522,41 @@ function syncCount() {
     list.appendChild(input);
   }
   while (list.children.length > count) list.lastElementChild.remove();
+}
+$("guestList").addEventListener("input", e => { if (!house && e.target.classList.contains("gname")) typedOld = true; });
+/* the rows: a solo link's own person first and ticked; on the family link every named seat starts ticked.
+   want (a reply sent before): { people: [{ p, name, coming }] } or { names: [...] } ticks those seats instead */
+function renderHouse(want) {
+  const list = $("guestList"); list.textContent = "";
+  const rows = house.slice().sort((a, b) => (b.p === meP) - (a.p === meP));
+  const byP = {}, names = want && !want.people && want.names ? want.names.map(n => n.toLowerCase()) : null;
+  ((want && want.people) || []).forEach(x => { if (x && x.p) byP[x.p] = x; });
+  rows.forEach((h, i) => {
+    const row = document.createElement("div"); row.className = "hrow"; row.dataset.p = h.p;
+    const tick = document.createElement("input"); tick.type = "checkbox"; tick.className = "htick";
+    const input = document.createElement("input"); input.type = "text"; input.className = "gname";
+    input.value = h.unnamed ? "" : h.name; input.placeholder = "Guest's name";
+    input.setAttribute("aria-label", h.unnamed ? "Name of a guest of your household" : "Name of " + h.name);
+    tick.setAttribute("aria-label", "Attending: " + (h.unnamed ? "a guest of your household" : h.name));
+    const was = byP[h.p];
+    if (was) { tick.checked = !!was.coming; if (was.name) input.value = was.name; }
+    else if (names) tick.checked = !h.unnamed && names.indexOf(h.name.toLowerCase()) > -1;
+    else tick.checked = meP ? h.p === meP : !h.unnamed;
+    tick.addEventListener("change", () => {
+      if (tick.checked && ticks() > seats) { tick.checked = false; return; }
+      count += tick.checked ? 1 : -1; syncCount();
+    });
+    row.append(tick, input); list.appendChild(row);
+  });
+  $("namesLbl").innerHTML = 'Tick everyone who will attend <span class="hint">(you can correct a name)</span>';
+}
+function useHouse(list) {
+  if (!Array.isArray(list) || !list.length || typedOld) return;
+  house = list.filter(h => h && /^[A-Z]\d+-\d+$/.test(h.p || "")).map(h => ({ p: h.p, name: String(h.name || "").trim().slice(0, 80), unnamed: h.unnamed === true || !String(h.name || "").trim() }));
+  if (!house.length) { house = null; return; }
+  renderHouse(houseWant);
+  if (!houseWant) count = meP ? Math.max(1, ticks()) : seats;
+  syncCount();
 }
 $("cMinus").addEventListener("click", () => { count--; syncCount(); });
 $("cPlus").addEventListener("click", () => { count++; syncCount(); });
@@ -2837,8 +2884,10 @@ function fillReply(r) {
   if (radio) { radio.checked = true; radio.dispatchEvent(new Event("change")); }
   const o = sub && form.querySelector('input[name="other"][value="' + sub + '"]');
   if (o) { o.checked = true; o.dispatchEvent(new Event("change")); }
+  houseWant = r.response === "YES" ? { people: r.people, names: r.names || [] } : null;
+  if (house && houseWant) renderHouse(houseWant);
   if (r.response === "YES" && r.count) { count = r.count; syncCount(); }
-  [...document.querySelectorAll(".gname")].forEach((input, i) => input.value = (r.names || [])[i] || "");
+  if (!house) [...document.querySelectorAll(".gname")].forEach((input, i) => input.value = (r.names || [])[i] || "");
   if (r.note != null) $("note").value = r.note;
   if (r.proxyName != null) $("proxyName").value = r.proxyName;
   if (r.proxyRel != null) $("proxyRel").value = r.proxyRel;
@@ -2862,12 +2911,23 @@ if (SCRIPT_URL && inviteId) {
       fillReply(r);
     }).catch(() => {});
 }
+/* the household's names for a family card (id + card name, checked by the Sheet like the reply) */
+if (SCRIPT_URL && inviteId && guestName && FAMILY && seats > 1) {
+  fetch(SCRIPT_URL + "?household=1&id=" + encodeURIComponent(inviteId) + "&name=" + encodeURIComponent(guestName))
+    .then(res => res.json()).then(j => { if (j && j.ok) useHouse(j.household); }).catch(() => {});
+}
 
 form.addEventListener("submit", async e => {
   e.preventDefault();
   ["errName", "errResp", "errOther", "errGuests", "errProxy"].forEach(id => $(id).textContent = "");
   const name = guestName || $("guestName").value.trim();
-  const extras = choice === "YES" && FAMILY ? [...document.querySelectorAll(".gname")].map(i => i.value.trim()).filter(Boolean) : [];
+  /* with the household rows: people = every seat (person ID, the name in its box, ticked or not); the names list = the ticked names */
+  const people = choice === "YES" && house ? [...$("guestList").querySelectorAll(".hrow")].map(row => {
+    const h = house.find(x => x.p === row.dataset.p), typed = row.querySelector(".gname").value.trim().slice(0, 80);
+    return { p: row.dataset.p, name: typed || (h.unnamed ? "" : h.name), coming: row.querySelector(".htick").checked };
+  }) : [];
+  const extras = choice === "YES" && FAMILY ? (house ? people.filter(x => x.coming && x.name).map(x => x.name)
+    : [...document.querySelectorAll(".gname")].map(i => i.value.trim()).filter(Boolean)) : [];
   let bad = null;
   if (!name) { $("errName").textContent = "Please write your name as it appears on your invitation."; bad = bad || $("guestName"); }
   if (!choice) { $("errResp").textContent = "Please choose one of the three answers."; bad = bad || form.querySelector('input[name="resp"]'); }
@@ -2881,7 +2941,7 @@ form.addEventListener("submit", async e => {
 
   const data = new URLSearchParams({
     id: inviteId, name, seats_reserved: String(seats), response,
-    additional_guests: extras.join(", "),
+    additional_guests: extras.join(", "), people: people.length ? JSON.stringify(people) : "",
     total_guests: choice === "YES" ? String(FAMILY ? count : 1) : response === "PROXY" ? "1" : "0",
     proxy_name: response === "PROXY" ? $("proxyName").value.trim() : "",
     proxy_relationship: response === "PROXY" ? $("proxyRel").value.trim() : "",
@@ -2891,7 +2951,7 @@ form.addEventListener("submit", async e => {
   try {
     if (SCRIPT_URL) {
       await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: data });
-      const sent = { response, other: choice === "OTHERS" ? other : "", count: choice === "YES" ? (FAMILY ? count : 1) : 0, names: extras, note: $("note").value.trim(),
+      const sent = { response, other: choice === "OTHERS" ? other : "", count: choice === "YES" ? (FAMILY ? count : 1) : 0, names: extras, people: people.length ? people : undefined, note: $("note").value.trim(),
         proxyName: $("proxyName").value.trim(), proxyRel: $("proxyRel").value.trim(), name, sentBy: me || name, at: Date.now() };
       try { localStorage.setItem(KEY, JSON.stringify(sent)); } catch (err) {}
       $("doneSum").textContent = summary(sent); show($("doneSum"), true);
